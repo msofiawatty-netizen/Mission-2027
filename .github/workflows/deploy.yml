@@ -30,7 +30,7 @@ jobs:
         run: npm install
 
       - name: Build website
-        run: npm run build -- --base=/mission-2027/
+        run: npm run build -- --base=/Mission-2027/
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
