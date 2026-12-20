@@ -191,3 +191,87 @@
  .journal-piece.text{font-size:15px;padding:12px}
  .journal-piece.photo{padding:5px 5px 15px}
 }
+
+
+/* Dear Me — full creative-editor workspace */
+.editor-topline{display:flex;align-items:end;justify-content:space-between;margin:4px 0 18px;gap:18px}
+.editor-topline>div:first-child{display:flex;flex-direction:column;gap:7px}
+.editor-topline strong{font:24px 'Playfair Display',serif;color:var(--cream)}
+.editor-status{display:flex;align-items:center;gap:8px;color:#a99a8d;font:10px 'DM Mono'}
+.editor-status span{width:7px;height:7px;border-radius:50%;background:#8b9c79}
+.scrapbook-editor{display:grid;grid-template-columns:76px minmax(0,1fr) 250px;gap:14px;align-items:stretch}
+.journal-dock,.journal-inspector{background:#2b1d18;border:1px solid #594036}
+.journal-dock{display:flex;flex-direction:column;align-items:center;padding:12px 7px;gap:8px}
+.journal-dock button,.journal-dock label{width:100%;min-height:57px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:transparent;border:1px solid transparent;color:#b9aa9d;cursor:pointer}
+.journal-dock button.chosen,.journal-dock button:hover,.journal-dock label:hover{background:#4d3028;border-color:#765347;color:var(--cream)}
+.journal-dock small{font:9px 'DM Mono'}
+.journal-dock i{width:28px;height:1px;background:#60453b;margin:4px 0}
+.journal-dock input,.insert-card input{display:none}
+.eraser-glyph,.sticker-glyph{font-size:19px;line-height:18px}
+.journal-stage-wrap{min-width:0;background:#2b1d18;border:1px solid #594036;padding:12px}
+.stage-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+.tool-group{display:flex;gap:5px;flex-wrap:wrap}
+.tool-group button{display:flex;align-items:center;gap:6px;background:#211612;border:1px solid #594036;padding:8px 10px;color:#c8b9a9;font-size:10px}
+.tool-group button.on{background:var(--red);color:var(--cream);border-color:#85464a}
+.tool-group button:disabled{opacity:.35;cursor:not-allowed}
+.journal-canvas{height:clamp(560px,54vw,790px);min-height:560px;background-color:#e8dfc8;background-image:linear-gradient(90deg,rgba(74,46,39,.035) 1px,transparent 1px),linear-gradient(rgba(74,46,39,.035) 1px,transparent 1px);background-size:26px 26px;touch-action:none}
+.journal-canvas.drawing-mode{cursor:crosshair}
+.journal-ink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+.journal-piece{z-index:2;box-sizing:border-box}
+.journal-piece.text{height:auto;min-height:80px;max-height:90%;overflow:auto}
+.journal-piece.photo{height:auto;aspect-ratio:4/5;max-height:85%;position:absolute}
+.journal-piece.photo img{width:100%;height:100%;min-height:90px;object-fit:cover}
+.journal-piece .photo-tape{position:absolute;top:-6px;left:34%;width:32%;height:14px;background:#c9b98c;opacity:.78;transform:rotate(-4deg)}
+.journal-piece.shape{background:transparent;box-shadow:none;display:grid;place-items:center}
+.journal-shape{width:100%;height:100%;border:3px solid #4D0E12;background:#a5bcd633}
+.journal-shape.circle{border-radius:50%}
+.journal-shape.line{height:3px;border:0;background:#4D0E12;transform:rotate(-28deg)}
+.journal-piece.sticker{background:transparent;box-shadow:none;display:grid;place-items:center}
+.journal-sticker{font-size:clamp(28px,4vw,58px);color:#4D0E12;text-align:center;line-height:1}
+.journal-resize{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;padding:0;border:2px solid #231815;background:#f5efc6;border-radius:3px;cursor:nwse-resize;touch-action:none}
+.canvas-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#806f5e;pointer-events:none}
+.canvas-empty span{font:10px 'DM Mono';letter-spacing:.16em}
+.canvas-empty p{font:italic 17px/1.7 'Playfair Display',serif}
+.stage-caption{display:flex;justify-content:space-between;gap:10px;color:#a99a8d;font:9px 'DM Mono';padding:11px 2px 1px}
+.journal-inspector{min-width:0}
+.inspector-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #594036}
+.inspector-tabs button{background:transparent;border:0;padding:14px 4px;color:#a99a8d;font-size:11px}
+.inspector-tabs button.active{color:var(--cream);box-shadow:inset 0 -2px var(--blue)}
+.inspector-content{padding:17px 14px}
+.panel-kicker{font:9px 'DM Mono';letter-spacing:.12em;color:var(--blue);margin:3px 0 13px}
+.insert-card{width:100%;display:flex;align-items:center;gap:10px;padding:12px 10px;margin-bottom:8px;background:#382720;border:1px solid #60453b;color:var(--cream);text-align:left;cursor:pointer}
+.insert-card>svg:first-child{color:var(--blue);width:18px}
+.insert-card>span{display:flex;flex:1;flex-direction:column;gap:4px}
+.insert-card b{font-size:11px;font-weight:600}
+.insert-card small{font-size:9px;color:#a99a8d}
+.insert-card>svg:last-of-type{color:#a99a8d;width:14px}
+.panel-divider{height:1px;background:#594036;margin:18px 0}
+.shape-options,.sticker-options{display:flex;gap:8px;margin-bottom:19px}
+.shape-options button,.sticker-options button{flex:1;min-width:0;height:39px;background:#382720;border:1px solid #60453b;color:var(--cream);font-size:21px}
+.sticker-options button{font-size:18px}
+.inspector-label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0;color:#cbbda9;font-size:10px}
+.inspector-label b{color:var(--blue);font:10px 'DM Mono'}
+.inspector-label input[type=range]{width:100%;accent-color:var(--blue)}
+.inspector-label input[type=color]{width:42px;height:30px;border:0;background:transparent}
+.panel-help{font-size:11px;line-height:1.6;color:#a99a8d}
+.delete-element{display:flex;align-items:center;gap:8px;width:100%;padding:10px;margin-top:20px;background:#3d211f;border:1px solid #75413d;color:#efc5bd;font-size:10px}
+.layer-row{display:flex;align-items:center;gap:9px;width:100%;padding:10px 8px;background:transparent;border:0;border-bottom:1px solid #49352e;color:#cbbda9;text-align:left}
+.layer-row>span{width:22px;color:var(--blue);display:flex;justify-content:center}
+.layer-row b{font-size:10px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layer-row.active{background:#493027;color:var(--cream)}
+@media(max-width:1050px){.scrapbook-editor{grid-template-columns:64px minmax(0,1fr)}.journal-inspector{grid-column:1/-1}.inspector-content{display:block}.journal-inspector .inspector-content{min-height:130px}}
+@media(max-width:700px){
+ .editor-topline{align-items:flex-start;flex-direction:column;margin-bottom:13px}
+ .editor-topline strong{font-size:21px}
+ .scrapbook-editor{grid-template-columns:1fr;gap:9px}
+ .journal-dock{order:2;flex-direction:row;justify-content:space-around;padding:5px;gap:3px}
+ .journal-dock button,.journal-dock label{min-height:54px;max-width:70px}
+ .journal-dock i{width:1px;height:30px;margin:0 2px}
+ .journal-stage-wrap{order:1;padding:8px}
+ .journal-inspector{order:3;grid-column:auto}
+ .journal-canvas{height:68vh;min-height:470px;max-height:720px}
+ .stage-toolbar{align-items:flex-start;flex-direction:column}
+ .stage-caption{font-size:8px}
+ .inspector-content{padding:14px}
+ .journal-piece.text{font-size:14px}
+}
