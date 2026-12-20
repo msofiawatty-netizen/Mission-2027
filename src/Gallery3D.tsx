@@ -534,6 +534,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   openingShot.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;z-index:4;opacity:1;transform:scale(1);transform-origin:50% 57%;transition:transform 7.8s cubic-bezier(.2,.68,.22,1),opacity 1.1s ease;pointer-events:none;';
   const wrapper=root.parentElement;
   if(wrapper){
+    wrapper.style.perspective='1200px';wrapper.style.perspectiveOrigin='50% 58%';wrapper.style.transformStyle='preserve-3d';
     wrapper.appendChild(openingShot);
   }
   // Extract the two visible entrance leaves from the approved reference image.
@@ -549,8 +550,9 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
       side==='left'
         ? 'clip-path:polygon(42.8% 45.8%,50% 45.8%,50% 73.8%,42.8% 73.8%)'
         : 'clip-path:polygon(50% 45.8%,57.2% 45.8%,57.2% 73.8%,50% 73.8%)',
-      'transform:scale(1)','transform-origin:'+(side==='left'?'42.8% 60%':'57.2% 60%'),
-      'transition:transform 1.35s cubic-bezier(.2,.72,.2,1),opacity .45s ease'
+      'transform:scale(1)','transform-origin:'+(side==='left'?'42.8% 59.75%':'57.2% 59.75%'),
+      'transform-style:preserve-3d','backface-visibility:hidden','will-change:transform',
+      'transition:transform 1.9s cubic-bezier(.22,.72,.18,1),opacity .6s ease'
     ].join(';');
     wrapper?.appendChild(leaf);
     return leaf;
