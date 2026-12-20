@@ -204,11 +204,11 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
       crown.position.set(x+(j-1)*.55,5.1+j*.72,z);crown.scale.set(1,.9,1);scene.add(crown);
     }
   }
-  // Fountain centered on the approach axis.
-  cyl(0,.32,34,3.5,3.8,.64,stone,40);cyl(0,1.0,34,2.7,3.0,.45,brass,40);
-  const fountainWater=new THREE.Mesh(new THREE.CircleGeometry(2.42,48),new THREE.MeshPhysicalMaterial({color:'#7897ad',roughness:.16,metalness:.22,transparent:true,opacity:.84}));
-  fountainWater.rotation.x=-Math.PI/2;fountainWater.position.set(0,1.25,34);scene.add(fountainWater);
-  cyl(0,1.75,34,.3,.42,.95,stone,20);cyl(0,2.32,34,1.0,.16,.28,brass,32);
+  // Tiered fountain; the intro camera sweeps around its basin instead of through it.
+  solid(0,34,7.9,7.9);cyl(0,.32,34,3.5,3.8,.64,stone,48);cyl(0,.7,34,3.08,3.3,.16,facadeLight,48);cyl(0,1,34,2.7,3,.45,brass,48);
+  const fountainWater=new THREE.Mesh(new THREE.CircleGeometry(2.42,64),new THREE.MeshPhysicalMaterial({color:'#7897ad',roughness:.12,metalness:.18,transparent:true,opacity:.88}));fountainWater.rotation.x=-Math.PI/2;fountainWater.position.set(0,1.25,34);scene.add(fountainWater);
+  const basinLip=new THREE.Mesh(new THREE.TorusGeometry(2.55,.13,12,64),facadeLight);basinLip.rotation.x=Math.PI/2;basinLip.position.set(0,1.27,34);scene.add(basinLip);cyl(0,1.75,34,.3,.42,.95,stone,24);cyl(0,2.32,34,1,.16,.28,brass,40);
+  const upperBowl=new THREE.Mesh(new THREE.CylinderGeometry(1,.35,.2,40,1,true),facadeLight);upperBowl.position.set(0,2.48,34);scene.add(upperBowl);const fountainFinial=new THREE.Mesh(new THREE.SphereGeometry(.18,16,12),brass);fountainFinial.position.set(0,2.78,34);scene.add(fountainFinial);
   // Stone benches and low path bollards make the forecourt feel inhabited.
   for(const side of [-1,1]){
     for(const z of [29,43]){
@@ -216,10 +216,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
       box(side*20,1.25,z-.28,3.1,.85,.16,facadeStone);
       for(const dx of [-1.2,1.2])box(side*20+dx,.4,z,.18,.8,.55,brass);
     }
-    for(let z=20;z<=50;z+=6){
-      cyl(side*11,.5,z,.22,.28,1,facadeStone,12);
-      const cap=cyl(side*11,1.05,z,.3,.3,.16,brass,12);
-    }
+    for(let z=20;z<=50;z+=6){solid(side*11,z,.72,.72);cyl(side*11,.5,z,.22,.28,1,facadeStone,16);cyl(side*11,1.05,z,.3,.3,.16,brass,16)}
   }
   // Ticket counter: timber desk, brass grille, ticket rolls, bell and a little queue rail.
   box(-8.4,1.05,8,5.5,1.35,1.35,wood);solid(-8.4,8,5.9,1.8);box(-8.4,1.78,8,5.7,.12,1.55,brass);box(-8.4,1.46,7.25,5.2,.12,.08,red);
@@ -232,14 +229,12 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   const mapStand=new THREE.Group();mapStand.position.set(11.6,0,4.5);solid(11.6,4.5,1.25,.8);box(11.6,.95,4.5,.9,1.8,.12,wood);box(11.6,1.88,4.42,1.1,.08,.18,brass);const map=new THREE.Mesh(new THREE.PlaneGeometry(.68,.85),new THREE.MeshBasicMaterial({color:'#e8ddc6',side:THREE.DoubleSide}));map.position.set(11.6,1.42,4.36);mapStand.add(map);add(mapStand);
   // Benches, chairs, side tables and plants are placed as public furniture, not decoration clutter.
   const bench=(x:number,z:number,rot=0)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;
-   const seat=new THREE.Mesh(new THREE.BoxGeometry(2.4,.18,.68),wood);seat.position.y=.72;g.add(seat);
-   const back=new THREE.Mesh(new THREE.BoxGeometry(2.4,.9,.16),red);back.position.set(0,1.16,-.25);g.add(back);
-   for(const px of [-.92,.92]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.16,.72,.55),brass);leg.position.set(px,.36,0);g.add(leg)}
-   scene.add(g);solid(x,z,2.65,.95);return g};
+   for(const px of [-1.02,1.02]){const foot=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,.72),brass);foot.position.set(px,.12,0);g.add(foot);const standard=new THREE.Mesh(new THREE.BoxGeometry(.2,.78,.22),wood);standard.position.set(px,.48,-.16);g.add(standard);const finial=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),brass);finial.position.set(px,1.02,-.16);g.add(finial);const arm=new THREE.Mesh(new THREE.BoxGeometry(.24,.16,.82),wood);arm.position.set(px,.88,.02);g.add(arm)}
+   for(let i=0;i<4;i++){const slat=new THREE.Mesh(new THREE.BoxGeometry(1.92,.12,.14),i%2?darkWood:wood);slat.position.set(0,.72,-.25+i*.17);g.add(slat)}
+   const back=new THREE.Mesh(new THREE.BoxGeometry(1.86,.72,.12),red);back.position.set(0,1.28,-.32);g.add(back);for(let y of [1.02,1.52]){const rail=new THREE.Mesh(new THREE.BoxGeometry(1.95,.09,.16),brass);rail.position.set(0,y,-.32);g.add(rail)}for(let px of [-.55,0,.55]){const spindle=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,.38,8),brass);spindle.position.set(px,1.28,-.32);g.add(spindle)}
+   scene.add(g);solid(x,z,rot%Math.PI===0?2.7:1.05,rot%Math.PI===0?1.05:2.7);return g};
   bench(0,9,Math.PI);bench(-13,-11,Math.PI/2);bench(13,-34,-Math.PI/2);bench(-13,-53,Math.PI/2);
-  const plant=(x:number,z:number)=>{solid(x,z,1.5,1.5);cyl(x,.38,z,.65,.48,.72,mat('#9b7654'),16);cyl(x,.78,z,.55,.55,.12,brass,16);
-   for(let i=0;i<7;i++){const a=i*Math.PI*2/7,leaf=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),green);leaf.scale.set(.65,1.9,.55);leaf.position.set(x+Math.cos(a)*.35,1.45+Math.sin(i*2)*.18,z+Math.sin(a)*.35);leaf.rotation.z=Math.cos(a)*.55;scene.add(leaf)}cyl(x,1.15,z,.12,.12,.9,wood,8)};
-  plant(-13,7);plant(13,7);plant(-25,-17);plant(25,-19);plant(-24,-50);plant(24,-50);
+  const plant=(x:number,z:number)=>{solid(x,z,1.7,1.7);cyl(x,.38,z,.65,.48,.72,mat('#9b7654'),20);cyl(x,.78,z,.55,.55,.12,brass,20);for(let i=0;i<9;i++){const a=i*Math.PI*2/9,leaf=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),green);leaf.scale.set(.52,2.25,.3);leaf.position.set(x+Math.cos(a)*.38,1.5+Math.sin(i*1.7)*.16,z+Math.sin(a)*.38);leaf.rotation.z=Math.cos(a)*.58;scene.add(leaf)}for(let i=0;i<5;i++){const bud=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),mat('#a77e68'));bud.position.set(x+Math.cos(i*1.25)*.22,1.9+i%2*.12,z+Math.sin(i*1.25)*.22);scene.add(bud)}cyl(x,1.12,z,.12,.12,.8,wood,10)};
   // Wall-mounted artworks, textile panels and carved display niches.
   const painting=(x:number,y:number,z:number,rot:number,color:string,idx:number)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rot;
    const frame=new THREE.Mesh(new THREE.BoxGeometry(2.35,3.05,.18),brass);g.add(frame);
@@ -249,9 +244,13 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
    const line=new THREE.Mesh(new THREE.BoxGeometry(1.1,.045,.03),brass);line.position.set(0,-.8,.3);g.add(line);scene.add(g);return g};
   painting(-16.65,3.4,-8,Math.PI/2,'#a5bcd6',0);painting(16.65,3.4,-8,-Math.PI/2,'#8f4b3f',1);painting(-16.65,3.4,-31,Math.PI/2,'#b78d57',2);painting(16.65,3.4,-31,-Math.PI/2,'#71816d',3);
   // Glass display cabinets, plinths and labelled artefacts.
-  const cabinet=(x:number,z:number)=>{solid(x,z,3.1,1.5);box(x,.65,z,2.8,1.25,1.15,wood);box(x,1.31,z,2.92,.1,1.25,brass);
-   const glass=new THREE.Mesh(new THREE.BoxGeometry(2.7,1.05,1.08),new THREE.MeshPhysicalMaterial({color:'#dbe6e1',transparent:true,opacity:.16,roughness:.12,metalness:.1}));glass.position.set(x,1.9,z);scene.add(glass);
-   cyl(x,1.48,z,.3,.38,.16,brass,12);const artifact=new THREE.Mesh(new THREE.TorusKnotGeometry(.26,.07,60,10),mat('#b58c50',.3,.5));artifact.position.set(x,1.78,z);scene.add(artifact);plaque('COLLECTION',x,1.02,z-.64,1.6)};
+  const cabinet=(x:number,z:number)=>{solid(x,z,3.25,1.8);box(x,.48,z,3.05,.16,1.62,darkWood);box(x,.65,z,2.92,.22,1.5,brass);box(x,.82,z,2.82,.12,1.42,wood);
+    for(const dx of [-1.42,1.42])for(const dz of [-.69,.69]){box(x+dx,1.47,z+dz,.09,1.25,.09,brass,false);cyl(x+dx,2.13,z+dz,.075,.075,.1,brass,10)}
+    const glassMat=new THREE.MeshPhysicalMaterial({color:'#dbe6e1',transparent:true,opacity:.11,roughness:.08,metalness:.08,depthWrite:false});const glass=new THREE.Mesh(new THREE.BoxGeometry(2.78,1.12,1.34),glassMat);glass.position.set(x,1.55,z);scene.add(glass);
+    box(x,2.13,z,2.98,.09,1.56,brass,false);box(x,2.2,z,2.68,.035,1.28,wood,false);
+    const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,.18,32),brass);plinth.position.set(x,1,z);scene.add(plinth);
+    const artifact=new THREE.Mesh(new THREE.TorusKnotGeometry(.27,.075,96,12),mat('#b58c50',.28,.62));artifact.position.set(x,1.38,z);artifact.rotation.set(.3,.2,.1);scene.add(artifact);
+    const jewel=new THREE.Mesh(new THREE.OctahedronGeometry(.16,1),blueTile);jewel.position.set(x-.72,1.22,z+.18);scene.add(jewel);const relic=new THREE.Mesh(new THREE.DodecahedronGeometry(.19,0),red);relic.position.set(x+.72,1.22,z-.18);scene.add(relic);plaque('COLLECTION',x,1.02,z-.94,1.6)};
   cabinet(-20,-19);cabinet(20,-19);cabinet(-20,-43);cabinet(20,-43);
   // Souvenir shop: counter, open shelving, postcards and small boxed objects.
   box(21.2,1,-56,7.2,1.15,1.4,wood);solid(21.2,-56,7.6,1.8);box(21.2,1.62,-56,7.35,.12,1.5,brass);plaque('MUSEUM SHOP',21.2,2.05,-56.72,3);
@@ -273,7 +272,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
    const body=new THREE.Mesh(new THREE.CapsuleGeometry(.25,.78,4,8),mat(coat));body.position.y=1.12;g.add(body);
    const head=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),mat('#b88968'));head.position.y=1.82;g.add(head);
    const legs=mat('#3b302b');for(const dx of [-.12,.12]){const l=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.55,3,6),legs);l.position.set(dx,.37,0);g.add(l)}
-   const bag=new THREE.Mesh(new THREE.BoxGeometry(.28,.34,.12),wood);bag.position.set(.28,1.05,.16);g.add(bag);scene.add(g);return g};
+   const bag=new THREE.Mesh(new THREE.BoxGeometry(.28,.34,.12),wood);bag.position.set(.28,1.05,.16);g.add(bag);scene.add(g);solid(x,z,.8,.8);return g};
   const people=[visitor(-3,4,'#526b78',.4),visitor(-1.8,3.4,'#8a5947',-.2),visitor(10,-18,'#69745d',2.5),visitor(11,-19,'#a5bcd6',2.1),visitor(-21,-35,'#6d4d3c',1.5),visitor(22,-42,'#8d6b4d',-1.4),visitor(2,-56,'#705a74',.5)];
   // Month portals are integrated into the side galleries; each one is individually numbered.
   const clickable:THREE.Object3D[]=[];
@@ -315,7 +314,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   const activateAt=(x:number,y:number)=>{ray.setFromCamera(new THREE.Vector2(x,y),camera);const hits=ray.intersectObjects(clickable,true);for(const h of hits){let p:THREE.Object3D|null=h.object;while(p&&!p.userData.kind)p=p.parent;if(p){if(p.userData.kind==='month')callbacks.current.onMonth(p.userData.index);else callbacks.current.onDiscovery(p.userData.index);return true}}return false};
   const click=(e:MouseEvent)=>{if(!introDone)return;const r=renderer.domElement.getBoundingClientRect();if(!activateAt((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)&&!locked)renderer.domElement.requestPointerLock?.()};
   const interact=()=>activateAt(0,0);
-  const collides=(x:number,z:number)=>solids.some(o=>Math.abs(x-o.x)<o.w/2+.34&&Math.abs(z-o.z)<o.d/2+.34);
+  const collides=(x:number,z:number)=>solids.some(o=>Math.abs(x-o.x)<o.w/2+.42&&Math.abs(z-o.z)<o.d/2+.42);
   const walk=(f:number,s:number)=>{const dx=Math.sin(yaw)*f+Math.cos(yaw)*s,dz=-Math.cos(yaw)*f+Math.sin(yaw)*s;const nx=THREE.MathUtils.clamp(camera.position.x+dx,-27.2,27.2),nz=THREE.MathUtils.clamp(camera.position.z+dz,-70,18);if(!collides(nx,camera.position.z))camera.position.x=nx;if(!collides(camera.position.x,nz))camera.position.z=nz};
   const step=(e:Event)=>{if(!introDone)return;const k=(e as CustomEvent).detail?.key;if(k==='w')walk(.95,0);if(k==='s')walk(-.95,0);if(k==='a')walk(0,-.95);if(k==='d')walk(0,.95)};
   const animate=()=>{raf=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),v=4.5*dt;let f=0,s=0;
@@ -329,7 +328,8 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
     entryLeft.rotation.y=-open*1.18;entryRight.rotation.y=open*1.18;
     const travel=THREE.MathUtils.smoothstep(elapsed,2.2,8.8);
     camera.position.z=48-38*travel;
-    if(elapsed>8.8){introDone=true;camera.position.z=10}
+    camera.position.x=-7.2*Math.sin(Math.PI*travel);
+    if(elapsed>8.8){introDone=true;camera.position.set(0,1.66,10)}
    }
    camera.rotation.set(pitch,yaw,0,'YXZ');
    people.forEach((p,i)=>{p.position.y=Math.sin(clock.elapsedTime*.8+i)*.025});
