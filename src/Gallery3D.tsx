@@ -18,9 +18,9 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
 
  useEffect(()=>{
   const root=host.current;if(!root)return;
-  const scene=new THREE.Scene();scene.background=new THREE.Color('#d7d0bd');scene.fog=new THREE.Fog('#d7d0bd',48,105);
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#d7d0bd');scene.fog=new THREE.Fog('#d7d0bd',92,170);
   const camera=new THREE.PerspectiveCamera(68,root.clientWidth/root.clientHeight,.1,140);camera.position.set(0,1.66,10);camera.rotation.order='YXZ';
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));renderer.setSize(root.clientWidth,root.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;root.appendChild(renderer.domElement);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2.5));renderer.setSize(root.clientWidth,root.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;root.appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight('#fff4dc','#655044',2.0));
   const sun=new THREE.DirectionalLight('#ffbd78',3.25);sun.position.set(-22,24,34);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
   const warm=new THREE.PointLight('#ffe0a6',42,34);warm.position.set(0,6,3);scene.add(warm);
