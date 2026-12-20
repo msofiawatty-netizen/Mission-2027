@@ -1,39 +1,40 @@
 import React from 'react';
-
 type Props={months:string[];unlocked:(index:number)=>boolean;onMonth:(index:number)=>void;onDiscovery:(index:number)=>void};
-
-const wings=[
- {title:'Knowledge Archives',sub:'Nerd Alert!',mark:'✧',spot:'north-west'},
- {title:"Dreamer’s Gallery",sub:'Vision Board',mark:'☼',spot:'north-east'},
- {title:'Curious Corners',sub:'Beyond the Books',mark:'⌘',spot:'south-east'},
- {title:'The Quiet Room',sub:'Dear Me',mark:'❧',spot:'south-west'}
+const monthArt=[
+ ['❄','Frost & first light'],['✉','Letters & little things'],['🌱','A season turning'],['🌷','Colour returning'],
+ ['☀','Long golden days'],['🌿','The green room'],['🌻','A sunlit chapter'],['🪁','Open skies'],
+ ['🍂','Gathering stories'],['🕯','The quieter hours'],['🍁','A grateful collection'],['✨','The final chapter']
 ];
-
+const wings=[
+ {name:'Knowledge Archives',note:'Books, ideas & discoveries',icon:'📚',action:1},
+ {name:'Dreamer’s Gallery',note:'Plans, wishes & possibilities',icon:'🌙',action:2},
+ {name:'Curiosity Cabinet',note:'Unexpected things to find',icon:'🔎',action:3},
+ {name:'The Quiet Room',note:'A place to pause',icon:'🪴',action:4},
+ {name:'Language Lounge',note:'Words from elsewhere',icon:'🗝',action:5},
+ {name:'Creative Studio',note:'Make something of your own',icon:'🎨',action:6}
+];
 export default function MuseumFloorPlan({months,unlocked,onMonth,onDiscovery}:Props){
- const monthGroups=[
-  {side:'north',indices:[0,1,2]},
-  {side:'east',indices:[3,4,5]},
-  {side:'south',indices:[6,7,8]},
-  {side:'west',indices:[9,10,11]}
- ];
- return <section className="museum-plan-wrap" aria-label="Museum floor plan">
-  <div className="museum-plan-heading"><div><span className="eyebrow">GROUND FLOOR · EXPLORE AT YOUR OWN PACE</span><h2>The Hall of Memories</h2><p>Twelve monthly chambers surround the Grand Hall. Other galleries branch off from the central space.</p></div><div className="museum-compass" aria-hidden="true">✥<small>N</small></div></div>
-  <div className="museum-plan-scroll">
-   <div className="museum-plan">
-    <div className="museum-plan-frame"/>
-    <div className="museum-months north">{monthGroups[0].indices.map(i=><button key={months[i]} className={`museum-room month-room ${unlocked(i)?'open':'sealed'}`} onClick={()=>onMonth(i)}><span className="room-number">{String(i+1).padStart(2,'0')}</span><b>{months[i]}</b><small>{unlocked(i)?'ENTER CHAMBER':'STILL UNFOLDING'}</small></button>)}</div>
-    <div className="museum-months east">{monthGroups[1].indices.map(i=><button key={months[i]} className={`museum-room month-room ${unlocked(i)?'open':'sealed'}`} onClick={()=>onMonth(i)}><span className="room-number">{String(i+1).padStart(2,'0')}</span><b>{months[i]}</b><small>{unlocked(i)?'ENTER CHAMBER':'STILL UNFOLDING'}</small></button>)}</div>
-    <div className="museum-months south">{monthGroups[2].indices.map(i=><button key={months[i]} className={`museum-room month-room ${unlocked(i)?'open':'sealed'}`} onClick={()=>onMonth(i)}><span className="room-number">{String(i+1).padStart(2,'0')}</span><b>{months[i]}</b><small>{unlocked(i)?'ENTER CHAMBER':'STILL UNFOLDING'}</small></button>)}</div>
-    <div className="museum-months west">{monthGroups[3].indices.map(i=><button key={months[i]} className={`museum-room month-room ${unlocked(i)?'open':'sealed'}`} onClick={()=>onMonth(i)}><span className="room-number">{String(i+1).padStart(2,'0')}</span><b>{months[i]}</b><small>{unlocked(i)?'ENTER CHAMBER':'STILL UNFOLDING'}</small></button>)}</div>
-    <div className="museum-wing north-west"><span>✧</span><b>{wings[0].title}</b><small>{wings[0].sub}</small></div>
-    <div className="museum-wing north-east"><span>☼</span><b>{wings[1].title}</b><small>{wings[1].sub}</small></div>
-    <div className="museum-wing south-east"><span>⌘</span><b>{wings[2].title}</b><small>{wings[2].sub}</small></div>
-    <div className="museum-wing south-west"><span>❧</span><b>{wings[3].title}</b><small>{wings[3].sub}</small></div>
-    <div className="museum-grand-hall"><div className="hall-ring"><span className="hall-star">✥</span><div className="hall-globe">◉</div><b>The Grand Hall</b><small>THE HEART OF THE MUSEUM</small><button onClick={()=>onDiscovery(0)}>Look around <span>↗</span></button></div></div>
-    <div className="museum-entrance"><span>MAIN ENTRANCE</span><b>↓</b></div>
-    <div className="museum-path path-north"/><div className="museum-path path-east"/><div className="museum-path path-south"/><div className="museum-path path-west"/>
+ return <section className="museum-atlas" aria-label="Explore the museum">
+  <div className="museum-atlas-head"><div><span className="museum-kicker">A PLACE FOR THE YEAR THAT WAS, AND THE YEAR AHEAD</span><h2>The Hall of Memories</h2><p>Choose a doorway. Follow a corridor. See what you find.</p></div><div className="museum-key"><span><i className="key-open"/> Open</span><span><i className="key-sealed"/> Yet to unfold</span></div></div>
+  <div className="museum-world">
+   <div className="museum-garden garden-nw"><span>🌳</span><span>🪻</span><span>🕯</span></div><div className="museum-garden garden-ne"><span>🌿</span><span>🌼</span><span>🪴</span></div>
+   <div className="museum-wing-card wing-archives" role="button" tabIndex={0} onClick={()=>onDiscovery(1)} onKeyDown={e=>e.key==='Enter'&&onDiscovery(1)}><span className="wing-art">📚</span><div><b>Knowledge Archives</b><small>Books, ideas & discoveries</small></div><span className="wing-arrow">↗</span></div>
+   <div className="museum-wing-card wing-dreams" role="button" tabIndex={0} onClick={()=>onDiscovery(2)} onKeyDown={e=>e.key==='Enter'&&onDiscovery(2)}><span className="wing-art">🌙</span><div><b>Dreamer’s Gallery</b><small>Plans, wishes & possibilities</small></div><span className="wing-arrow">↗</span></div>
+   <div className="museum-wing-card wing-curiosity" role="button" tabIndex={0} onClick={()=>onDiscovery(3)} onKeyDown={e=>e.key==='Enter'&&onDiscovery(3)}><span className="wing-art">🔎</span><div><b>Curiosity Cabinet</b><small>Unexpected things to find</small></div><span className="wing-arrow">↗</span></div>
+   <div className="museum-wing-card wing-quiet" role="button" tabIndex={0} onClick={()=>onDiscovery(4)} onKeyDown={e=>e.key==='Enter'&&onDiscovery(4)}><span className="wing-art">🪴</span><div><b>The Quiet Room</b><small>A place to pause</small></div><span className="wing-arrow">↗</span></div>
+   <div className="museum-month-ring">
+    <div className="month-arc arc-top">{[0,1,2].map(i=><button key={i} className={`month-door ${unlocked(i)?'is-open':'is-sealed'}`} onClick={()=>onMonth(i)}><span className="month-art">{monthArt[i][0]}</span><b>{months[i]}</b><small>{monthArt[i][1]}</small><em>{unlocked(i)?'ENTER':'SEALED FOR NOW'}</em></button>)}</div>
+    <div className="month-arc arc-right">{[3,4,5].map(i=><button key={i} className={`month-door ${unlocked(i)?'is-open':'is-sealed'}`} onClick={()=>onMonth(i)}><span className="month-art">{monthArt[i][0]}</span><b>{months[i]}</b><small>{monthArt[i][1]}</small><em>{unlocked(i)?'ENTER':'SEALED FOR NOW'}</em></button>)}</div>
+    <div className="month-arc arc-bottom">{[8,7,6].map(i=><button key={i} className={`month-door ${unlocked(i)?'is-open':'is-sealed'}`} onClick={()=>onMonth(i)}><span className="month-art">{monthArt[i][0]}</span><b>{months[i]}</b><small>{monthArt[i][1]}</small><em>{unlocked(i)?'ENTER':'SEALED FOR NOW'}</em></button>)}</div>
+    <div className="month-arc arc-left">{[11,10,9].map(i=><button key={i} className={`month-door ${unlocked(i)?'is-open':'is-sealed'}`} onClick={()=>onMonth(i)}><span className="month-art">{monthArt[i][0]}</span><b>{months[i]}</b><small>{monthArt[i][1]}</small><em>{unlocked(i)?'ENTER':'SEALED FOR NOW'}</em></button>)}</div>
+    <button className="grand-hall-core" onClick={()=>onDiscovery(0)}><span className="dome-label">✧ GLASS DOME ✧</span><span className="hall-dome"><i/><i/><i/></span><b>The Grand Hall</b><small>THE HEART OF THE MUSEUM</small><span className="hall-enter">LOOK AROUND&nbsp; ↗</span></button>
    </div>
+   <div className="museum-wing-card wing-language" role="button" tabIndex={0} onClick={()=>onDiscovery(5)} onKeyDown={e=>e.key==='Enter'&&onDiscovery(5)}><span className="wing-art">🗝</span><div><b>Language Lounge</b><small>Words from elsewhere</small></div><span className="wing-arrow">↗</span></div>
+   <div className="museum-wing-card wing-studio" role="button" tabIndex={0} onClick={()=>onDiscovery(6)} onKeyDown={e=>e.key==='Enter'&&onDiscovery(6)}><span className="wing-art">🎨</span><div><b>Creative Studio</b><small>Make something of your own</small></div><span className="wing-arrow">↗</span></div>
+   <button className="museum-character" onClick={()=>onDiscovery(7)} aria-label="Talk to the little museum keeper"><span>🦉</span><b>?</b></button>
+   <button className="museum-courtyard" onClick={()=>onDiscovery(5)}><span>⛲</span><b>The Courtyard</b><small>A little breathing space</small></button>
+   <button className="museum-entry" onClick={()=>onDiscovery(0)}><span>MAIN ENTRANCE</span><b>⌄</b></button>
   </div>
-  <div className="museum-plan-footer"><span><i className="legend-open"/> Available to explore</span><span><i className="legend-sealed"/> Month still unfolding</span><span><i className="legend-wing"/> Other galleries</span><button onClick={()=>onDiscovery(1)}>Find a hidden detail ↗</button></div>
- </section>;
+  <div className="museum-atlas-foot"><span>✦ The twelve monthly chambers circle the Grand Hall.</span><span>Other galleries branch off in their own directions. Explore freely.</span></div>
+ </section>
 }
