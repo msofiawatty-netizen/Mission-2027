@@ -54,7 +54,7 @@ function App(){
 <section className="board-editor"><div className="editor-heading"><span>BOARD TOOLS</span><small>{selected ? 'Editing: '+selected.title : 'Select an item on the board'}</small></div>
 {selected ? <div className="editor-controls">
 <label>Text / caption<input value={selected.title} onChange={e=>updateSelected({title:e.target.value})}/></label>
-<label>Width<input type="range" min="7" max="55" value={Math.round(selected.w)} onChange={e=>updateSelected({w:+e.target.value})}/><small>{Math.round(selected.w)}%</small></label>
+
 <label>Rotation<input type="range" min="-18" max="18" value={selected.rotation} onChange={e=>updateSelected({rotation:+e.target.value})}/><small>{selected.rotation}°</small></label>
 <label>Colour<input type="color" value={selected.color} onChange={e=>updateSelected({color:e.target.value})}/></label>
 <div className="editor-buttons"><button className="tool" onClick={duplicateSelected}>Duplicate</button><button className="tool danger" onClick={deleteSelected}>Delete</button></div>
