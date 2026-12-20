@@ -25,7 +25,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   const sun=new THREE.DirectionalLight('#fff0d0',2.5);sun.position.set(-12,20,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
   const warm=new THREE.PointLight('#ffe0a6',42,34);warm.position.set(0,6,3);scene.add(warm);
   const blue=new THREE.PointLight('#a5bcd6',16,24);blue.position.set(15,5,-25);scene.add(blue);
-  const red=new THREE.PointLight('#a34a3e',12,22);red.position.set(-16,4,-38);scene.add(red);
+  const redLight=new THREE.PointLight('#a34a3e',12,22);redLight.position.set(-16,4,-38);scene.add(redLight);
 
   const mat=(color:string,roughness=.78,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const plaster=mat('#d7c7a8'),pale=mat('#e8ddc6'),wood=mat('#4a2e27',.58),darkWood=mat('#231815',.62),red=mat('#4d0e12',.65),brass=mat('#b58c50',.38,.55),blueTile=mat('#7897ad',.42,.18),stone=mat('#b5a58b',.84),green=mat('#68765b');
