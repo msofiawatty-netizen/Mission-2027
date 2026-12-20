@@ -275,3 +275,11 @@
  .inspector-content{padding:14px}
  .journal-piece.text{font-size:14px}
 }
+
+/* Clear, always-visible controls for the selected scrapbook element */
+.journal-piece.selected{z-index:20}
+.journal-delete{position:absolute;top:-12px;right:-12px;z-index:30;width:27px;height:27px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid #f5efc6;border-radius:50%;background:#4d0e12;color:#f5efc6;box-shadow:0 2px 8px #23181566;cursor:pointer;touch-action:manipulation}
+.selected-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#30201b;border-bottom:1px solid #594036}
+.selected-actions span{margin-right:auto;color:#e3d5c1;font-size:10px}
+.selected-actions button{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #6a5143;border-radius:5px;background:#493027;color:#f5efc6;font-size:10px;cursor:pointer}
+.selected-actions .delete-action{background:#4d0e12;border-color:#87504a;color:#fff0e7}
