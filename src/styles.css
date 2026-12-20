@@ -420,3 +420,11 @@
 .gallery3d-hint{background:rgba(245,239,198,.92);color:#231815;border:1px solid rgba(74,46,39,.18)}
 .gallery3d-pad button{background:rgba(245,239,198,.9);border-color:rgba(74,46,39,.3);color:#231815}
 .gallery3d-pad button:active{background:#a5bcd6}
+
+
+/* Museum materials: warm lime plaster, dark timber and aged brass. */
+.gallery3d-wrap{background:#d7c7a8;border-color:rgba(74,46,39,.34);box-shadow:0 20px 58px rgba(35,24,21,.17)}
+.gallery3d-overlay{color:#231815;text-shadow:0 1px 5px rgba(245,239,198,.85)}
+.gallery3d-hint{background:rgba(245,239,198,.94);border:1px solid rgba(74,46,39,.25);color:#231815;box-shadow:0 4px 18px rgba(35,24,21,.16)}
+.gallery3d-pad button{background:rgba(35,24,21,.78);border-color:rgba(245,239,198,.55);color:#f5efc6}
+.gallery3d-pad button:active{background:#4d0e12}
