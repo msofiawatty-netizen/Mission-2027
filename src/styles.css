@@ -48,3 +48,9 @@
 .menu-dropdown button{display:block;width:100%;text-align:left;padding:11px 9px;background:transparent;border:0;color:#d6c9b8;font-size:12px}
 .menu-dropdown button:hover,.menu-dropdown button.current{background:var(--red);color:var(--cream)}
 @media(max-width:700px){.menu-wrap{display:block}.menu{display:block}}
+
+
+/* Keep the hamburger navigation visible on desktop and mobile. */
+.topbar nav{display:none!important}
+.menu-wrap{display:block!important}
+.menu{display:flex!important;align-items:center;justify-content:center}
