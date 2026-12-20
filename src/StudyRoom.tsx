@@ -1,7 +1,7 @@
 import {useState} from 'react';
-import {ArrowLeft,BookOpen,Clock,Globe2,NotebookPen,X,ZoomIn} from 'lucide-react';
+import {ArrowLeft,BookOpen,X} from 'lucide-react';
 
-type Focus='books'|'desk'|'noticeboard'|'globe'|'clock'|'window';
+type Focus='books';
 const details:Record<Focus,{eyebrow:string;title:string;copy:string;items:string[]}> = {
  books:{eyebrow:'THE COLLECTION',title:'Choose a book',copy:'A shelf for every subject, curiosity and unfinished question.',items:['Mathematics · The language of patterns','Physics · How the world works','Chemistry · Matter & its mysteries','Literature · Stories worth keeping']},
  desk:{eyebrow:'YOUR WORKSPACE',title:'The writing desk',copy:'A quiet place to make a plan, open a notebook and get started.',items:['Today’s study plan','Quick notes','Saved resources']},
@@ -20,12 +20,7 @@ export default function StudyRoom({onBack}:{onBack:()=>void}){
   <div className="study-scene" role="region" aria-label="Interactive vintage study room">
    <div className="study-photo" /><div className="study-vignette"/>
    <button className="study-hotspot hotspot-books" aria-label="Explore bookshelves" onClick={()=>choose('books')}><BookOpen size={17}/><span>BOOKSHELF</span></button>
-   <button className="study-hotspot hotspot-desk" aria-label="Explore the desk" onClick={()=>choose('desk')}><NotebookPen size={17}/><span>DESK</span></button>
-   <button className="study-hotspot hotspot-board" aria-label="Explore the noticeboard" onClick={()=>choose('noticeboard')}><span>NOTICEBOARD</span></button>
-   <button className="study-hotspot hotspot-globe" aria-label="Explore the globe" onClick={()=>choose('globe')}><Globe2 size={17}/><span>GLOBE</span></button>
-   <button className="study-hotspot hotspot-clock" aria-label="Explore the clock" onClick={()=>choose('clock')}><Clock size={17}/><span>CLOCK</span></button>
-   <button className="study-hotspot hotspot-window" aria-label="Look out the window" onClick={()=>choose('window')}><ZoomIn size={17}/><span>WINDOW</span></button>
-   <div className="study-scene-caption"><span>01 / THE QUIET WING</span><span>SELECT AN OBJECT TO EXPLORE</span></div>
+   <div className="study-scene-caption"><span>01 / THE QUIET WING</span><span>SELECT THE BOOKSHELF TO EXPLORE</span></div>
    {focus&&<div className="study-focus-layer"><div className="study-focus-card">
     <button className="study-focus-close" onClick={close} aria-label="Close detail"><X size={18}/></button><span>{details[focus].eyebrow}</span><h2>{details[focus].title}</h2><p>{details[focus].copy}</p>
     {focus==='books'?<div className="study-book-list">{details.books.items.map((item,i)=><button className={chosenBook===item?'selected':''} key={item} onClick={()=>setChosenBook(item)}><i style={{backgroundColor:['#7b2728','#284b48','#a47b3e','#435a78'][i]}}/><span>{item}</span><BookOpen size={15}/></button>)}</div>:<div className="study-detail-list">{details[focus].items.map((item,i)=><button key={item} onClick={()=>setChosenBook(item)} className={chosenBook===item?'selected':''}><span>0{i+1}</span>{item}<ArrowLeft size={13}/></button>)}</div>}
