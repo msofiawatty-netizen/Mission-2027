@@ -369,3 +369,16 @@
 .prompt-modal textarea{width:100%;min-height:125px;padding:13px;background:#1b120f;border:1px solid #62473c;color:var(--cream);resize:vertical;margin-bottom:13px}
 @media(max-width:900px){.discovery-room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.exhibition-tools{grid-template-columns:1fr 1fr}.exhibition-tools textarea{grid-column:1/-1}.monthly-elements{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.gallery-page{padding:27px 13px 55px}.gallery-topline{align-items:flex-start;flex-direction:column}.gallery-room-switch{width:max-content}.gallery-scene{height:470px;perspective:760px}.month-artwork{width:150px;height:270px;top:19%}.artwork-art{width:102px;height:145px}.month-artwork b{font-size:16px}.gallery-discovery{width:145px;min-height:95px;padding:10px}.gallery-discovery b{font-size:12px}.gallery-controls{gap:6px}.gallery-controls button{padding:9px 7px;font-size:9px}.gallery-hud{font-size:7px;left:10px;right:10px}.discovery-room-grid{grid-template-columns:1fr 1fr;gap:8px}.discovery-card{min-height:220px;padding:12px}.discovery-object{height:105px}.monthly-elements{grid-template-columns:1fr 1fr;gap:8px}.monthly-element{min-height:130px;padding:12px}.monthly-element p{font-size:15px}.monthly-elements.layout-2 .monthly-element:nth-child(3n+1){grid-column:span 2}.exhibition-tools{grid-template-columns:1fr}.exhibition-tools textarea{grid-column:auto}.gallery-modal-backdrop{padding:8px}.monthly-exhibition,.prompt-modal{max-height:94vh;padding:24px 17px}.gallery-close{right:10px;top:10px}}
+
+/* First-person gallery navigation */
+.gallery-scene{perspective:780px;perspective-origin:50% 48%;touch-action:pan-y}
+.gallery-world{transform-style:preserve-3d;transition:transform .24s ease-out}
+.gallery-backwall,.gallery-floor,.gallery-ceiling{backface-visibility:hidden}
+.gallery-move-pad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,30px);gap:3px}
+.gallery-move-pad button{padding:0!important;min-width:34px;height:30px;font-size:16px!important;display:grid;place-items:center}
+.gallery-move-pad button:nth-child(1){grid-column:1;grid-row:1}
+.gallery-move-pad button:nth-child(2){grid-column:2;grid-row:1}
+.gallery-move-pad button:nth-child(3){grid-column:3;grid-row:1}
+.gallery-move-pad button:nth-child(4){grid-column:2;grid-row:2}
+.gallery-controls{flex-wrap:wrap}
+@media(max-width:600px){.gallery-controls{justify-content:center}.gallery-controls input{order:2;flex-basis:100%}.gallery-move-pad{margin-right:5px}}
