@@ -66,6 +66,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   // Low partitions define spaces but keep sightlines open.
   makeWall(-7.5,2.5,-22,.28,5,13);makeWall(7.5,2.5,-22,.28,5,13);
   makeWall(-7.5,2.5,-39,.28,5,10);makeWall(7.5,2.5,-39,.28,5,10);
+  [-31.4,-47.8,-56].forEach(z=>{makeWall(-7.5,2.5,z,.28,5,5.5);makeWall(7.5,2.5,z,.28,5,5.5)});
   makePortal(-7.5,-20,5,5,Math.PI/2);makePortal(7.5,-20,5,5,-Math.PI/2);
   makePortal(-7.5,-49,5,5,Math.PI/2);makePortal(7.5,-49,5,5,-Math.PI/2);
   makePortal(0,-62,13,6);
