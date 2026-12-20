@@ -18,7 +18,7 @@ export default function StudyRoom({onBack}:{onBack:()=>void}){
    <div className="study-scene-caption"><span>01 / THE QUIET WING</span><span>SELECT THE BOOKSHELF TO EXPLORE</span></div>
    {focus&&<div className="study-focus-layer"><div className="study-focus-card">
     <button className="study-focus-close" onClick={close} aria-label="Close detail"><X size={18}/></button><span>{details[focus].eyebrow}</span><h2>{details[focus].title}</h2><p>{details[focus].copy}</p>
-    {focus==='books'?<div className="study-book-list">{details.books.items.map((item,i)=><button className={chosenBook===item?'selected':''} key={item} onClick={()=>setChosenBook(item)}><i style={{backgroundColor:['#7b2728','#284b48','#a47b3e','#435a78'][i]}}/><span>{item}</span><BookOpen size={15}/></button>)}</div>:<div className="study-detail-list">{details[focus].items.map((item,i)=><button key={item} onClick={()=>setChosenBook(item)} className={chosenBook===item?'selected':''}><span>0{i+1}</span>{item}<ArrowLeft size={13}/></button>)}</div>}
+    <div className="study-book-list">{details.books.items.map((item,i)=><button className={chosenBook===item?'selected':''} key={item} onClick={()=>setChosenBook(item)}><i style={{backgroundColor:['#7b2728','#284b48','#a47b3e','#435a78'][i]}}/><span>{item}</span><BookOpen size={15}/></button>)}</div>
     {chosenBook&&<div className="study-selection"><b>{focus==='books'?'BOOK SELECTED':'OPENED'}</b><p>{chosenBook}</p><small>This is a first-pass interaction. We’ll connect it to the real planner and notes later.</small></div>}
    </div></div>}
   </div>
