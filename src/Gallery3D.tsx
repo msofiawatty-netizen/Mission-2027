@@ -97,7 +97,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
    const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.85,1.05,.72,8),plinthMat);plinth.position.y=.36;plinth.castShadow=true;plinth.receiveShadow=true;group.add(plinth);
    const material=new THREE.MeshStandardMaterial({color:sculptureMats[i],metalness:.32,roughness:.32,emissive:sculptureMats[i],emissiveIntensity:.1});
    let sculpture:THREE.Object3D;
-   if(i%4===0){sculpture=new THREE.TorusKnotGeometry(.52,.14,100,14) as unknown as THREE.Object3D;const mesh=new THREE.Mesh(sculpture as THREE.BufferGeometry,material);mesh.position.y=1.55;mesh.castShadow=true;group.add(mesh);sculpture=mesh}
+   if(i%4===0){const mesh=new THREE.Mesh(new THREE.TorusKnotGeometry(.52,.14,100,14),material);mesh.position.y=1.55;mesh.castShadow=true;group.add(mesh);sculpture=mesh}
    else if(i%4===1){const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(.72,1),material);mesh.position.y=1.55;mesh.castShadow=true;group.add(mesh);sculpture=mesh}
    else if(i%4===2){const mesh=new THREE.Mesh(new THREE.TorusGeometry(.72,.12,18,64),material);mesh.position.y=1.65;mesh.rotation.x=.7;mesh.castShadow=true;group.add(mesh);sculpture=mesh}
    else{const mesh=new THREE.Mesh(new THREE.OctahedronGeometry(.8,0),material);mesh.position.y=1.55;mesh.rotation.set(.35,.4,.2);mesh.castShadow=true;group.add(mesh);sculpture=mesh}
@@ -145,7 +145,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
    if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();renderer.dispose();root.removeChild(renderer.domElement);
    scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose()}});
   };
- },[months,unlocked]);
+ },[months.join('|')]);
 
  function makeText(label:string,small=false){
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=small?180:220;const ctx=canvas.getContext('2d')!;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#f5efc6';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=small?'bold 74px Georgia':'bold 42px Georgia';ctx.fillText(label,512,canvas.height/2,980);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;return texture;
