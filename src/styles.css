@@ -500,3 +500,58 @@
 .topbar .brand span{color:var(--cream);text-shadow:0 2px 0 var(--red),0 0 20px rgba(245,239,198,.4)}
 .topbar .brand b{display:inline-block;margin:0;font-weight:700;transform:rotate(-6deg);color:var(--cream);background:var(--red);border:2px solid var(--cream);border-bottom-width:4px;border-radius:9px;padding:3px 12px 6px;box-shadow:0 8px 16px -8px rgba(0,0,0,.85)}
 @media(max-width:700px){.topbar .brand{font-size:26px;gap:10px}.topbar .brand b{padding:2px 10px 5px}}
+
+
+/* Hall of Memories: static architectural floor plan */
+.museum-plan-wrap{max-width:1480px;margin:28px auto 60px;color:var(--cream)}
+.museum-plan-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:0 0 22px;padding:0 4px}
+.museum-plan-heading h2{font:500 clamp(34px,4vw,54px)/1.05 'Cormorant Garamond',Georgia,serif;margin:8px 0;color:#f5efdc}
+.museum-plan-heading p{max-width:620px;color:#b9aa9d;font-size:13px;line-height:1.7;margin:0}
+.museum-compass{width:62px;height:62px;display:grid;place-items:center;border:1px solid #9d7954;border-radius:50%;color:#d8b77e;font-size:30px;position:relative;flex:none}
+.museum-compass small{position:absolute;top:-13px;font:9px 'DM Mono';letter-spacing:.2em}
+.museum-plan-scroll{overflow-x:auto;padding:8px 4px 18px;scrollbar-color:#80634b #241713}
+.museum-plan{position:relative;isolation:isolate;min-width:960px;max-width:1260px;margin:auto;display:grid;grid-template-columns:150px repeat(3,minmax(150px,1fr)) 150px;grid-template-rows:130px repeat(3,130px) 130px;gap:10px;padding:24px;border:1px solid #98764e;border-radius:8px;background:radial-gradient(ellipse at 50% 48%,#876b4c 0%,#493326 48%,#241914 100%);box-shadow:inset 0 0 0 7px #2b1c16,inset 0 0 0 9px #98764e,0 24px 70px #08050488}
+.museum-plan:before{content:"";position:absolute;inset:16px;border:1px solid #c6a16b66;pointer-events:none;z-index:-1}
+.museum-plan-frame{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(45deg,transparent 0 24px,#e1c18b08 25px 26px);z-index:-1}
+.museum-months{display:contents}
+.museum-room{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:12px 8px;border:1px solid #a98559;background:linear-gradient(145deg,#e8d6ad,#b99a6b);color:#39271d;box-shadow:inset 0 0 0 4px #e9d8b2, inset 0 0 0 5px #92704b,0 7px 14px #100a08aa;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.museum-room:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 4px #f0e4c6,0 12px 22px #0c0706bb}
+.museum-room:before,.museum-wing:before{content:"";position:absolute;inset:8px;border:1px solid #76563c66;pointer-events:none}
+.museum-room b{font:600 23px 'Cormorant Garamond',Georgia,serif}
+.museum-room small{font:8px 'DM Mono';letter-spacing:.12em;text-align:center}
+.room-number{font:8px 'DM Mono';color:#805c3e}
+.museum-room.sealed{background:linear-gradient(145deg,#80624b,#4a3027);color:#f0dfbd;border-color:#b18b5b}
+.museum-room.sealed .room-number{color:#dfbd85}
+.museum-room.sealed small{color:#e0c69a}
+.museum-room:nth-child(1){grid-column:2;grid-row:1}.museum-room:nth-child(2){grid-column:3;grid-row:1}.museum-room:nth-child(3){grid-column:4;grid-row:1}
+.museum-months.north .museum-room:nth-child(1){grid-column:2;grid-row:1}
+.museum-months.north .museum-room:nth-child(2){grid-column:3;grid-row:1}
+.museum-months.north .museum-room:nth-child(3){grid-column:4;grid-row:1}
+.museum-months.east .museum-room:nth-child(1){grid-column:5;grid-row:2}
+.museum-months.east .museum-room:nth-child(2){grid-column:5;grid-row:3}
+.museum-months.east .museum-room:nth-child(3){grid-column:5;grid-row:4}
+.museum-months.south .museum-room:nth-child(1){grid-column:4;grid-row:5}
+.museum-months.south .museum-room:nth-child(2){grid-column:3;grid-row:5}
+.museum-months.south .museum-room:nth-child(3){grid-column:2;grid-row:5}
+.museum-months.west .museum-room:nth-child(1){grid-column:1;grid-row:4}
+.museum-months.west .museum-room:nth-child(2){grid-column:1;grid-row:3}
+.museum-months.west .museum-room:nth-child(3){grid-column:1;grid-row:2}
+.museum-wing{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:10px;background:linear-gradient(145deg,#5d3c2b,#2b1c17);border:1px solid #8c6948;box-shadow:inset 0 0 0 4px #35231b,0 7px 14px #100a08aa}
+.museum-wing:before{inset:7px;border-color:#c6a16b55}
+.museum-wing>span{font-size:22px;color:#d8b77e}
+.museum-wing b{font:600 17px 'Cormorant Garamond',Georgia,serif;color:#f2e2c4}
+.museum-wing small{font:8px 'DM Mono';letter-spacing:.08em;color:#c7ad83}
+.museum-wing.north-west{grid-column:1;grid-row:1}.museum-wing.north-east{grid-column:5;grid-row:1}.museum-wing.south-east{grid-column:5;grid-row:5}.museum-wing.south-west{grid-column:1;grid-row:5}
+.museum-grand-hall{grid-column:2/5;grid-row:2/5;position:relative;z-index:1;display:grid;place-items:center;min-width:0;background:radial-gradient(circle,#c9a875 0 27%,#8d6844 28% 29%,#d4b98a 30% 32%,#674831 33% 35%,#b99665 36% 37%,#493024 38% 100%);border:8px double #c4a06b;box-shadow:inset 0 0 0 10px #493024,inset 0 0 0 12px #c4a06b,0 0 32px #110b08aa}
+.hall-ring{width:min(72%,390px);aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,#dfc89d 0 43%,#a17a4f 44% 46%,#4b3023 47% 51%,#d1b17c 52% 54%,#65452f 55% 100%);border:5px double #6d4a30;box-shadow:0 0 0 8px #b99561,0 0 0 12px #4d3022,0 15px 35px #120a08aa;color:#38251b}
+.hall-star{font-size:25px;color:#765331}.hall-globe{width:76px;height:76px;display:grid;place-items:center;margin:5px 0;border-radius:50%;font-size:55px;color:#8a5a2c;text-shadow:0 2px 0 #f2dfb7;box-shadow:inset 0 0 0 2px #8b623d}
+.hall-ring>b{font:600 30px 'Cormorant Garamond',Georgia,serif}.hall-ring>small{font:8px 'DM Mono';letter-spacing:.12em;margin-top:3px}
+.hall-ring>button{margin-top:12px;padding:8px 15px;border:1px solid #765331;background:#4d0e12;color:#f5efc6;font:9px 'DM Mono';letter-spacing:.08em}
+.museum-entrance{position:absolute;z-index:3;left:50%;bottom:-40px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:#e4c48e;font:9px 'DM Mono';letter-spacing:.16em}
+.museum-entrance b{font-size:20px}
+.museum-plan-footer{max-width:1260px;margin:8px auto 0;display:flex;align-items:center;gap:22px;flex-wrap:wrap;color:#b9aa9d;font:9px 'DM Mono';letter-spacing:.04em}
+.museum-plan-footer span{display:flex;align-items:center;gap:7px}
+.museum-plan-footer i{width:10px;height:10px;display:inline-block;border:1px solid #b58c5b}
+.legend-open{background:#c7a36e}.legend-sealed{background:#604432}.legend-wing{background:#8c6948}
+.museum-plan-footer button{margin-left:auto;background:transparent;border:1px solid #98764e;color:#e7d4b1;padding:9px 12px;font:9px 'DM Mono'}
+@media(max-width:700px){.museum-plan-heading{align-items:flex-start}.museum-plan-heading h2{font-size:38px}.museum-plan-footer{gap:12px}.museum-plan-footer button{margin-left:0}}
