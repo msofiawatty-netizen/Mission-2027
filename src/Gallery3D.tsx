@@ -331,7 +331,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
     camera.position.z=48-38*travel;
     if(elapsed>8.8){introDone=true;camera.position.z=10}
    }
-   camera.rotation.set(pitch,yaw,0,'YXZ');hanging.rotation.y+=dt*.035;
+   camera.rotation.set(pitch,yaw,0,'YXZ');
    people.forEach((p,i)=>{p.position.y=Math.sin(clock.elapsedTime*.8+i)*.025});
    renderer.render(scene,camera)};
   const resize=()=>{if(!root.clientWidth||!root.clientHeight)return;camera.aspect=root.clientWidth/root.clientHeight;camera.updateProjectionMatrix();renderer.setSize(root.clientWidth,root.clientHeight)};
