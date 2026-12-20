@@ -305,7 +305,145 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
     }
     for(let z=20;z<=50;z+=6){solid(side*11,z,.72,.72);cyl(side*11,.5,z,.22,.28,1,facadeStone,16);cyl(side*11,1.05,z,.3,.3,.16,brass,16)}
   }
-  // Ticket counter: timber desk, brass grille, ticket rolls, bell and a little queue rail.
+  // GRAND LOBBY — built as a single architectural room matching the supplied interior reference.
+  // Checkerboard marble floor with a polished clearcoat and a large compass inlay.
+  const marbleA=new THREE.MeshPhysicalMaterial({color:'#c9bda8',roughness:.19,metalness:.08,clearcoat:1,clearcoatRoughness:.12});
+  const marbleB=new THREE.MeshPhysicalMaterial({color:'#6b5140',roughness:.22,metalness:.08,clearcoat:.9,clearcoatRoughness:.14});
+  for(let ix=-8;ix<=8;ix++)for(let iz=-4;iz<=5;iz++){
+    const tile=new THREE.Mesh(new THREE.BoxGeometry(2.05,.045,2.05),(ix+iz)%2===0?marbleA:marbleB);
+    tile.position.set(ix*2.05,.055,iz*2.05-1.5);tile.receiveShadow=true;scene.add(tile);
+  }
+  // Broad circular compass rose inlaid into the marble.
+  const compassBase=new THREE.Mesh(new THREE.CircleGeometry(4.35,96),mat('#b59b70',.25,.35));compassBase.rotation.x=-Math.PI/2;compassBase.position.set(0,.095,-1.2);scene.add(compassBase);
+  const compassRing=new THREE.Mesh(new THREE.RingGeometry(3.95,4.12,96),brass);compassRing.rotation.x=-Math.PI/2;compassRing.position.set(0,.12,-1.2);scene.add(compassRing);
+  for(let k=0;k<8;k++){const a=k*Math.PI/4;const ray=new THREE.Mesh(new THREE.ConeGeometry(.34,2.65,4),k%2?wood:brass);ray.rotation.x=Math.PI/2;ray.rotation.z=-a;ray.position.set(Math.sin(a)*1.12,.14,-1.2+Math.cos(a)*1.12);scene.add(ray)}
+  const compassHub=new THREE.Mesh(new THREE.CircleGeometry(.42,48),red);compassHub.rotation.x=-Math.PI/2;compassHub.position.set(0,.16,-1.2);scene.add(compassHub);
+  // Central armillary globe: open brass meridians, equatorial rings and a detailed pedestal.
+  cyl(0,.48,-2.1,2.55,2.8,.82,wood,64);cyl(0,.94,-2.1,2.42,2.42,.18,brass,64);cyl(0,1.12,-2.1,2.18,2.18,.2,darkWood,64);
+  cyl(0,1.38,-2.1,1.12,1.38,.38,brass,48);cyl(0,1.68,-2.1,.78,1.08,.28,wood,48);
+  const globe=new THREE.Group();globe.position.set(0,4.25,-2.1);
+  const globeSphere=new THREE.Mesh(new THREE.SphereGeometry(1.68,48,32),new THREE.MeshStandardMaterial({color:'#7f684d',roughness:.38,metalness:.34,wireframe:true}));globe.add(globeSphere);
+  for(let k=0;k<3;k++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.88-k*.12,.075,12,96),brass);ring.rotation.set(k*.72,.25+k*.85,.35+k*.45);globe.add(ring)}
+  const equator=new THREE.Mesh(new THREE.TorusGeometry(1.98,.105,12,96),wood);equator.rotation.x=Math.PI/2;globe.add(equator);
+  const axis=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,4.5,16),brass);axis.rotation.z=.28;globe.add(axis);
+  for(let k=0;k<8;k++){const a=k*Math.PI/4;const star=new THREE.Mesh(new THREE.ConeGeometry(.12,.42,4),brass);star.position.set(Math.cos(a)*1.7,Math.sin(a)*1.7,.05);star.rotation.z=-a-Math.PI/2;globe.add(star)}
+  scene.add(globe);
+  // Low circular brass balustrade around the globe's plinth.
+  const railRadius=3.05;
+  for(let k=0;k<28;k++){const a=k*Math.PI*2/28,x=Math.cos(a)*railRadius,z=-2.1+Math.sin(a)*railRadius;
+    cyl(x,.72,z,.055,.075,1.15,brass,10);cyl(x,1.32,z,.09,.09,.12,brass,10);
+  }
+  for(let y of [.38,1.24]){const rail=new THREE.Mesh(new THREE.TorusGeometry(railRadius,.075,10,96),brass);rail.position.set(0,y,-2.1);rail.rotation.x=Math.PI/2;scene.add(rail)}
+  // Two-storey rear arcade: deep arches, engaged columns, capitals and a continuous upper gallery.
+  const lobbyStone=mat('#d8c6a6',.68),lobbyHighlight=mat('#f0dfc2',.52),lobbyShadow=mat('#80684e',.78);
+  for(let x=-14;x<=14;x+=4.65){
+    box(x,4.15,-14.05,.72,8.3,.9,lobbyStone);
+    cyl(x,1.1,-13.48,.58,.58,.34,brass,24);cyl(x,7.95,-13.48,.78,.78,.32,brass,24);
+    box(x,8.35,-13.85,1.25,.28,1.2,lobbyHighlight);
+    const capital=new THREE.Mesh(new THREE.BoxGeometry(1.45,.34,1.35),brass);capital.position.set(x,7.85,-13.48);scene.add(capital);
+  }
+  for(let x=-11.7;x<=11.7;x+=4.65){
+    const archCurve=new THREE.Mesh(new THREE.TorusGeometry(2.15,.22,14,48,Math.PI),lobbyHighlight);
+    archCurve.position.set(x,4.75,-13.45);archCurve.rotation.z=Math.PI;scene.add(archCurve);
+    const inner=new THREE.Mesh(new THREE.TorusGeometry(1.86,.07,10,48,Math.PI),brass);
+    inner.position.set(x,4.72,-13.38);inner.rotation.z=Math.PI;scene.add(inner);
+    box(x,2.25,-13.42,3.95,4.5,.22,lobbyShadow);
+    const warmPane=new THREE.Mesh(new THREE.PlaneGeometry(3.55,3.9),new THREE.MeshBasicMaterial({color:'#8a5837'}));warmPane.position.set(x,2.28,-13.28);scene.add(warmPane);
+    for(let dx of [-1.12,0,1.12])box(x+dx,2.3,-13.18,.075,3.9,.08,brass,false);
+    box(x,3.55,-13.16,3.45,.075,.08,brass,false);
+  }
+  // Upper gallery balcony wraps the rear and both sides; carved balusters are individually modelled.
+  box(0,6.65,-10.9,32,.42,5.9,wood);box(0,6.98,-8.0,32,.16,.2,brass);
+  for(let x=-15.2;x<=15.2;x+=.62){
+    const spindle=new THREE.Mesh(new THREE.CylinderGeometry(.045,.075,.95,8),brass);spindle.position.set(x,7.35,-8.05);scene.add(spindle);
+    const bead=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),brass);bead.position.set(x,7.85,-8.05);scene.add(bead);
+  }
+  box(0,7.93,-8.05,32,.18,.22,wood);
+  for(const side of [-1,1]){
+    box(side*15.9,6.65,-2.8,.42,.42,17,wood);
+    for(let z=-10.7;z<=5;z+=.62){const spindle=new THREE.Mesh(new THREE.CylinderGeometry(.045,.075,.95,8),brass);spindle.position.set(side*15.68,7.35,z);scene.add(spindle)}
+    box(side*15.68,7.93,-2.8,.22,.18,17,wood);
+  }
+  // Upper arcade columns and arched openings rise behind the balcony.
+  for(let x=-14;x<=14;x+=4.65){
+    cyl(x,9.0,-13.1,.31,.42,3.7,lobbyHighlight,20);
+    cyl(x,10.85,-13.1,.56,.56,.24,brass,20);
+    box(x,11.1,-13.1,1.1,.22,1.0,lobbyStone);
+  }
+  // Grand glazed dome roof above the atrium, with warm segmented panes and a metal radial grid.
+  const domeGlass=new THREE.MeshPhysicalMaterial({color:'#e5b77c',emissive:'#9d6030',emissiveIntensity:.22,roughness:.18,metalness:.08,transparent:true,opacity:.38,side:THREE.DoubleSide});
+  const roofDome=new THREE.Mesh(new THREE.SphereGeometry(17.2,72,36,0,Math.PI*2,0,Math.PI/2),domeGlass);roofDome.position.set(0,7.3,-2.0);roofDome.scale.y=.78;scene.add(roofDome);
+  const domeRim=new THREE.Mesh(new THREE.TorusGeometry(17.15,.32,16,128),brass);domeRim.position.set(0,7.35,-2);domeRim.rotation.x=Math.PI/2;scene.add(domeRim);
+  for(let k=0;k<24;k++){
+    const a=k*Math.PI*2/24,pts=[];
+    for(let q=0;q<=30;q++){const phi=(q/30)*Math.PI/2;pts.push(new THREE.Vector3(Math.sin(phi)*17.05*Math.cos(a),7.3+Math.cos(phi)*13.35,-2+Math.sin(phi)*17.05*Math.sin(a)))}
+    const curve=new THREE.CatmullRomCurve3(pts);const rib=new THREE.Mesh(new THREE.TubeGeometry(curve,48,.095,8,false),brass);scene.add(rib);
+  }
+  for(let ring=1;ring<=5;ring++){const r=ring*2.7;const y=7.3+Math.sqrt(Math.max(0,1-(r/17.2)**2))*13.2;const hoop=new THREE.Mesh(new THREE.TorusGeometry(r,.065,8,96),brass);hoop.position.set(0,y,-2);hoop.rotation.x=Math.PI/2;scene.add(hoop)}
+  // Monumental staircase on the right, with curved landings, carved newel posts and a brass handrail.
+  for(let i=0;i<16;i++){
+    const stepMesh=new THREE.Mesh(new THREE.BoxGeometry(5.2,.24,.68),lobbyHighlight);
+    stepMesh.position.set(10.6+i*.23,.12+i*.31,-7.2-i*.48);stepMesh.rotation.y=-.16;scene.add(stepMesh);
+    box(10.6+i*.23,.28+i*.31,-7.55-i*.48,5.35,.07,.12,brass,false);
+  }
+  const stairRail=new THREE.Mesh(new THREE.CatmullRomCurve3([new THREE.Vector3(8.05,1.0,-7.0),new THREE.Vector3(9.4,2.4,-9.4),new THREE.Vector3(11.0,4.5,-12.3),new THREE.Vector3(13.4,6.0,-15.0)]),brass);
+  const stairRailTube=new THREE.Mesh(new THREE.TubeGeometry(stairRail.geometry,60,.11,10,false),brass);scene.add(stairRailTube);
+  for(let i=0;i<12;i++){const t=i/11,x=8.2+5.0*t,y=1.05+4.8*t,z=-7.1-7.6*t;const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,1.0,8),brass);post.position.set(x,y-.45,z);scene.add(post)}
+  // Carved hanging burgundy banners echo the entrance identity.
+  const bannerTexture=(label:string)=>{const c=document.createElement('canvas');c.width=256;c.height=768;const ctx=c.getContext('2d')!;ctx.fillStyle='#4d0e12';ctx.fillRect(0,0,256,768);ctx.strokeStyle='#b58c50';ctx.lineWidth=7;ctx.strokeRect(12,12,232,744);ctx.strokeStyle='#c7a56b';ctx.lineWidth=5;ctx.beginPath();ctx.arc(128,275,75,0,Math.PI*2);ctx.stroke();for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(128,275);ctx.lineTo(128+Math.cos(a)*105,275+Math.sin(a)*105);ctx.stroke()}ctx.fillStyle='#f5efc6';ctx.font='bold 25px Georgia';ctx.textAlign='center';ctx.fillText(label,128,680);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+  for(const x of [-14.8,-7.4,7.4,14.8]){
+    const banner=new THREE.Mesh(new THREE.PlaneGeometry(1.9,4.8),new THREE.MeshStandardMaterial({map:bannerTexture('THE HALL'),side:THREE.DoubleSide,roughness:.8}));banner.position.set(x,8.6,-12.35);banner.rotation.y=x<0?.08:-.08;scene.add(banner);
+  }
+  // Large carved wall lanterns and warm practical lights.
+  const lantern=(x:number,y:number,z:number,scale=1)=>{
+    const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);
+    const cage= new THREE.Mesh(new THREE.BoxGeometry(.48,.72,.42),new THREE.MeshPhysicalMaterial({color:'#d9a75f',emissive:'#d98739',emissiveIntensity:1.15,transparent:true,opacity:.78,roughness:.22}));g.add(cage);
+    for(let dx of [-.27,.27])for(let dz of [-.23,.23]){const rod=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.9,8),brass);rod.position.set(dx,0,dz);g.add(rod)}
+    const cap=new THREE.Mesh(new THREE.ConeGeometry(.38,.3,4),brass);cap.position.y=.52;g.add(cap);
+    const bulb=new THREE.PointLight('#ffca7a',7,10);bulb.position.y=-.05;g.add(bulb);scene.add(g);
+  };
+  for(let x=-15;x<=15;x+=5){lantern(x,5.2,-12.5,.9);lantern(x,9.1,-12.1,.62)}
+  // Ivy cascades from the balcony and arch capitals.
+  for(const x of [-14,-9,9,14])for(let strand=0;strand<5;strand++){
+    const vine=new THREE.Group();const vx=x+(strand-2)*.2;
+    for(let n=0;n<14;n++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),green);leaf.scale.set(.7,1.3,.35);leaf.position.set(vx+Math.sin(n*.5+strand)*.24,10.5-n*.42,-12.9+(strand%2)*.35);leaf.rotation.z=.35*Math.sin(n);vine.add(leaf)}
+    scene.add(vine);
+  }
+  // Side alcoves, framed oil paintings and marble busts.
+  const lobbyArt=(x:number,y:number,z:number,turn:number,palette:string)=>{
+    const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=turn;
+    const frame=new THREE.Mesh(new THREE.BoxGeometry(1.9,2.55,.2),brass);g.add(frame);
+    const inner=new THREE.Mesh(new THREE.BoxGeometry(1.62,2.28,.08),wood);inner.position.z=.13;g.add(inner);
+    const canvas=new THREE.Mesh(new THREE.PlaneGeometry(1.42,2.08),new THREE.MeshBasicMaterial({color:palette}));canvas.position.z=.19;g.add(canvas);
+    const motif=new THREE.Mesh(new THREE.TorusGeometry(.42,.08,8,32),brass);motif.position.set(0,.12,.24);g.add(motif);
+    scene.add(g);
+  };
+  lobbyArt(-16.55,4.4,-5,Math.PI/2,'#6f4b39');lobbyArt(-16.55,4.4,2,Math.PI/2,'#8b6a43');
+  lobbyArt(16.55,4.4,-5,-Math.PI/2,'#6a5142');lobbyArt(16.55,4.4,2,-Math.PI/2,'#80624b');
+  // Marble busts and leafy planters at the foot of the gallery piers.
+  for(const x of [-12.2,-5.5,5.5,12.2]){
+    cyl(x,.65,-8.4,.58,.72,1.3,brass,24);
+    const bust=new THREE.Group();bust.position.set(x,1.35,-8.4);
+    const shoulders=new THREE.Mesh(new THREE.SphereGeometry(.48,18,14),lobbyHighlight);shoulders.scale.set(1,.7,.72);bust.add(shoulders);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),lobbyHighlight);head.position.y=.58;bust.add(head);
+    scene.add(bust);
+    const pot=cyl(x<0?x-1:x+1,.5,-7.7,.55,.62,1,mat('#7b5238'),24);
+    for(let j=0;j<8;j++){const a=j*Math.PI/4;const leaf=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),green);leaf.scale.set(.55,2.3,.34);leaf.position.set((x<0?x-1:x+1)+Math.cos(a)*.4,1.7,-7.7+Math.sin(a)*.4);leaf.rotation.z=Math.cos(a)*.55;scene.add(leaf)}
+  }
+  // Left foreground ticket desk and right foreground glass artefact case frame the central atrium.
+  box(-12.2,1.0,5.8,7.2,1.35,1.55,wood);box(-12.2,1.72,5.8,7.5,.14,1.75,brass);
+  for(let x=-15.4;x<=-9.0;x+=.42){box(x,1.3,5.0,.065,.7,.08,brass,false)}
+  box(-12.2,2.05,5.0,7.0,.12,.12,wood);plaque('THE BUREAU',-12.2,2.45,4.98,3.0);
+  box(12.8,.62,5.4,7.4,.22,2.25,wood);box(12.8,.82,5.4,7.25,.14,2.18,brass);
+  const showcaseGlass=new THREE.MeshPhysicalMaterial({color:'#e5e6dc',transparent:true,opacity:.16,roughness:.08,metalness:.04,depthWrite:false});
+  const showcase=new THREE.Mesh(new THREE.BoxGeometry(7.0,1.55,2.0),showcaseGlass);showcase.position.set(12.8,1.7,5.4);scene.add(showcase);
+  box(12.8,2.5,5.4,7.35,.12,2.2,wood);box(12.8,2.58,5.4,7.1,.05,2.0,brass,false);
+  const openBook=new THREE.Group();openBook.position.set(12.8,2.65,5.4);
+  const bookL=new THREE.Mesh(new THREE.BoxGeometry(1.45,.09,1.0),mat('#e8ddc6'));bookL.rotation.z=.08;bookL.position.x=-.72;openBook.add(bookL);
+  const bookR=new THREE.Mesh(new THREE.BoxGeometry(1.45,.09,1.0),mat('#e8ddc6'));bookR.rotation.z=-.08;bookR.position.x=.72;openBook.add(bookR);scene.add(openBook);
+  // Warm amber light pools and soft reflected glow under the glass dome.
+  for(const [x,z] of [[-11,-4],[0,-7],[11,-4],[-5,3],[6,3]] as [number,number][]){const glow=new THREE.PointLight('#ffbf70',12,16);glow.position.set(x,6.8,z);scene.add(glow)}
+  //  // Ticket counter: timber desk, brass grille, ticket rolls, bell and a little queue rail.
   box(-8.4,1.05,8,5.5,1.35,1.35,wood);solid(-8.4,8,5.9,1.8);box(-8.4,1.78,8,5.7,.12,1.55,brass);box(-8.4,1.46,7.25,5.2,.12,.08,red);
   for(let x=-10.6;x<=-6.2;x+=.55){box(x,2.15,7.35,.045,.62,.06,brass,false)}
   box(-8.4,2.05,7.28,5.4,.12,.08,wood);cyl(-6.3,1.9,7.2,.13,.13,.1,brass);cyl(-10.6,1.9,7.15,.12,.12,.16,brass);
