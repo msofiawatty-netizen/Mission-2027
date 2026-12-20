@@ -26,17 +26,18 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
 
  useEffect(()=>{
   const root=host.current;if(!root)return;
-  const scene=new THREE.Scene();scene.background=new THREE.Color('#231815');scene.fog=new THREE.FogExp2('#231815',.012);
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#dce6e7');scene.fog=null;
   const camera=new THREE.PerspectiveCamera(68,root.clientWidth/root.clientHeight,.1,120);camera.position.set(0,1.66,8);camera.rotation.order='YXZ';
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));renderer.setSize(root.clientWidth,root.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;root.appendChild(renderer.domElement);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));renderer.setSize(root.clientWidth,root.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;root.appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight('#f5e8cf','#261815',2.1));
-  const entranceLight=new THREE.PointLight('#f5d9a4',95,34);entranceLight.position.set(0,6,1);scene.add(entranceLight);
-  const longLight=new THREE.PointLight('#a5bcd6',58,48);longLight.position.set(0,5,-30);scene.add(longLight);
-  const redLight=new THREE.PointLight('#8b3430',32,24);redLight.position.set(-7,3,-12);scene.add(redLight);
+  scene.add(new THREE.HemisphereLight('#ffffff','#9b8f7e',2.8));
+  const daylight=new THREE.DirectionalLight('#fff4dc',2.4);daylight.position.set(-8,18,10);daylight.castShadow=true;scene.add(daylight);
+  const entranceLight=new THREE.PointLight('#fff1d6',70,38);entranceLight.position.set(0,6,1);scene.add(entranceLight);
+  const longLight=new THREE.PointLight('#d8eaff',38,55);longLight.position.set(0,5,-30);scene.add(longLight);
+  const redLight=new THREE.PointLight('#d7b6a4',12,24);redLight.position.set(-7,3,-12);scene.add(redLight);
 
   // A museum plan with a circular entrance rotunda, branching galleries and an open court.
-  const floorMat=new THREE.MeshStandardMaterial({color:'#4a332b',roughness:.8});
+  const floorMat=new THREE.MeshStandardMaterial({color:'#c8bca8',roughness:.8});
   const floorPatch=(x:number,z:number,w:number,d:number)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),floorMat);m.rotation.x=-Math.PI/2;m.position.set(x,.015,z);m.receiveShadow=true;scene.add(m);return m};
   floorPatch(0,1,28,27);             // grand entrance hall
   floorPatch(0,-29,15,42);            // central spine
@@ -45,13 +46,13 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   floorPatch(-17,-49,19,21);          // west lower gallery
   floorPatch(17,-49,19,21);           // east lower gallery
   floorPatch(0,-65,25,13);            // far sculpture court
-  const rotunda=new THREE.Mesh(new THREE.RingGeometry(10.8,13.8,96),new THREE.MeshStandardMaterial({color:'#9a7655',metalness:.22,roughness:.58,side:THREE.DoubleSide}));
+  const rotunda=new THREE.Mesh(new THREE.RingGeometry(10.8,13.8,96),new THREE.MeshStandardMaterial({color:'#d5c4a4',metalness:.22,roughness:.58,side:THREE.DoubleSide}));
   rotunda.rotation.x=-Math.PI/2;rotunda.position.set(0,.035,1);scene.add(rotunda);
-  const centralInlay=new THREE.Mesh(new THREE.CircleGeometry(5.8,80),new THREE.MeshStandardMaterial({color:'#30201b',roughness:.55,metalness:.18}));
+  const centralInlay=new THREE.Mesh(new THREE.CircleGeometry(5.8,80),new THREE.MeshStandardMaterial({color:'#a5bcd6',roughness:.55,metalness:.18}));
   centralInlay.rotation.x=-Math.PI/2;centralInlay.position.set(0,.045,1);scene.add(centralInlay);
-  const wallMat=new THREE.MeshStandardMaterial({color:'#51392f',roughness:.9});
+  const wallMat=new THREE.MeshStandardMaterial({color:'#e4ded1',roughness:.9});
   const makeWall=(x:number,y:number,z:number,w:number,h:number,d:number,material=wallMat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m};
-  const archMat=new THREE.MeshStandardMaterial({color:'#b18d62',metalness:.24,roughness:.48});
+  const archMat=new THREE.MeshStandardMaterial({color:'#b69a70',metalness:.24,roughness:.48});
   const makePortal=(x:number,z:number,width:number=5,height:number=6,rot=0)=>{
    const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=rot;
    [-width/2,width/2].forEach(px=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.42,height,.5),archMat);p.position.set(px,height/2,0);p.castShadow=true;group.add(p)});
@@ -81,20 +82,20 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   for(let i=0;i<3;i++){const torus=new THREE.Mesh(new THREE.TorusGeometry(1.6+i*.65,.075,12,80),new THREE.MeshStandardMaterial({color:i===1?'#a5bcd6':'#c4a77a',metalness:.62,roughness:.25}));torus.rotation.set(.35+i*.5,.25+i*.6,.2);suspended.add(torus)}
   scene.add(suspended);
   // A shallow reflecting pool and stepping stones in the far court.
-  const pool=new THREE.Mesh(new THREE.CircleGeometry(4.3,64),new THREE.MeshPhysicalMaterial({color:'#31434a',metalness:.55,roughness:.12,transparent:true,opacity:.82,clearcoat:1}));pool.rotation.x=-Math.PI/2;pool.position.set(0,.08,-66);scene.add(pool);
+  const pool=new THREE.Mesh(new THREE.CircleGeometry(4.3,64),new THREE.MeshPhysicalMaterial({color:'#8faeb2',metalness:.55,roughness:.12,transparent:true,opacity:.82,clearcoat:1}));pool.rotation.x=-Math.PI/2;pool.position.set(0,.08,-66);scene.add(pool);
   for(let i=0;i<7;i++){const stone=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,.16,6),new THREE.MeshStandardMaterial({color:'#b18d62',roughness:.65}));const a=i*.8-2.4;stone.position.set(Math.sin(a)*5,.14,-66+Math.cos(a)*5);scene.add(stone)}
   // Side galleries have their own scale, portals and framed wall bays.
   for(const side of [-1,1]){
    for(const z of [-15,-24,-44,-54]){
     const x=side*25.9;const frame=new THREE.Mesh(new THREE.BoxGeometry(.16,4.4,3.6),archMat);frame.position.set(x,3.4,z);scene.add(frame);
-    const inset=new THREE.Mesh(new THREE.BoxGeometry(.08,3.8,3),new THREE.MeshStandardMaterial({color:'#211714',roughness:.8}));inset.position.set(x-side*.12,3.4,z);scene.add(inset);
+    const inset=new THREE.Mesh(new THREE.BoxGeometry(.08,3.8,3),new THREE.MeshStandardMaterial({color:'#b9b3a7',roughness:.8}));inset.position.set(x-side*.12,3.4,z);scene.add(inset);
    }
    for(const z of [-16,-31,-47,-60]){
     const lamp=new THREE.PointLight(side===-1?'#d7a978':'#a5bcd6',18,13);lamp.position.set(side*19,5,z);scene.add(lamp);
    }
   }
   // Ceiling is high and varied; the central rotunda remains visually open.
-  const ceilingMat=new THREE.MeshStandardMaterial({color:'#2c1d19',side:THREE.DoubleSide,roughness:1});
+  const ceilingMat=new THREE.MeshStandardMaterial({color:'#e8e3d8',side:THREE.DoubleSide,roughness:1});
   const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(15,42),ceilingMat);ceiling.rotation.x=Math.PI/2;ceiling.position.set(0,8,-29);scene.add(ceiling);
   const ceilingWing=new THREE.Mesh(new THREE.PlaneGeometry(38,20),ceilingMat);ceilingWing.rotation.x=Math.PI/2;ceilingWing.position.set(0,8,-20);scene.add(ceilingWing);
   for(let z=-12;z>-61;z-=9){const beam=new THREE.Mesh(new THREE.BoxGeometry(15,.16,.22),archMat);beam.position.set(0,7.78,z);scene.add(beam)}
@@ -102,8 +103,8 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
 
   // Twelve individual doors set into the walls of the main museum.
   const clickable:THREE.Object3D[]=[];
-  const doorWood=new THREE.MeshStandardMaterial({color:'#321f1b',roughness:.68,metalness:.12});
-  const doorInset=new THREE.MeshStandardMaterial({color:'#5b3029',roughness:.7});
+  const doorWood=new THREE.MeshStandardMaterial({color:'#4d0e12',roughness:.68,metalness:.12});
+  const doorInset=new THREE.MeshStandardMaterial({color:'#8b5148',roughness:.7});
   const doorGold=new THREE.MeshStandardMaterial({color:'#b99a6b',metalness:.48,roughness:.38});
   const monthColors=['#a5bcd6','#c18b67','#d0b77f','#728878','#a77e91','#d0b8a0'];
   months.forEach((name,i)=>{
@@ -133,7 +134,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
    {name:'SOMETHING TO NOTICE',x:5,z:-65,kind:7}
   ];
   const sculptureMats=['#a5bcd6','#c8a77b','#8f4d45','#7d8a79','#d2c39d','#a77e91','#6c8798','#c08c65'];
-  const plinthMat=new THREE.MeshStandardMaterial({color:'#2a1b17',roughness:.6,metalness:.16});
+  const plinthMat=new THREE.MeshStandardMaterial({color:'#b8aa96',roughness:.6,metalness:.16});
   const ringMat=new THREE.MeshStandardMaterial({color:'#c4a77a',metalness:.62,roughness:.28});
   const animated:THREE.Object3D[]=[];
   installations.forEach((item,i)=>{
@@ -152,7 +153,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   });
 
   // Quiet architectural details make the space feel inhabited without cluttering it.
-  const columnMat=new THREE.MeshStandardMaterial({color:'#6b4a3b',roughness:.78});
+  const columnMat=new THREE.MeshStandardMaterial({color:'#c5bba9',roughness:.78});
   for(let z=1;z>-61;z-=9){
    [-10.9,10.9].forEach(x=>{const col=new THREE.Mesh(new THREE.CylinderGeometry(.32,.42,6.6,12),columnMat);col.position.set(x,3.3,z);col.castShadow=true;scene.add(col);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.18,12),archMat);cap.position.set(x,6.55,z);scene.add(cap)});
    const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),new THREE.MeshStandardMaterial({color:'#e9d4a7',emissive:'#d2a56d',emissiveIntensity:1.2}));lamp.position.set(0,7.15,z-3);scene.add(lamp);const glow=new THREE.PointLight('#d9b98c',7,9);glow.position.copy(lamp.position);scene.add(glow);
