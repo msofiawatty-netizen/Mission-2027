@@ -116,13 +116,13 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   }
   // Carved entrance arch with voussoirs around a dark recessed portal.
   const portalArch=new THREE.Mesh(new THREE.TorusGeometry(3.0,.28,14,64,Math.PI),brass);
-  portalArch.position.set(0,6.0,12.35);portalArch.rotation.z=Math.PI;scene.add(portalArch);
+  portalArch.position.set(0,6.0,14.18);portalArch.rotation.z=Math.PI;scene.add(portalArch);
   const portalInner=new THREE.Mesh(new THREE.TorusGeometry(2.62,.11,10,64,Math.PI),facadeLight);
-  portalInner.position.set(0,5.98,12.22);portalInner.rotation.z=Math.PI;scene.add(portalInner);
-  box(0,2.8,13.02,5.3,5.6,.22,darkWood);
+  portalInner.position.set(0,5.98,14.12);portalInner.rotation.z=Math.PI;scene.add(portalInner);
+  box(0,2.8,14.12,5.3,5.6,.22,darkWood);
   // Tall timber doors are hinged at the outer edges and open during the intro.
   const entryLeft=new THREE.Group(),entryRight=new THREE.Group();
-  entryLeft.position.set(-2.65,0,12.78);entryRight.position.set(2.65,0,12.78);
+  entryLeft.position.set(-2.65,0,14.32);entryRight.position.set(2.65,0,14.32);
   const doorL=new THREE.Mesh(new THREE.BoxGeometry(2.65,5.45,.28),wood),doorR=new THREE.Mesh(new THREE.BoxGeometry(2.65,5.45,.28),wood);
   doorL.position.set(1.325,2.72,0);doorR.position.set(-1.325,2.72,0);
   for(const [g,leaf] of [[entryLeft,doorL],[entryRight,doorR]] as [THREE.Group,THREE.Mesh][]){
@@ -157,17 +157,60 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   lanternDome.position.set(0,19.3,13.2);scene.add(lanternDome);
   const finial=cyl(0,20.55,13.2,.12,.2,1.5,brass,12);
   const finialOrb=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),brass);finialOrb.position.set(0,21.35,13.2);scene.add(finialOrb);
+  // A high-resolution illustrated sandstone skin gives the façade real surface detail.
+  // The transparent openings preserve depth at the windows and the animated entrance.
+  const facadeCanvas=document.createElement('canvas');facadeCanvas.width=2820;facadeCanvas.height=648;
+  const fc=facadeCanvas.getContext('2d')!;
+  const fw=facadeCanvas.width,fh=facadeCanvas.height;
+  const seeded=(n:number)=>{let v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+  const stoneGrad=fc.createLinearGradient(0,0,0,fh);stoneGrad.addColorStop(0,'#e0d1b4');stoneGrad.addColorStop(.48,'#c9b696');stoneGrad.addColorStop(1,'#ad9979');
+  fc.fillStyle=stoneGrad;fc.fillRect(0,0,fw,fh);
+  // Subtle irregular stone courses and aged surface grain.
+  for(let y=0;y<fh;y+=36){fc.strokeStyle='rgba(79,57,39,.19)';fc.lineWidth=2;fc.beginPath();fc.moveTo(0,y);fc.lineTo(fw,y);fc.stroke();
+    for(let x=(Math.floor(y/36)%2)*58;x<fw;x+=116){fc.beginPath();fc.moveTo(x,y);fc.lineTo(x,y+36);fc.stroke()}}
+  for(let i=0;i<10500;i++){const x=seeded(i)*fw,y=seeded(i+800)*fh,r=.5+seeded(i+1600)*2.2;fc.fillStyle=i%3?'rgba(75,55,35,.055)':'rgba(255,245,220,.12)';fc.beginPath();fc.arc(x,y,r,0,Math.PI*2);fc.fill()}
+  // Carved horizontal bands and repeated floral/geometry motifs.
+  for(const y of [34,76,570,610]){fc.fillStyle='#94784f';fc.fillRect(0,y,fw,5);fc.fillStyle='#f0dfbd';fc.fillRect(0,y+6,fw,3)}
+  for(let x=22;x<fw;x+=58){fc.strokeStyle='rgba(116,82,48,.5)';fc.lineWidth=2;fc.beginPath();fc.arc(x,54,9,0,Math.PI*2);fc.stroke();fc.beginPath();fc.moveTo(x-6,54);fc.lineTo(x+6,54);fc.moveTo(x,48);fc.lineTo(x,60);fc.stroke()}
+  // Pilaster panels with recessed borders and small carved capitals.
+  for(const px of [430,770,1040,1780,2050,2390]){
+    fc.fillStyle='#b6a07d';fc.fillRect(px-19,90,38,500);fc.fillStyle='#ead9b9';fc.fillRect(px-13,94,8,492);
+    fc.fillStyle='#8f754f';fc.fillRect(px-29,94,58,10);fc.fillRect(px-29,570,58,10);
+    fc.strokeStyle='rgba(90,62,38,.45)';fc.lineWidth=2;fc.strokeRect(px-10,112,20,440);
+    for(let k=0;k<3;k++){fc.beginPath();fc.arc(px,104+k*4,5,0,Math.PI*2);fc.stroke()}
+  }
+  // Window surrounds, shadowed reveals, arched heads, and latticework are painted into the stone skin.
+  const cutWindow=(cx:number)=>{const x=cx*60,top=fh-92-5.8*60,w=2.62*60,h=5.65*60;
+    fc.save();fc.globalCompositeOperation='destination-out';fc.beginPath();fc.moveTo(x-w/2,fh-92);fc.lineTo(x-w/2,top+55);fc.quadraticCurveTo(x-w/2,top,x,top);fc.quadraticCurveTo(x+w/2,top,x+w/2,top+55);fc.lineTo(x+w/2,fh-92);fc.closePath();fc.fill();fc.restore();
+    fc.strokeStyle='#92754f';fc.lineWidth=13;fc.beginPath();fc.moveTo(x-w/2-8,fh-92);fc.lineTo(x-w/2-8,top+55);fc.quadraticCurveTo(x-w/2-8,top-9,x,top-9);fc.quadraticCurveTo(x+w/2+8,top-9,x+w/2+8,top+55);fc.lineTo(x+w/2+8,fh-92);fc.stroke();
+    fc.strokeStyle='#e8d8b8';fc.lineWidth=5;fc.strokeRect(x-w/2-19,fh-98,w+38,12);
+    fc.strokeStyle='rgba(128,96,58,.8)';fc.lineWidth=5;fc.beginPath();fc.moveTo(x,top+12);fc.lineTo(x,fh-92);fc.moveTo(x-w/2+8,top+170);fc.lineTo(x+w/2-8,top+170);fc.stroke();
+    fc.strokeStyle='#a98759';fc.lineWidth=3;fc.beginPath();fc.arc(x,top+12,w/2,Math.PI,0);fc.stroke();
+  };
+  for(const cx of [-20,-11.7,11.7,20])cutWindow(cx);
+  // The entrance is a transparent arched cut-out, so the actual hinged timber doors remain visible.
+  fc.save();fc.globalCompositeOperation='destination-out';fc.beginPath();fc.moveTo(fw/2-194,fh-5);fc.lineTo(fw/2-194,fh-440);fc.quadraticCurveTo(fw/2-194,fh-520,fw/2,fh-520);fc.quadraticCurveTo(fw/2+194,fh-520,fw/2+194,fh-440);fc.lineTo(fw/2+194,fh-5);fc.closePath();fc.fill();fc.restore();
+  // Deeply layered portal mouldings and a carved crest above the entrance.
+  fc.strokeStyle='#8b704a';fc.lineWidth=17;fc.beginPath();fc.moveTo(fw/2-218,fh-8);fc.lineTo(fw/2-218,fh-438);fc.quadraticCurveTo(fw/2-218,fh-548,fw/2,fh-548);fc.quadraticCurveTo(fw/2+218,fh-548,fw/2+218,fh-438);fc.lineTo(fw/2+218,fh-8);fc.stroke();
+  fc.strokeStyle='#f1dfbd';fc.lineWidth=7;fc.beginPath();fc.moveTo(fw/2-198,fh-8);fc.lineTo(fw/2-198,fh-438);fc.quadraticCurveTo(fw/2-198,fh-526,fw/2,fh-526);fc.quadraticCurveTo(fw/2+198,fh-526,fw/2+198,fh-438);fc.lineTo(fw/2+198,fh-8);fc.stroke();
+  fc.fillStyle='#4d0e12';fc.fillRect(fw/2-182,78,364,62);fc.strokeStyle='#c3a16a';fc.lineWidth=5;fc.strokeRect(fw/2-182,78,364,62);
+  fc.fillStyle='#f5efc6';fc.font='bold 31px Georgia';fc.textAlign='center';fc.textBaseline='middle';fc.fillText('THE HALL OF MEMORIES',fw/2,109);
+  // Small medallions and carved corner rosettes complete the elevation.
+  for(const x of [80,fw-80,560,fw-560]){fc.fillStyle='#9b7b4e';fc.beginPath();fc.arc(x,fh/2,20,0,Math.PI*2);fc.fill();fc.strokeStyle='#ead7b2';fc.lineWidth=4;fc.beginPath();fc.arc(x,fh/2,12,0,Math.PI*2);fc.stroke()}
+  const facadeTexture=new THREE.CanvasTexture(facadeCanvas);facadeTexture.colorSpace=THREE.SRGBColorSpace;facadeTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  const facadeSkin=new THREE.Mesh(new THREE.PlaneGeometry(47,10.8),new THREE.MeshBasicMaterial({map:facadeTexture,transparent:true,side:THREE.DoubleSide,depthWrite:false}));
+  facadeSkin.position.set(0,5.35,14.02);scene.add(facadeSkin);
   // Central name plaque and paired deep-red compass banners.
-  box(0,8.35,12.28,5.8,1.15,.28,wood);
-  plaque('THE HALL OF MEMORIES',0,8.38,12.10,5.35);
+  box(0,8.35,14.16,5.8,1.15,.28,wood);
+  plaque('THE HALL OF MEMORIES',0,8.38,14.0,5.35);
   for(const side of [-1,1]){
-    const pole=cyl(side*8.0,7.4,12.0,.075,.075,5.4,brass,12);
+    const pole=cyl(side*8.0,7.4,14.12,.075,.075,5.4,brass,12);
     const banner=new THREE.Mesh(new THREE.PlaneGeometry(1.45,3.4),red);
-    banner.position.set(side*8.0,6.3,11.92);banner.rotation.y=side===-1?-.12:.12;scene.add(banner);
+    banner.position.set(side*8.0,6.3,14.1);banner.rotation.y=side===-1?-.12:.12;scene.add(banner);
     const point=new THREE.Mesh(new THREE.ConeGeometry(.72,.75,3),red);
-    point.rotation.z=Math.PI;point.position.set(side*8.0,4.35,11.9);scene.add(point);
+    point.rotation.z=Math.PI;point.position.set(side*8.0,4.35,14.1);scene.add(point);
     const compass=new THREE.Mesh(new THREE.CircleGeometry(.38,8),brass);
-    compass.position.set(side*8.0,6.7,11.83);scene.add(compass);
+    compass.position.set(side*8.0,6.7,14.08);scene.add(compass);
   }
   // A proper arrival stair, with broad landings and brass edge inlays.
   for(let i=0;i<7;i++){
