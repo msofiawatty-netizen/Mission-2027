@@ -136,3 +136,13 @@
 @media(max-width:700px){
   .film-title,.film-arrows{width:calc(100% - 32px)}
 }
+
+
+/* Direct corner resizing for freeform vision-board pieces. */
+.piece{box-sizing:border-box;min-width:34px;min-height:34px}
+.piece.selected{outline:1px dashed var(--blue);outline-offset:3px}
+.resize-handle{display:none;position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;padding:0;border:2px solid var(--brown);border-radius:3px;background:var(--cream);cursor:nwse-resize;touch-action:none;z-index:5}
+.piece.selected .resize-handle{display:block}
+.piece.photo .photo{height:calc(100% - 28px);min-height:24px}
+.piece.note,.piece.quote{display:grid;place-items:center;overflow:hidden}
+.piece.year{min-height:42px}
