@@ -145,8 +145,11 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
     const a=i*Math.PI/6,x=Math.cos(a)*6.45,z=13.2+Math.sin(a)*6.45;
     const win=new THREE.Mesh(new THREE.BoxGeometry(1.0,1.2,.12),roofTile);
     win.position.set(x,11.25,z);win.lookAt(0,11.25,13.2);scene.add(win);
-    const rib=new THREE.Mesh(new THREE.TorusGeometry(7.15,.105,8,64,Math.PI),brass);
-    rib.position.set(0,12.1,13.2);rib.rotation.set(Math.PI/2,0,a);rib.scale.set(1,.78,1);scene.add(rib);
+    // Individual raised ribs follow the dome curvature from the drum to the crown.
+    const ribPoints:THREE.Vector3[]=[];
+    for(let q=0;q<=18;q++){const phi=Math.PI/2-(q/18)*(Math.PI/2);ribPoints.push(new THREE.Vector3(Math.sin(phi)*7.12*Math.cos(a),12.12+Math.cos(phi)*7.12,13.2+Math.sin(phi)*7.12*Math.sin(a)))}
+    const ribCurve=new THREE.CatmullRomCurve3(ribPoints);
+    const rib=new THREE.Mesh(new THREE.TubeGeometry(ribCurve,40,.085,8,false),brass);rib.castShadow=true;scene.add(rib);
   }
   const dome=new THREE.Mesh(new THREE.SphereGeometry(7.1,64,32,0,Math.PI*2,0,Math.PI/2),roofTile);
   dome.position.set(0,12.12,13.2);dome.scale.y=1.05;dome.castShadow=true;scene.add(dome);
@@ -180,7 +183,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
     for(let k=0;k<3;k++){fc.beginPath();fc.arc(px,104+k*4,5,0,Math.PI*2);fc.stroke()}
   }
   // Window surrounds, shadowed reveals, arched heads, and latticework are painted into the stone skin.
-  const cutWindow=(cx:number)=>{const x=cx*60,top=fh-92-5.8*60,w=2.62*60,h=5.65*60;
+  const cutWindow=(cx:number)=>{const x=fw/2+cx*60,top=fh-92-5.8*60,w=2.62*60,h=5.65*60;
     fc.save();fc.globalCompositeOperation='destination-out';fc.beginPath();fc.moveTo(x-w/2,fh-92);fc.lineTo(x-w/2,top+55);fc.quadraticCurveTo(x-w/2,top,x,top);fc.quadraticCurveTo(x+w/2,top,x+w/2,top+55);fc.lineTo(x+w/2,fh-92);fc.closePath();fc.fill();fc.restore();
     fc.strokeStyle='#92754f';fc.lineWidth=13;fc.beginPath();fc.moveTo(x-w/2-8,fh-92);fc.lineTo(x-w/2-8,top+55);fc.quadraticCurveTo(x-w/2-8,top-9,x,top-9);fc.quadraticCurveTo(x+w/2+8,top-9,x+w/2+8,top+55);fc.lineTo(x+w/2+8,fh-92);fc.stroke();
     fc.strokeStyle='#e8d8b8';fc.lineWidth=5;fc.strokeRect(x-w/2-19,fh-98,w+38,12);
