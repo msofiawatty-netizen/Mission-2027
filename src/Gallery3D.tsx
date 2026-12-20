@@ -171,8 +171,8 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   };
   const click=(e:MouseEvent)=>{const r=renderer.domElement.getBoundingClientRect();if(!activateAt((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)&&!locked)renderer.domElement.requestPointerLock?.()};
   const interact=()=>{activateAt(0,0)};
+  const walk=(f:number,s:number)=>{const dx=Math.sin(yaw)*f+Math.cos(yaw)*s,dz=-Math.cos(yaw)*f+Math.sin(yaw)*s;camera.position.x=THREE.MathUtils.clamp(camera.position.x+dx,-24.5,24.5);camera.position.z=THREE.MathUtils.clamp(camera.position.z+dz,-71,14)};
   const step=(e:Event)=>{const key=(e as CustomEvent).detail?.key;const amount=.95;if(key==='w')walk(amount,0);if(key==='s')walk(-amount,0);if(key==='a')walk(0,-amount);if(key==='d')walk(0,amount)};
-  const walk=(f:number,s:number)=>{const dx=Math.sin(yaw)*f+Math.cos(yaw)*s,dz=-Math.cos(yaw)*f+Math.sin(yaw)*s;camera.position.x=THREE.MathUtils.clamp(camera.position.x+dx,-10.1,10.1);camera.position.z=THREE.MathUtils.clamp(camera.position.z+dz,-63,10)};
   const animate=()=>{
    raf=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),v=5.2*dt;let f=0,s=0;
    if(keys.has('w')||keys.has('arrowup'))f+=v;if(keys.has('s')||keys.has('arrowdown'))f-=v;if(keys.has('a'))s-=v;if(keys.has('d'))s+=v;
