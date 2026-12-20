@@ -114,3 +114,25 @@
   .exhibit p{font-size:14px}
   .curator{padding:36px}
 }
+
+
+/* The homepage filmstrip is a full-bleed band, independent of the content column. */
+.film-area{
+  width:100vw;
+  max-width:none;
+  position:relative;
+  left:50%;
+  margin-left:-50vw;
+  margin-right:0;
+}
+.film-title,
+.film-arrows{
+  width:min(100% - 48px, 1440px);
+  margin-left:auto;
+  margin-right:auto;
+}
+.film-title{margin-bottom:18px}
+.film-strip{width:100%;box-sizing:border-box}
+@media(max-width:700px){
+  .film-title,.film-arrows{width:calc(100% - 32px)}
+}
