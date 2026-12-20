@@ -1,8 +1,20 @@
-import {useEffect,useRef} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import * as THREE from 'three';
 type Props={months:string[];unlocked:(i:number)=>boolean;onMonth:(i:number)=>void;onDiscovery:(i:number)=>void};
 export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
  const host=useRef<HTMLDivElement>(null);
+ const joystick=useRef({x:0,y:0});
+ const [stick,setStick]=useState({x:0,y:0});
+ const joyPointer=useRef<number|null>(null);
+ const lookPointer=useRef<number|null>(null);
+ const lookLast=useRef({x:0,y:0});
+ const updateStick=(e:React.PointerEvent<HTMLDivElement>)=>{const r=e.currentTarget.getBoundingClientRect();const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.34,len=Math.hypot(dx,dy)||1,k=Math.min(1,max/len);const v={x:dx*k/max,y:dy*k/max};joystick.current=v;setStick(v)};
+ const startStick=(e:React.PointerEvent<HTMLDivElement>)=>{joyPointer.current=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);updateStick(e)};
+ const moveStick=(e:React.PointerEvent<HTMLDivElement>)=>{if(joyPointer.current===e.pointerId)updateStick(e)};
+ const stopStick=(e:React.PointerEvent<HTMLDivElement>)=>{if(joyPointer.current===e.pointerId){joyPointer.current=null;joystick.current={x:0,y:0};setStick({x:0,y:0})}};
+ const startLook=(e:React.PointerEvent<HTMLDivElement>)=>{lookPointer.current=e.pointerId;lookLast.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId)};
+ const moveLook=(e:React.PointerEvent<HTMLDivElement>)=>{if(lookPointer.current!==e.pointerId)return;const dx=e.clientX-lookLast.current.x,dy=e.clientY-lookLast.current.y;lookLast.current={x:e.clientX,y:e.clientY};window.dispatchEvent(new CustomEvent('gallery-look',{detail:{dx,dy}}))};
+ const stopLook=(e:React.PointerEvent<HTMLDivElement>)=>{if(lookPointer.current===e.pointerId)lookPointer.current=null};
  const callbacks=useRef({onMonth,onDiscovery});callbacks.current={onMonth,onDiscovery};
  useEffect(()=>{
   const root=host.current;if(!root)return;
@@ -43,14 +55,17 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   const down=(e:KeyboardEvent)=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault();}};
   const up=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase());
   const mouse=(e:MouseEvent)=>{if(!locked)return;yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0018,-.7,.7);camera.rotation.set(pitch,yaw,0,'YXZ');};
+  const touchLook=(e:Event)=>{const d=(e as CustomEvent).detail;yaw-=d.dx*.004;pitch=THREE.MathUtils.clamp(pitch-d.dy*.003,-.85,.85);};
   const lock=()=>{locked=document.pointerLockElement===renderer.domElement;};
   const ray=new THREE.Raycaster();
-  const click=(e:MouseEvent)=>{const r=renderer.domElement.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);const hits=ray.intersectObjects(clickable,true);let obj:THREE.Object3D|null=null;for(const h of hits){let p:THREE.Object3D|null=h.object;while(p&&!p.userData.kind)p=p.parent;if(p){obj=p;break;}}if(obj){if(obj.userData.kind==='month')callbacks.current.onMonth(obj.userData.index);else callbacks.current.onDiscovery(obj.userData.index);}else if(!locked)renderer.domElement.requestPointerLock?.();};
+  const activateAt=(x:number,y:number)=>{ray.setFromCamera(new THREE.Vector2(x,y),camera);const hits=ray.intersectObjects(clickable,true);let obj:THREE.Object3D|null=null;for(const h of hits){let p:THREE.Object3D|null=h.object;while(p&&!p.userData.kind)p=p.parent;if(p){obj=p;break;}}if(obj){if(obj.userData.kind==='month')callbacks.current.onMonth(obj.userData.index);else callbacks.current.onDiscovery(obj.userData.index);}return !!obj;};
+  const click=(e:MouseEvent)=>{const r=renderer.domElement.getBoundingClientRect();if(!activateAt((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)&&!locked)renderer.domElement.requestPointerLock?.();};
+  const interact=()=>{activateAt(0,0)};
   const walk=(f:number,s:number)=>{const dx=Math.sin(yaw)*f+Math.cos(yaw)*s;const dz=-Math.cos(yaw)*f+Math.sin(yaw)*s;camera.position.x=THREE.MathUtils.clamp(camera.position.x+dx,-7.4,7.4);camera.position.z=THREE.MathUtils.clamp(camera.position.z+dz,-57,5.5);};
-  const animate=()=>{raf=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),v=5*dt;let f=0,s=0;if(keys.has('w')||keys.has('arrowup'))f+=v;if(keys.has('s')||keys.has('arrowdown'))f-=v;if(keys.has('a'))s-=v;if(keys.has('d'))s+=v;if(keys.has('arrowleft'))yaw+=dt*1.7;if(keys.has('arrowright'))yaw-=dt*1.7;if(f||s)walk(f,s);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera);};
+  const animate=()=>{raf=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),v=5*dt;let f=0,s=0;if(keys.has('w')||keys.has('arrowup'))f+=v;if(keys.has('s')||keys.has('arrowdown'))f-=v;if(keys.has('a'))s-=v;if(keys.has('d'))s+=v;const j=joystick.current;if(Math.abs(j.y)>.08)f+=-j.y*v;if(Math.abs(j.x)>.08)s+=j.x*v;if(keys.has('arrowleft'))yaw+=dt*1.7;if(keys.has('arrowright'))yaw-=dt*1.7;if(f||s)walk(f,s);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera);};
   const resize=()=>{if(!root.clientWidth||!root.clientHeight)return;camera.aspect=root.clientWidth/root.clientHeight;camera.updateProjectionMatrix();renderer.setSize(root.clientWidth,root.clientHeight);};
-  window.addEventListener('keydown',down);window.addEventListener('keyup',up);document.addEventListener('mousemove',mouse);document.addEventListener('pointerlockchange',lock);renderer.domElement.addEventListener('click',click);window.addEventListener('resize',resize);animate();
-  return()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);document.removeEventListener('mousemove',mouse);document.removeEventListener('pointerlockchange',lock);renderer.domElement.removeEventListener('click',click);window.removeEventListener('resize',resize);if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();renderer.dispose();root.removeChild(renderer.domElement);scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose();}});};
+  window.addEventListener('keydown',down);window.addEventListener('keyup',up);document.addEventListener('mousemove',mouse);document.addEventListener('pointerlockchange',lock);renderer.domElement.addEventListener('click',click);window.addEventListener('resize',resize);window.addEventListener('gallery-look',touchLook);window.addEventListener('gallery-interact',interact);animate();
+  return()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);document.removeEventListener('mousemove',mouse);document.removeEventListener('pointerlockchange',lock);renderer.domElement.removeEventListener('click',click);window.removeEventListener('resize',resize);window.removeEventListener('gallery-look',touchLook);window.removeEventListener('gallery-interact',interact);if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();renderer.dispose();root.removeChild(renderer.domElement);scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose();}});};
  },[months]);
  const tap=(key:string)=>{window.dispatchEvent(new KeyboardEvent('keydown',{key}));window.setTimeout(()=>window.dispatchEvent(new KeyboardEvent('keyup',{key})),220);};
  return <div className="gallery3d-wrap"><div className="gallery3d-scene" ref={host}/><div className="gallery3d-overlay"><span>MISSION ARCHIVE</span><span>WASD / ARROWS · CLICK TO LOOK AROUND</span></div><div className="gallery3d-pad"><button onClick={()=>tap('w')}>↑</button><div><button onClick={()=>tap('a')}>←</button><button onClick={()=>tap('d')}>→</button></div><button onClick={()=>tap('s')}>↓</button></div><div className="gallery3d-hint">Click an artwork or sculpture to explore it</div></div>;
