@@ -539,7 +539,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   for(let z=-8;z>-58;z-=10){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),mat('#f5efc6',.25,.1));lamp.position.set(0,7.15,z);scene.add(lamp);const glow=new THREE.PointLight('#f2d8a4',6,10);glow.position.copy(lamp.position);scene.add(glow)}
   // Load CC0 courtyard models. Procedural fallbacks remain if a remote asset fails.
   const assetLoader=new GLTFLoader();
-  assetLoader.load('https://cdn.3dassets.dev/assets/38560/v1/model.glb',(gltf)=>{const model=gltf.scene;model.position.set(0,0,34);model.scale.setScalar(2.25);model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model);fountainFallback.visible=false},undefined,()=>{});
+  assetLoader.load('https://cdn.3dassets.dev/assets/38129/v1/model.glb',(gltf)=>{const model=gltf.scene;model.position.set(0,0,34);model.scale.setScalar(2.05);model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model);fountainFallback.visible=false},undefined,(error)=>console.error('Museum fountain model failed to load; procedural fountain retained.',error));
   assetLoader.load('https://cdn.3dassets.dev/assets/28313/v1/model.glb',(gltf)=>{const source=gltf.scene;for(const fallback of treeFallbacks)fallback.visible=false;for(const [x,z,scale] of [[-31,34,.43],[31,34,.43],[-27,47,.34],[27,47,.34]] as [number,number,number][]){const tree=source.clone(true);tree.position.set(x,0,z);tree.scale.setScalar(scale);tree.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}});scene.add(tree)}},undefined,()=>{});
   // Render the lobby and entrance entirely in Three.js: no flat image overlay or image cutouts.
   const keys=new Set<string>();let yaw=0,pitch=0,locked=false;const clock=new THREE.Clock();let raf=0;const introStart=performance.now();let introDone=false;camera.position.set(0,1.66,48);yaw=0;
@@ -566,11 +566,11 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
     // from their outer hinges, then pass through into the fully modelled lobby.
     const travel=THREE.MathUtils.smoothstep(elapsed,0.8,10.2);
     camera.position.copy(approachCurve.getPoint(travel));
-    const tangent=approachCurve.getTangent(travel);yaw=Math.atan2(tangent.x,-tangent.z);
+    const tangent=approachCurve.getTangent(travel);yaw=Math.atan2(-tangent.x,-tangent.z);
     const open=THREE.MathUtils.smoothstep(elapsed,7.25,9.15);
     entryLeft.rotation.y=-open*1.42;
     entryRight.rotation.y=open*1.42;
-    if(elapsed>10.25){introDone=true;camera.position.set(0,1.66,10)}
+    if(elapsed>10.25){introDone=true;camera.position.set(0,1.66,10);yaw=0}
    }
    camera.rotation.set(pitch,yaw,0,'YXZ');
    people.forEach((p,i)=>{p.position.y=Math.sin(clock.elapsedTime*.8+i)*.025});
