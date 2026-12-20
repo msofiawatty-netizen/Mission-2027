@@ -386,8 +386,8 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
     stepMesh.position.set(10.6+i*.23,.12+i*.31,-7.2-i*.48);stepMesh.rotation.y=-.16;scene.add(stepMesh);
     box(10.6+i*.23,.28+i*.31,-7.55-i*.48,5.35,.07,.12,brass,false);
   }
-  const stairRail=new THREE.Mesh(new THREE.CatmullRomCurve3([new THREE.Vector3(8.05,1.0,-7.0),new THREE.Vector3(9.4,2.4,-9.4),new THREE.Vector3(11.0,4.5,-12.3),new THREE.Vector3(13.4,6.0,-15.0)]),brass);
-  const stairRailTube=new THREE.Mesh(new THREE.TubeGeometry(stairRail.geometry,60,.11,10,false),brass);scene.add(stairRailTube);
+  const stairCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(8.05,1.0,-7.0),new THREE.Vector3(9.4,2.4,-9.4),new THREE.Vector3(11.0,4.5,-12.3),new THREE.Vector3(13.4,6.0,-15.0)]);
+  const stairRailTube=new THREE.Mesh(new THREE.TubeGeometry(stairCurve,60,.11,10,false),brass);scene.add(stairRailTube);
   for(let i=0;i<12;i++){const t=i/11,x=8.2+5.0*t,y=1.05+4.8*t,z=-7.1-7.6*t;const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,1.0,8),brass);post.position.set(x,y-.45,z);scene.add(post)}
   // Carved hanging burgundy banners echo the entrance identity.
   const bannerTexture=(label:string)=>{const c=document.createElement('canvas');c.width=256;c.height=768;const ctx=c.getContext('2d')!;ctx.fillStyle='#4d0e12';ctx.fillRect(0,0,256,768);ctx.strokeStyle='#b58c50';ctx.lineWidth=7;ctx.strokeRect(12,12,232,744);ctx.strokeStyle='#c7a56b';ctx.lineWidth=5;ctx.beginPath();ctx.arc(128,275,75,0,Math.PI*2);ctx.stroke();for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(128,275);ctx.lineTo(128+Math.cos(a)*105,275+Math.sin(a)*105);ctx.stroke()}ctx.fillStyle='#f5efc6';ctx.font='bold 25px Georgia';ctx.textAlign='center';ctx.fillText(label,128,680);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
