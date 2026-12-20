@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 type Props={months:string[];unlocked:(i:number)=>boolean;onMonth:(i:number)=>void;onDiscovery:(i:number)=>void};
 
@@ -237,12 +238,15 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   // Polished courtyard paving catches the warm sunset and window glow.
   const reflectiveCourt=new THREE.Mesh(new THREE.PlaneGeometry(58,48),new THREE.MeshPhysicalMaterial({color:'#9d8b73',roughness:.23,metalness:.12,clearcoat:.85,clearcoatRoughness:.16}));
   reflectiveCourt.rotation.x=-Math.PI/2;reflectiveCourt.position.set(0,.045,38);reflectiveCourt.receiveShadow=true;scene.add(reflectiveCourt);
-  // Mature trees frame the building with visible trunks, limbs and layered canopy.
+  // Mature-tree fallback; CC0 broadleaf GLBs replace these when loaded.
+  const treeFallbacks:THREE.Group[]=[];
   const branchMat=mat('#3b2a20'),canopyMat=mat('#34412d');
   for(const side of [-1,1]){
+    const treeStart=scene.children.length;
     const tx=side*31,tz=34;cyl(tx,7,tz,.52,.85,14,branchMat,12);
     for(let b=0;b<7;b++){const a=b/7*Math.PI*2;const limb=new THREE.Mesh(new THREE.CylinderGeometry(.09,.24,8,8),branchMat);limb.position.set(tx+Math.cos(a)*3.2,12,tz+Math.sin(a)*2.4);limb.rotation.z=-Math.cos(a)*.72;limb.rotation.x=Math.sin(a)*.6;scene.add(limb)}
     for(let n=0;n<24;n++){const a=n*2.399,rad=2.5+(n%5)*.82;const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35+(n%3)*.3,10,8),canopyMat);crown.position.set(tx+Math.cos(a)*rad,12.2+(n%4)*1.12,tz+Math.sin(a)*rad*.68);crown.scale.set(1.25,.72,1);scene.add(crown)}
+    const fallback=new THREE.Group();for(const obj of scene.children.slice(treeStart)){scene.remove(obj);fallback.add(obj)}scene.add(fallback);treeFallbacks.push(fallback);
   }
   // Central name plaque and paired deep-red compass banners.
   box(0,8.35,14.16,5.8,1.15,.28,wood);
@@ -285,17 +289,21 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   }
   // Symmetrical ornamental trees frame the building without hiding its dome.
   for(const [x,z] of [[-27,28],[27,28],[-27,47],[27,47]] as [number,number][]){
+    const treeStart=scene.children.length;
     cyl(x,2.5,z,.3,.48,5,wood,12);
     for(let j=0;j<3;j++){
       const crown=new THREE.Mesh(new THREE.SphereGeometry(2.15-j*.28,16,12),leafGreen);
       crown.position.set(x+(j-1)*.55,5.1+j*.72,z);crown.scale.set(1,.9,1);scene.add(crown);
     }
+    const fallback=new THREE.Group();for(const obj of scene.children.slice(treeStart)){scene.remove(obj);fallback.add(obj)}scene.add(fallback);treeFallbacks.push(fallback);
   }
-  // Tiered fountain; the intro camera sweeps around its basin instead of through it.
+  // Tiered fountain fallback; replaced by a CC0 model when the asset loads.
+  const fountainStart=scene.children.length;
   solid(0,34,7.9,7.9);cyl(0,.32,34,3.5,3.8,.64,stone,48);cyl(0,.7,34,3.08,3.3,.16,facadeLight,48);cyl(0,1,34,2.7,3,.45,brass,48);
   const fountainWater=new THREE.Mesh(new THREE.CircleGeometry(2.42,64),new THREE.MeshPhysicalMaterial({color:'#7897ad',roughness:.12,metalness:.18,transparent:true,opacity:.88}));fountainWater.rotation.x=-Math.PI/2;fountainWater.position.set(0,1.25,34);scene.add(fountainWater);
   const basinLip=new THREE.Mesh(new THREE.TorusGeometry(2.55,.13,12,64),facadeLight);basinLip.rotation.x=Math.PI/2;basinLip.position.set(0,1.27,34);scene.add(basinLip);cyl(0,1.75,34,.3,.42,.95,stone,24);cyl(0,2.32,34,1,.16,.28,brass,40);
   const upperBowl=new THREE.Mesh(new THREE.CylinderGeometry(1,.35,.2,40,1,true),facadeLight);upperBowl.position.set(0,2.48,34);scene.add(upperBowl);const fountainFinial=new THREE.Mesh(new THREE.SphereGeometry(.18,16,12),brass);fountainFinial.position.set(0,2.78,34);scene.add(fountainFinial);
+  const fountainFallback=new THREE.Group();for(const obj of scene.children.slice(fountainStart)){scene.remove(obj);fountainFallback.add(obj)}scene.add(fountainFallback);
   // Stone benches and low path bollards make the forecourt feel inhabited.
   for(const side of [-1,1]){
     for(const z of [29,43]){
@@ -529,8 +537,13 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   // Subtle architectural ornament: carved bands, tile panels, lintels and gallery lights.
   for(const side of [-1,1]){for(let z=-8;z>-58;z-=8){box(side*16.55,6.3,z,.12,.18,6,brass,false);box(side*16.5,1.05,z,.1,.12,6,blueTile,false)}}
   for(let z=-8;z>-58;z-=10){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),mat('#f5efc6',.25,.1));lamp.position.set(0,7.15,z);scene.add(lamp);const glow=new THREE.PointLight('#f2d8a4',6,10);glow.position.copy(lamp.position);scene.add(glow)}
+  // Load CC0 courtyard models. Procedural fallbacks remain if a remote asset fails.
+  const assetLoader=new GLTFLoader();
+  assetLoader.load('https://cdn.3dassets.dev/assets/38560/v1/model.glb',(gltf)=>{const model=gltf.scene;model.position.set(0,0,34);model.scale.setScalar(2.25);model.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model);fountainFallback.visible=false},undefined,()=>{});
+  assetLoader.load('https://cdn.3dassets.dev/assets/28313/v1/model.glb',(gltf)=>{const source=gltf.scene;for(const fallback of treeFallbacks)fallback.visible=false;for(const [x,z,scale] of [[-31,34,.43],[31,34,.43],[-27,47,.34],[27,47,.34]] as [number,number,number][]){const tree=source.clone(true);tree.position.set(x,0,z);tree.scale.setScalar(scale);tree.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true}});scene.add(tree)}},undefined,()=>{});
   // Render the lobby and entrance entirely in Three.js: no flat image overlay or image cutouts.
   const keys=new Set<string>();let yaw=0,pitch=0,locked=false;const clock=new THREE.Clock();let raf=0;const introStart=performance.now();let introDone=false;camera.position.set(0,1.66,48);yaw=0;
+  const approachCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,1.66,48),new THREE.Vector3(8.2,1.66,41),new THREE.Vector3(8.2,1.66,28),new THREE.Vector3(3.6,1.66,19),new THREE.Vector3(0,1.66,10)]);
   const down=(e:KeyboardEvent)=>{const target=e.target as HTMLElement|null;if(target&&(['INPUT','TEXTAREA','SELECT'].includes(target.tagName)||target.isContentEditable))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault()}};
   const up=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase());
   const mouse=(e:MouseEvent)=>{if(!locked)return;yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0018,-.72,.72)};
@@ -552,8 +565,8 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
     // Continuous 3D arrival: approach the physical timber doors, let them swing
     // from their outer hinges, then pass through into the fully modelled lobby.
     const travel=THREE.MathUtils.smoothstep(elapsed,0.8,10.2);
-    camera.position.z=48-38*travel;
-    camera.position.x=0;
+    camera.position.copy(approachCurve.getPoint(travel));
+    const tangent=approachCurve.getTangent(travel);yaw=Math.atan2(tangent.x,-tangent.z);
     const open=THREE.MathUtils.smoothstep(elapsed,7.25,9.15);
     entryLeft.rotation.y=-open*1.42;
     entryRight.rotation.y=open*1.42;
