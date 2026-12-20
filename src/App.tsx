@@ -3,18 +3,18 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Menu, Plus, X, ImageP
 
 type Item={id:string;kind:'photo'|'note'|'quote'|'year';x:number;y:number;w:number;h:number;title:string;color:string;image?:string;rotation:number};
 const initial:Item[]=[
-{id:'germany',kind:'photo',x:5,y:12,w:17,h:25,title:'Study in Germany',color:'#8b795e',rotation:-5},
-{id:'french',kind:'photo',x:25,y:8,w:17,h:24,title:'Learn a language',color:'#647c91',rotation:4},
-{id:'note1',kind:'note',x:23,y:35,w:19,h:12,title:'academic comeback era.',color:'#F5EFC6',rotation:-2},
-{id:'run',kind:'photo',x:47,y:13,w:17,h:25,title:'Get stronger',color:'#9a674f',rotation:2},
-{id:'quote1',kind:'quote',x:68,y:12,w:19,h:12,title:'2027, be kind to me, please.',color:'#4D0E12',rotation:-3},
-{id:'guitar',kind:'photo',x:62,y:37,w:17,h:24,title:'Learn something new',color:'#a58a66',rotation:4},
-{id:'sketch',kind:'photo',x:82,y:30,w:15,h:24,title:'Make more things',color:'#87927b',rotation:-2},
-{id:'quote2',kind:'quote',x:5,y:52,w:18,h:11,title:'actually, I can.',color:'#A5BCD6',rotation:3},
-{id:'read',kind:'photo',x:29,y:59,w:17,h:24,title:'Read more books',color:'#766b88',rotation:2},
-{id:'note2',kind:'note',x:49,y:62,w:19,h:12,title:'stronger, not smaller.',color:'#F5EFC6',rotation:-3},
-{id:'laptop',kind:'photo',x:73,y:62,w:17,h:24,title:'Build my own things',color:'#647c91',rotation:2},
-{id:'year',kind:'year',x:47,y:82,w:12,h:12,title:'2027',color:'#4D0E12',rotation:0}
+{id:'germany',kind:'photo',x:5,y:12,w:17,h:25,title:'',color:'#8b795e',rotation:-5},
+{id:'french',kind:'photo',x:25,y:8,w:17,h:24,title:'',color:'#647c91',rotation:4},
+{id:'note1',kind:'note',x:23,y:35,w:19,h:12,title:'',color:'#F5EFC6',rotation:-2},
+{id:'run',kind:'photo',x:47,y:13,w:17,h:25,title:'',color:'#9a674f',rotation:2},
+{id:'quote1',kind:'quote',x:68,y:12,w:19,h:12,title:'',color:'#4D0E12',rotation:-3},
+{id:'guitar',kind:'photo',x:62,y:37,w:17,h:24,title:'',color:'#a58a66',rotation:4},
+{id:'sketch',kind:'photo',x:82,y:30,w:15,h:24,title:'',color:'#87927b',rotation:-2},
+{id:'quote2',kind:'quote',x:5,y:52,w:18,h:11,title:'',color:'#A5BCD6',rotation:3},
+{id:'read',kind:'photo',x:29,y:59,w:17,h:24,title:'',color:'#766b88',rotation:2},
+{id:'note2',kind:'note',x:49,y:62,w:19,h:12,title:'',color:'#F5EFC6',rotation:-3},
+{id:'laptop',kind:'photo',x:73,y:62,w:17,h:24,title:'',color:'#647c91',rotation:2},
+{id:'year',kind:'year',x:47,y:82,w:12,h:12,title:'',color:'#4D0E12',rotation:0}
 ];
 const daily=['You do not need to solve the whole year today. Just the next step.','A little progress still counts. Pick one thing and give it your attention.','You can be a work in progress and still be proud of yourself.'];
 function App(){
@@ -39,7 +39,7 @@ function App(){
  const deleteSelected=()=>{setItems(a=>a.filter(it=>it.id!==selectedId));setSelectedId(null)};
  const duplicateSelected=()=>{if(!selected)return;const copy={...selected,id:crypto.randomUUID(),x:Math.min(84,selected.x+4),y:Math.min(84,selected.y+4)};setItems(a=>[...a,copy]);setSelectedId(copy.id)};
  const addNote=()=>{if(!note.trim())return;setItems(a=>[...a,{id:crypto.randomUUID(),kind:'note',x:38,y:40,w:20,h:14,title:note.trim(),color:'#F5EFC6',rotation:-2}]);setNote('');setAdding(false)};
- const addPhoto=(f?:File)=>{if(!f)return;const reader=new FileReader();reader.onload=()=>setItems(a=>[...a,{id:crypto.randomUUID(),kind:'photo',x:35,y:35,w:19,h:25,title:f.name.replace(/\.[^.]+$/,''),color:'#4A2E27',image:String(reader.result),rotation:2}]);reader.readAsDataURL(f)};
+ const addPhoto=(f?:File)=>{if(!f)return;const reader=new FileReader();reader.onload=()=>setItems(a=>[...a,{id:crypto.randomUUID(),kind:'photo',x:35,y:35,w:19,h:25,title:'',color:'#4A2E27',image:String(reader.result),rotation:2}]);reader.readAsDataURL(f)};
  return <div className="app">
   <header className="topbar"><button className="brand" onClick={()=>setPage('home')}>MISSION <b>2027</b></button><nav><button className={page==='home'?'active':''} onClick={()=>setPage('home')}>Home</button><button className={page==='board'?'active':''} onClick={()=>setPage('board')}>Someday, Somehow</button><button className={page==='month'?'active':''} onClick={()=>setPage('month')}>Month by Month</button></nav><div className="sync"><span className={sync==='offline'?'offline':''}>{sync==='offline'?<CloudOff size={14}/>:<Cloud size={14}/>}</span>{sync==='offline'?'Saved on device':sync==='synced'?'Synced':'Local save'}</div><div className="menu-wrap"><button className="menu" aria-label="Open navigation menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?<X size={19}/>:<Menu size={19}/>}</button>{menuOpen&&<div className="menu-dropdown"><p className="menu-label">YOUR PAGES</p><button className={page==='home'?'current':''} onClick={()=>{setPage('home');setMenuOpen(false)}}>Home</button><button className={page==='board'?'current':''} onClick={()=>{setPage('board');setMenuOpen(false)}}>Someday, Somehow</button><button className={page==='month'?'current':''} onClick={()=>{setPage('month');setMenuOpen(false)}}>Month by Month</button></div>}</div></header>
   {page==='home'&&<main className="home">
@@ -50,7 +50,7 @@ function App(){
    <section className="events"><div className="events-head"><span>IMPORTANT EVENTS</span><span>COUNTDOWN</span></div>{[['Mock Test 01','12 days'],['JEE Main','30 days']].map(([a,b])=><div className="event" key={a}><b>{a}</b><div className="event-line"><i/></div><span>{b}</span></div>)}</section>
   </main>}
   {page==='board'&&<main className="board-page"><div className="board-header"><div><button className="back" onClick={()=>setPage('home')}>← MISSION 2027</button><h1>Someday, Somehow</h1><p>A collection of things I'm working towards. Drag anything to make it yours.</p></div><div className="board-actions"><label className="tool"><ImagePlus size={15}/> Add photo<input type="file" accept="image/*" onChange={e=>addPhoto(e.target.files?.[0])}/></label><button className="tool" onClick={()=>setAdding(true)}><Plus size={15}/> Add note</button><button className="tool" title="Reset layout" onClick={()=>setItems(initial)}><RotateCcw size={15}/></button></div></div>
-   <div className="canvas" ref={canvas} onPointerMove={moveDrag} onPointerUp={()=>{setDrag(null);setResize(null)}} onPointerCancel={()=>{setDrag(null);setResize(null)}}>{items.map(it=><div key={it.id} className={`piece ${it.kind} ${selectedId===it.id?'selected':''}`} style={{left:`${it.x}%`,top:`${it.y}%`,width:`${it.w}%`,height:`${it.h}%`,background:it.kind==='photo'?'#F5EFC6':it.color,transform:`rotate(${it.rotation}deg)`,zIndex:drag?.id===it.id||resize?.id===it.id?100:2}} onPointerDown={e=>startDrag(e,it.id)}>{it.kind==='photo'?<><div className="tape"/><div className="photo" style={{background:it.image?`center/cover url("${it.image}")`:it.color}}/><div className="caption">{it.title}</div></>:it.kind==='note'?<><div className="tape"/><div className="note-text">{it.title}</div></>:it.kind==='year'?<div className="year-text">2027</div>:<div className="quote-text">{it.title}</div>}<button className="resize-handle" aria-label={`Resize ${it.title}`} onPointerDown={e=>startResize(e,it)} onClick={e=>e.stopPropagation()} /></div>)}</div><div className="canvas-foot"><Move size={14}/> Select an item to edit · Drag to rearrange · Changes save on this device</div>
+   <div className="canvas" ref={canvas} onPointerMove={moveDrag} onPointerUp={()=>{setDrag(null);setResize(null)}} onPointerCancel={()=>{setDrag(null);setResize(null)}}>{items.map(it=><div key={it.id} className={`piece ${it.kind} ${selectedId===it.id?'selected':''}`} style={{left:`${it.x}%`,top:`${it.y}%`,width:`${it.w}%`,height:`${it.h}%`,background:it.kind==='photo'?'#F5EFC6':it.color,transform:`rotate(${it.rotation}deg)`,zIndex:drag?.id===it.id||resize?.id===it.id?100:2}} onPointerDown={e=>startDrag(e,it.id)}>{it.kind==='photo'?<><div className="tape"/><div className="photo" style={{background:it.image?`center/cover url("${it.image}")`:it.color}}/>{it.title&&<div className="caption">{it.title}</div>}</>:it.kind==='note'?<><div className="tape"/>{it.title&&<div className="note-text">{it.title}</div>}</>:it.kind==='year'?<div className="year-text">2027</div>:it.title&&<div className="quote-text">{it.title}</div>}<button className="resize-handle" aria-label={`Resize ${it.title}`} onPointerDown={e=>startResize(e,it)} onClick={e=>e.stopPropagation()} /></div>)}</div><div className="canvas-foot"><Move size={14}/> Select an item to edit · Drag to rearrange · Changes save on this device</div>
 <section className="board-editor"><div className="editor-heading"><span>BOARD TOOLS</span><small>{selected ? 'Editing: '+selected.title : 'Select an item on the board'}</small></div>
 {selected ? <div className="editor-controls">
 <label>Text / caption<input value={selected.title} onChange={e=>updateSelected({title:e.target.value})}/></label>
