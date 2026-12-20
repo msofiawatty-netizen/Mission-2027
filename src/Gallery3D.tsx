@@ -61,52 +61,166 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
    const curve=new THREE.Mesh(new THREE.TorusGeometry(w/2,.28,10,32,Math.PI),brass);curve.position.set(0,h,0);curve.rotation.z=Math.PI;g.add(curve);scene.add(g);return g;
   };
   arch(0,13,12,6);
-  // Exterior forecourt: the visitor begins outside, facing the whole museum.
-  floor(0,34,54,48,stone);floor(0,18,18,10,mat('#9d8c73'));floor(0,34,8,42,mat('#c7b18a'));
-  // Broad front wings frame a tall central entrance pavilion.
-  wall(-12.5,5.1,13.8,9,10.2,.8,plaster);wall(12.5,5.1,13.8,9,10.2,.8,plaster);
-  wall(-22,4.4,13.8,10,8.8,.8,stone);wall(22,4.4,13.8,10,8.8,.8,stone);
-  box(0,9.2,13.55,13,.65,1.25,wood);box(0,10.15,13.55,11.8,.22,1.35,brass);
-  const pediment=new THREE.Mesh(new THREE.ConeGeometry(7.2,3.5,4),plaster);pediment.rotation.y=Math.PI/4;pediment.scale.set(1,.72,.18);pediment.position.set(0,11.1,13.45);scene.add(pediment);
-  for(const x of [-5.5,-3.7,3.7,5.5]){cyl(x,4.6,12.2,.34,.42,9.2,stone,16);cyl(x,9.25,12.2,.62,.62,.28,brass,16);cyl(x,.18,12.2,.62,.62,.3,stone,16)}
-  // Tall windows, carved roofline and a brass-and-glass crest.
-  for(const side of [-1,1])for(const x of [side*12.5,side*19.2]){
-   box(x,5.2,13.28,2.5,4.8,.16,wood);
-   const pane=box(x,5.2,13.17,1.95,4.15,.05,blueTile,false);
-   pane.material=new THREE.MeshStandardMaterial({color:'#9db7c0',roughness:.25,metalness:.12,transparent:true,opacity:.7});
-   box(x,5.2,13.08,.12,4.35,.08,brass,false);box(x,5.2,13.08,2.1,.12,.08,brass,false);
-  }
-  box(-17,9.1,13.35,10,.35,1.05,wood);box(17,9.1,13.35,10,.35,1.05,wood);
-  for(let x=-25;x<=25;x+=2.5)box(x,9.55,13.35,.16,.55,.5,brass,false);
-  const crest=new THREE.Group();crest.position.set(0,8.25,12.85);
-  crest.add(new THREE.Mesh(new THREE.TorusGeometry(.85,.1,12,48),brass));
-  const crestOrb=new THREE.Mesh(new THREE.SphereGeometry(.38,24,18),blueTile);crestOrb.position.z=.02;crest.add(crestOrb);scene.add(crest);
-  // Formal garden: clipped hedges, planted beds, lanterns and a central fountain.
-  const hedge=mat('#53634c'),flower=mat('#9b5d58');
+  // Exterior forecourt: a complete Deccan-inspired museum composition.
+  // The approach is deliberately broad so the first view reads as a destination,
+  // not as a close-up of a wall.
+  floor(0,35,62,54,stone);
+  floor(0,17,20,12,mat('#9d8c73'));
+  floor(0,37,10,42,mat('#c7b18a'));
+  const facadeStone=mat('#cbb99a'),facadeLight=mat('#e3d4b8'),roofTile=mat('#526d78',.46,.18);
+  const frontZ=13.8;
+  // Foundation, continuous plinth and layered cornices.
+  box(0,.55,frontZ,47,1.1,1.5,stone);
+  box(0,1.15,13.1,47,.22,1.85,brass);
+  box(0,9.55,13.55,47,.55,1.55,facadeStone);
+  box(0,10.0,13.52,47,.18,1.7,brass);
+  box(0,10.35,13.55,47,.48,1.55,facadeLight);
+  // Wings are composed as pilastered bays with real arched openings.
   for(const side of [-1,1]){
-   for(let z=22;z<=46;z+=8){box(side*14,.65,z,7,1.3,2.1,hedge);solid(side*14,z,7.2,2.2)}
-   for(let z=22;z<=46;z+=8){cyl(side*8,.25,z,.8,.9,.5,stone,12);for(let j=0;j<5;j++){const a=j*Math.PI*2/5;const bloom=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),flower);bloom.position.set(side*8+Math.cos(a)*.35,.65,z+Math.sin(a)*.35);scene.add(bloom)}}
-   for(let z=24;z<=44;z+=10){cyl(side*23,2.2,z,.16,.2,4.4,wood,10);const lantern=new THREE.Mesh(new THREE.BoxGeometry(.62,.82,.62),new THREE.MeshStandardMaterial({color:'#e8c98b',emissive:'#8e5b25',emissiveIntensity:.7,transparent:true,opacity:.8}));lantern.position.set(side*23,4.6,z);scene.add(lantern);const glow=new THREE.PointLight('#f0c987',5,8);glow.position.set(side*23,4.5,z);scene.add(glow)}
+    for(const x of [side*7.2,side*16.2,side*23.0]){
+      box(x,5.35,13.55,.62,8.2,1.35,facadeLight);
+      box(x,9.55,13.45,1.02,.28,1.65,brass);
+      box(x,1.45,13.45,1.05,.3,1.65,brass);
+      cyl(x,1.9,12.85,.52,.52,.18,brass,16);
+      cyl(x,9.1,12.85,.52,.52,.18,brass,16);
+    }
+    for(const x of [side*11.7,side*20.0]){
+      // Recessed tall windows with a rounded arch, mullions and a sill.
+      box(x,4.65,13.45,3.15,6.2,.55,wood);
+      box(x,4.55,13.12,2.65,5.75,.12,roofTile);
+      const archTop=new THREE.Mesh(new THREE.TorusGeometry(1.32,.13,12,48,Math.PI),brass);
+      archTop.position.set(x,7.42,13.02);archTop.rotation.z=Math.PI;scene.add(archTop);
+      box(x,1.65,13.0,3.1,.32,.8,facadeLight);
+      box(x,4.5,13.0,.12,5.55,.14,brass,false);
+      box(x,4.5,13.0,2.7,.12,.14,brass,false);
+      box(x,4.5,12.96,.08,5.4,.1,brass,false);
+      box(x,4.5,12.96,2.5,.08,.1,brass,false);
+    }
+    // End pavilions step forward to give the façade depth.
+    box(side*25.0,4.8,13.25,3.3,8.9,2.25,facadeStone);
+    box(side*25.0,9.35,12.98,4.0,.42,2.65,brass);
+    box(side*25.0,1.25,12.98,4.0,.42,2.65,brass);
+    const endArch=new THREE.Mesh(new THREE.TorusGeometry(1.12,.16,12,40,Math.PI),brass);
+    endArch.position.set(side*25,7.55,12.0);endArch.rotation.z=Math.PI;scene.add(endArch);
+    box(side*25,4.5,12.05,2.25,5.9,.18,roofTile);
   }
-  cyl(0,.32,31,3.3,3.6,.64,stone,32);cyl(0,1.05,31,2.5,2.8,.45,brass,32);
-  const fountainWater=new THREE.Mesh(new THREE.CircleGeometry(2.25,40),new THREE.MeshPhysicalMaterial({color:'#7897ad',roughness:.16,metalness:.22,transparent:true,opacity:.82}));fountainWater.rotation.x=-Math.PI/2;fountainWater.position.set(0,1.3,31);scene.add(fountainWater);
-  cyl(0,1.8,31,.28,.42,.95,stone,16);cyl(0,2.35,31,.95,.15,.28,brass,24);
-  for(const [x,z] of [[-24,27],[24,27],[-24,43],[24,43]] as [number,number][]){cyl(x,2.8,z,.32,.52,5.6,wood,12);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.SphereGeometry(2.1-j*.22,14,12),green);crown.position.set(x+(j-1)*.65,5.2+j*.6,z);crown.scale.set(1,.82,1);scene.add(crown)}}
-  // The doors sit in the central opening; the facade frames them without blocking them.
-  // Visitors first see the closed timber entrance; the doors swing wide before the camera glides in.
-  const entryLeft=new THREE.Group(),entryRight=new THREE.Group();entryLeft.position.set(-1.325,0,13.15);entryRight.position.set(1.325,0,13.15);
-  const doorL=new THREE.Mesh(new THREE.BoxGeometry(2.65,4.85,.24),wood),doorR=new THREE.Mesh(new THREE.BoxGeometry(2.65,4.85,.24),wood);doorL.position.set(1.325,2.42,0);doorR.position.set(-1.325,2.42,0);entryLeft.add(doorL);entryRight.add(doorR);
-  for(const [g,x] of [[entryLeft,1.325],[entryRight,-1.325]] as [THREE.Group,number][]){const inset=new THREE.Mesh(new THREE.BoxGeometry(2.25,4.35,.06),red);inset.position.set(x,2.42,.16);g.add(inset);const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,3.8,.07),brass);rail.position.set(x,2.4,.22);g.add(rail);scene.add(g)}
-  arch(-8.5,-17,5,5.4,Math.PI/2);arch(8.5,-17,5,5.4,-Math.PI/2);arch(-8.5,-47,5,5.4,Math.PI/2);arch(8.5,-47,5,5.4,-Math.PI/2);arch(0,-60,12,6);
-  // Timber columns and a shaded verandah around the central court.
-  for(let z=10;z>-57;z-=8){for(const x of [-14.8,14.8]){cyl(x,3.2,z,.27,.34,6.4,wood,12);cyl(x,6.42,z,.48,.48,.24,brass,12);cyl(x,.22,z,.52,.52,.34,stone,12)}}
-  // Courtyard skylight ribs and hanging artwork.
-  for(let x=-8;x<=8;x+=2.7){box(x,7.7,1,.12,.12,22,wood);box(x,7.62,1,.045,.035,22,brass,false)}
-  const hanging=new THREE.Group();hanging.position.set(0,5.5,1);
-  for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(1.15+i*.48,.07,12,72),i%2?blueTile:brass);r.rotation.set(.3+i*.25,.5+i*.32,.2);hanging.add(r)}add(hanging);
-  // A low water court and garden at the back.
-  const pool=new THREE.Mesh(new THREE.CircleGeometry(3.8,48),new THREE.MeshPhysicalMaterial({color:'#7897ad',metalness:.28,roughness:.18,transparent:true,opacity:.82,clearcoat:1}));pool.rotation.x=-Math.PI/2;pool.position.set(0,.08,-66);scene.add(pool);
-  for(let i=0;i<8;i++){const a=i*Math.PI/4;cyl(Math.cos(a)*5,.12,-66+Math.sin(a)*5,.38,.48,.2,brass,6)}
+  // Central entrance pavilion: layered stone portal, open arch and timber doors.
+  box(0,5.35,13.35,13.4,8.5,1.35,facadeStone);
+  box(0,9.8,13.18,14.5,.42,2.05,brass);
+  box(0,10.35,13.28,12.8,.48,1.75,facadeLight);
+  for(const x of [-6.0,-4.8,4.8,6.0]){
+    cyl(x,5.0,12.1,.43,.55,8.0,facadeLight,24);
+    cyl(x,9.1,12.1,.68,.68,.3,brass,24);
+    cyl(x,1.0,12.1,.7,.7,.3,brass,24);
+    cyl(x,1.28,12.1,.55,.55,.25,facadeStone,24);
+  }
+  // Carved entrance arch with voussoirs around a dark recessed portal.
+  const portalArch=new THREE.Mesh(new THREE.TorusGeometry(3.0,.28,14,64,Math.PI),brass);
+  portalArch.position.set(0,6.0,12.35);portalArch.rotation.z=Math.PI;scene.add(portalArch);
+  const portalInner=new THREE.Mesh(new THREE.TorusGeometry(2.62,.11,10,64,Math.PI),facadeLight);
+  portalInner.position.set(0,5.98,12.22);portalInner.rotation.z=Math.PI;scene.add(portalInner);
+  box(0,2.8,13.02,5.3,5.6,.22,darkWood);
+  // Tall timber doors are hinged at the outer edges and open during the intro.
+  const entryLeft=new THREE.Group(),entryRight=new THREE.Group();
+  entryLeft.position.set(-2.65,0,12.78);entryRight.position.set(2.65,0,12.78);
+  const doorL=new THREE.Mesh(new THREE.BoxGeometry(2.65,5.45,.28),wood),doorR=new THREE.Mesh(new THREE.BoxGeometry(2.65,5.45,.28),wood);
+  doorL.position.set(1.325,2.72,0);doorR.position.set(-1.325,2.72,0);
+  for(const [g,leaf] of [[entryLeft,doorL],[entryRight,doorR]] as [THREE.Group,THREE.Mesh][]){
+    g.add(leaf);
+    const panelMat=red;
+    for(const y of [1.15,3.55]){
+      const panel=new THREE.Mesh(new THREE.BoxGeometry(1.85,1.65,.08),panelMat);
+      panel.position.set(leaf===doorL?1.325:-1.325,y,.19);g.add(panel);
+      const inset=new THREE.Mesh(new THREE.BoxGeometry(1.55,1.35,.045),brass);
+      inset.position.set(leaf===doorL?1.325:-1.325,y,.24);g.add(inset);
+    }
+    const handle=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),brass);
+    handle.position.set(leaf===doorL?2.15:-2.15,2.65,.3);g.add(handle);
+    scene.add(g);
+  }
+  // Monumental dome: drum, arched clerestory, ribbed copper-blue shell and lantern.
+  cyl(0,11.15,13.2,7.25,7.25,1.65,facadeStone,64);
+  cyl(0,12.05,13.2,7.55,7.55,.28,brass,64);
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6,x=Math.cos(a)*6.45,z=13.2+Math.sin(a)*6.45;
+    const win=new THREE.Mesh(new THREE.BoxGeometry(1.0,1.2,.12),roofTile);
+    win.position.set(x,11.25,z);win.lookAt(0,11.25,13.2);scene.add(win);
+    const rib=new THREE.Mesh(new THREE.TorusGeometry(7.15,.105,8,64,Math.PI),brass);
+    rib.position.set(0,12.1,13.2);rib.rotation.set(Math.PI/2,0,a);rib.scale.set(1,.78,1);scene.add(rib);
+  }
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(7.1,64,32,0,Math.PI*2,0,Math.PI/2),roofTile);
+  dome.position.set(0,12.12,13.2);dome.scale.y=1.05;dome.castShadow=true;scene.add(dome);
+  const domeBand=new THREE.Mesh(new THREE.TorusGeometry(7.15,.22,12,64),brass);
+  domeBand.position.set(0,12.2,13.2);domeBand.rotation.x=Math.PI/2;scene.add(domeBand);
+  cyl(0,18.8,13.2,1.25,1.55,1.0,brass,32);
+  const lanternDome=new THREE.Mesh(new THREE.SphereGeometry(1.25,32,20,0,Math.PI*2,0,Math.PI/2),facadeLight);
+  lanternDome.position.set(0,19.3,13.2);scene.add(lanternDome);
+  const finial=cyl(0,20.55,13.2,.12,.2,1.5,brass,12);
+  const finialOrb=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),brass);finialOrb.position.set(0,21.35,13.2);scene.add(finialOrb);
+  // Central name plaque and paired deep-red compass banners.
+  box(0,8.35,12.28,5.8,1.15,.28,wood);
+  plaque('THE HALL OF MEMORIES',0,8.38,12.10,5.35);
+  for(const side of [-1,1]){
+    const pole=cyl(side*8.0,7.4,12.0,.075,.075,5.4,brass,12);
+    const banner=new THREE.Mesh(new THREE.PlaneGeometry(1.45,3.4),red);
+    banner.position.set(side*8.0,6.3,11.92);banner.rotation.y=side===-1?-.12:.12;scene.add(banner);
+    const point=new THREE.Mesh(new THREE.ConeGeometry(.72,.75,3),red);
+    point.rotation.z=Math.PI;point.position.set(side*8.0,4.35,11.9);scene.add(point);
+    const compass=new THREE.Mesh(new THREE.CircleGeometry(.38,8),brass);
+    compass.position.set(side*8.0,6.7,11.83);scene.add(compass);
+  }
+  // A proper arrival stair, with broad landings and brass edge inlays.
+  for(let i=0;i<7;i++){
+    const width=8.5+i*1.4,depth=.72;
+    box(0,.22+i*.22,15.0+i*.68,width,.44,depth,facadeLight);
+    box(0,.44+i*.22,14.62+i*.68,width,.07,.08,brass,false);
+  }
+  // Formal garden paths, clipped hedges, flower beds, lanterns and a fountain.
+  const hedge=mat('#53634c'),flower=mat('#9b5d58'),leafGreen=mat('#68765b');
+  for(const side of [-1,1]){
+    for(let z=23;z<=49;z+=7){
+      box(side*16,.62,z,7.5,1.24,2.0,hedge);
+      solid(side*16,z,7.7,2.2);
+    }
+    for(let z=24;z<=48;z+=8){
+      cyl(side*9,.25,z,.88,.95,.5,stone,16);
+      for(let j=0;j<6;j++){
+        const a=j*Math.PI/3,bloom=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),flower);
+        bloom.position.set(side*9+Math.cos(a)*.38,.62,z+Math.sin(a)*.38);scene.add(bloom);
+      }
+    }
+    for(let z=25;z<=45;z+=10){
+      cyl(side*25,2.15,z,.15,.22,4.3,wood,12);
+      const lantern=new THREE.Mesh(new THREE.BoxGeometry(.72,.95,.72),new THREE.MeshStandardMaterial({color:'#f1dba8',emissive:'#9a642e',emissiveIntensity:.85,transparent:true,opacity:.88}));
+      lantern.position.set(side*25,4.55,z);scene.add(lantern);
+      const glow=new THREE.PointLight('#f0c987',6,9);glow.position.set(side*25,4.5,z);scene.add(glow);
+    }
+  }
+  // Symmetrical ornamental trees frame the building without hiding its dome.
+  for(const [x,z] of [[-27,28],[27,28],[-27,47],[27,47]] as [number,number][]){
+    cyl(x,2.5,z,.3,.48,5,wood,12);
+    for(let j=0;j<3;j++){
+      const crown=new THREE.Mesh(new THREE.SphereGeometry(2.15-j*.28,16,12),leafGreen);
+      crown.position.set(x+(j-1)*.55,5.1+j*.72,z);crown.scale.set(1,.9,1);scene.add(crown);
+    }
+  }
+  // Fountain centered on the approach axis.
+  cyl(0,.32,34,3.5,3.8,.64,stone,40);cyl(0,1.0,34,2.7,3.0,.45,brass,40);
+  const fountainWater=new THREE.Mesh(new THREE.CircleGeometry(2.42,48),new THREE.MeshPhysicalMaterial({color:'#7897ad',roughness:.16,metalness:.22,transparent:true,opacity:.84}));
+  fountainWater.rotation.x=-Math.PI/2;fountainWater.position.set(0,1.25,34);scene.add(fountainWater);
+  cyl(0,1.75,34,.3,.42,.95,stone,20);cyl(0,2.32,34,1.0,.16,.28,brass,32);
+  // Stone benches and low path bollards make the forecourt feel inhabited.
+  for(const side of [-1,1]){
+    for(const z of [29,43]){
+      const seat=box(side*20,.8,z,3.1,.2,.72,wood);
+      box(side*20,1.25,z-.28,3.1,.85,.16,facadeStone);
+      for(const dx of [-1.2,1.2])box(side*20+dx,.4,z,.18,.8,.55,brass);
+    }
+    for(let z=20;z<=50;z+=6){
+      cyl(side*11,.5,z,.22,.28,1,facadeStone,12);
+      const cap=cyl(side*11,1.05,z,.3,.3,.16,brass,12);
+    }
+  }
   // Ticket counter: timber desk, brass grille, ticket rolls, bell and a little queue rail.
   box(-8.4,1.05,8,5.5,1.35,1.35,wood);solid(-8.4,8,5.9,1.8);box(-8.4,1.78,8,5.7,.12,1.55,brass);box(-8.4,1.46,7.25,5.2,.12,.08,red);
   for(let x=-10.6;x<=-6.2;x+=.55){box(x,2.15,7.35,.045,.62,.06,brass,false)}
