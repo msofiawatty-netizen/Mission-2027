@@ -22,7 +22,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   const camera=new THREE.PerspectiveCamera(68,root.clientWidth/root.clientHeight,.1,140);camera.position.set(0,1.66,10);camera.rotation.order='YXZ';
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));renderer.setSize(root.clientWidth,root.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;root.appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight('#fff4dc','#655044',2.0));
-  const sun=new THREE.DirectionalLight('#fff0d0',2.5);sun.position.set(-12,20,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+  const sun=new THREE.DirectionalLight('#ffbd78',3.25);sun.position.set(-22,24,34);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
   const warm=new THREE.PointLight('#ffe0a6',42,34);warm.position.set(0,6,3);scene.add(warm);
   const blue=new THREE.PointLight('#a5bcd6',16,24);blue.position.set(15,5,-25);scene.add(blue);
   const redLight=new THREE.PointLight('#a34a3e',12,22);redLight.position.set(-16,4,-38);scene.add(redLight);
@@ -203,6 +203,47 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   const facadeTexture=new THREE.CanvasTexture(facadeCanvas);facadeTexture.colorSpace=THREE.SRGBColorSpace;facadeTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const facadeSkin=new THREE.Mesh(new THREE.PlaneGeometry(47,10.8),new THREE.MeshBasicMaterial({map:facadeTexture,transparent:true,side:THREE.DoubleSide,depthWrite:false}));
   facadeSkin.position.set(0,5.35,14.02);scene.add(facadeSkin);
+  // Arched amber glazing and ironwork from the approved exterior reference.
+  const windowGlass=new THREE.MeshStandardMaterial({color:'#e6a85f',emissive:'#d88739',emissiveIntensity:1.15,roughness:.22,metalness:.08,side:THREE.DoubleSide});
+  const ironwork=mat('#34251d',.42,.55);
+  const addArchedWindow=(x:number)=>{
+    const sh=new THREE.Shape();sh.moveTo(-1.28,0);sh.lineTo(-1.28,4.15);sh.quadraticCurveTo(-1.28,5.55,0,5.55);sh.quadraticCurveTo(1.28,5.55,1.28,4.15);sh.lineTo(1.28,0);sh.closePath();
+    const pane=new THREE.Mesh(new THREE.ShapeGeometry(sh,24),windowGlass);pane.position.set(x,1.75,13.04);scene.add(pane);
+    for(const dx of [-.86,-.43,0,.43,.86])box(x+dx,4,12.99,.055,4,.07,ironwork,false);
+    for(const y of [2.7,3.65,4.6])box(x,y,12.98,2.48,.055,.07,ironwork,false);
+    const fan=new THREE.Mesh(new THREE.TorusGeometry(1.22,.055,8,40,Math.PI),brass);fan.position.set(x,5.9,12.98);fan.rotation.z=Math.PI;scene.add(fan);
+    for(let k=0;k<=8;k++){const a=Math.PI-k*Math.PI/8;const spoke=box(x+Math.cos(a)*.63,5.9+Math.sin(a)*.63,12.96,.045,1.25,.06,ironwork,false);spoke.rotation.z=-a}
+  };
+  [-20,-11.7,11.7,20].forEach(addArchedWindow);
+  // Glazed fanlight above the monumental entrance.
+  const fanShape=new THREE.Shape();fanShape.moveTo(-2.7,0);fanShape.lineTo(-2.7,2.55);fanShape.quadraticCurveTo(-2.7,5.25,0,5.25);fanShape.quadraticCurveTo(2.7,5.25,2.7,2.55);fanShape.lineTo(2.7,0);fanShape.closePath();
+  const fanGlass=new THREE.Mesh(new THREE.ShapeGeometry(fanShape,32),new THREE.MeshStandardMaterial({color:'#e8a85c',emissive:'#d9873b',emissiveIntensity:1.4,side:THREE.DoubleSide}));
+  fanGlass.position.set(0,3.4,13.92);scene.add(fanGlass);
+  for(let k=-5;k<=5;k++){const spoke=box(k*.48,5.45,13.88,.045,2,.055,ironwork,false);spoke.rotation.z=k*.19}
+  // Compass rose emblems on the burgundy banners.
+  for(const side of [-1,1]){
+    const cx=side*8,cy=6.45;
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.43,.035,8,40),brass);ring.position.set(cx,cy,14.17);scene.add(ring);
+    for(let k=0;k<8;k++){const a=k*Math.PI/4;const ray=new THREE.Mesh(new THREE.ConeGeometry(.075,.46,4),brass);ray.position.set(cx+Math.cos(a)*.34,cy+Math.sin(a)*.34,14.18);ray.rotation.z=-a-Math.PI/2;scene.add(ray)}
+  }
+  // Freestanding stone sign at the right edge of the arrival court.
+  box(25.8,2.55,28.8,6.4,5.1,1.05,facadeStone);box(25.8,5.2,28.8,7,.3,1.4,brass);box(25.8,.2,28.8,7.2,.4,1.55,facadeLight);box(25.8,2.65,28.18,5.45,4,.16,red);
+  const signCanvas=document.createElement('canvas');signCanvas.width=800;signCanvas.height=520;const signCtx=signCanvas.getContext('2d')!;
+  signCtx.fillStyle='#4d0e12';signCtx.fillRect(0,0,800,520);signCtx.strokeStyle='#c5a36b';signCtx.lineWidth=8;signCtx.strokeRect(20,20,760,480);
+  signCtx.textAlign='center';signCtx.fillStyle='#f5efc6';signCtx.font='bold 48px Georgia';signCtx.fillText('THE HALL',400,315);signCtx.fillText('OF MEMORIES',400,380);
+  signCtx.strokeStyle='#c5a36b';signCtx.lineWidth=5;signCtx.beginPath();signCtx.arc(400,140,52,0,Math.PI*2);signCtx.stroke();signCtx.beginPath();signCtx.moveTo(400,68);signCtx.lineTo(400,212);signCtx.moveTo(328,140);signCtx.lineTo(472,140);signCtx.stroke();
+  const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;
+  const signFace=new THREE.Mesh(new THREE.PlaneGeometry(5.3,3.7),new THREE.MeshBasicMaterial({map:signTex}));signFace.position.set(25.8,2.7,28.08);scene.add(signFace);
+  // Polished courtyard paving catches the warm sunset and window glow.
+  const reflectiveCourt=new THREE.Mesh(new THREE.PlaneGeometry(58,48),new THREE.MeshPhysicalMaterial({color:'#9d8b73',roughness:.23,metalness:.12,clearcoat:.85,clearcoatRoughness:.16}));
+  reflectiveCourt.rotation.x=-Math.PI/2;reflectiveCourt.position.set(0,.045,38);reflectiveCourt.receiveShadow=true;scene.add(reflectiveCourt);
+  // Mature trees frame the building with visible trunks, limbs and layered canopy.
+  const branchMat=mat('#3b2a20'),canopyMat=mat('#34412d');
+  for(const side of [-1,1]){
+    const tx=side*31,tz=34;cyl(tx,7,tz,.52,.85,14,branchMat,12);
+    for(let b=0;b<7;b++){const a=b/7*Math.PI*2;const limb=new THREE.Mesh(new THREE.CylinderGeometry(.09,.24,8,8),branchMat);limb.position.set(tx+Math.cos(a)*3.2,12,tz+Math.sin(a)*2.4);limb.rotation.z=-Math.cos(a)*.72;limb.rotation.x=Math.sin(a)*.6;scene.add(limb)}
+    for(let n=0;n<24;n++){const a=n*2.399,rad=2.5+(n%5)*.82;const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35+(n%3)*.3,10,8),canopyMat);crown.position.set(tx+Math.cos(a)*rad,12.2+(n%4)*1.12,tz+Math.sin(a)*rad*.68);crown.scale.set(1.25,.72,1);scene.add(crown)}
+  }
   // Central name plaque and paired deep-red compass banners.
   box(0,8.35,14.16,5.8,1.15,.28,wood);
   plaque('THE HALL OF MEMORIES',0,8.38,14.0,5.35);
