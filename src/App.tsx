@@ -42,6 +42,15 @@ function App(){
  const [day,setDay]=useState(1); const [xp,setXp]=useState(20); const [claimed,setClaimed]=useState(false);
  const [items,setItems]=useState<Item[]>(()=>{try{return JSON.parse(localStorage.getItem('mission-board')||'null')||initial}catch{return initial}});
  const [reflection,setReflection]=useState(localStorage.getItem('mission-reflection')||'');
+ const [importantEvents,setImportantEvents]=useState<ImportantEvent[]>(()=>{try{const saved=localStorage.getItem('mission-important-events');return saved?JSON.parse(saved):[{id:'mock-test-01',title:'Mock Test 01',date:''},{id:'jee-main',title:'JEE Main',date:''}]}catch{return []}});
+ const [eventEditor,setEventEditor]=useState<string|null>(null);
+ const [eventDraft,setEventDraft]=useState<ImportantEvent>({id:'',title:'',date:''});
+ const saveImportantEvents=(next:ImportantEvent[])=>{setImportantEvents(next);localStorage.setItem('mission-important-events',JSON.stringify(next))};
+ const openEventEditor=(event?:ImportantEvent)=>{const draft=event?{...event}:{id:crypto.randomUUID(),title:'',date:''};setEventDraft(draft);setEventEditor(draft.id)};
+ const saveEvent=()=>{if(!eventDraft.title.trim()||!eventDraft.date)return;const next=importantEvents.some(e=>e.id===eventDraft.id)?importantEvents.map(e=>e.id===eventDraft.id?eventDraft:e):[...importantEvents,eventDraft];saveImportantEvents(next);setEventEditor(null)};
+ const deleteEvent=(id:string)=>{saveImportantEvents(importantEvents.filter(e=>e.id!==id));if(eventEditor===id)setEventEditor(null)};
+ const eventCountdown=(date:string)=>{if(!date)return 'SET DATE';const today=new Date();today.setHours(0,0,0,0);const target=new Date(`${date}T00:00:00`);const days=Math.round((target.getTime()-today.getTime())/86400000);return days===0?'TODAY':days>0?`${days} DAYS`:`${Math.abs(days)} DAYS AGO`};
+ const eventProgress=(date:string)=>{if(!date)return 0;const today=new Date();today.setHours(0,0,0,0);const days=Math.max(0,(new Date(`${date}T00:00:00`).getTime()-today.getTime())/86400000);return Math.max(4,Math.min(100,100-days/365*100))};
  const [galleryPosition,setGalleryPosition]=useState(0);
  const [galleryDepth,setGalleryDepth]=useState(0);
  const [galleryYaw,setGalleryYaw]=useState(0);
