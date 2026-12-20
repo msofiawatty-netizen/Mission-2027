@@ -529,36 +529,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   // Subtle architectural ornament: carved bands, tile panels, lintels and gallery lights.
   for(const side of [-1,1]){for(let z=-8;z>-58;z-=8){box(side*16.55,6.3,z,.12,.18,6,brass,false);box(side*16.5,1.05,z,.1,.12,6,blueTile,false)}}
   for(let z=-8;z>-58;z-=10){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),mat('#f5efc6',.25,.1));lamp.position.set(0,7.15,z);scene.add(lamp);const glow=new THREE.PointLight('#f2d8a4',6,10);glow.position.copy(lamp.position);scene.add(glow)}
-  const openingShot=document.createElement('img');
-  openingShot.src='/Mission-2027/museum-opening.jpg';openingShot.alt='The Hall of Memories at golden hour';
-  openingShot.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;z-index:4;opacity:1;transform:scale(1);transform-origin:50% 57%;transition:transform 7.8s cubic-bezier(.2,.68,.22,1),opacity 1.1s ease;pointer-events:none;';
-  const wrapper=root.parentElement;
-  if(wrapper){
-    wrapper.style.perspective='1200px';wrapper.style.perspectiveOrigin='50% 58%';wrapper.style.transformStyle='preserve-3d';
-    wrapper.appendChild(openingShot);
-  }
-  // Extract the two visible entrance leaves from the approved reference image.
-  // They remain image pixels (not replacement 3D doors) and swing outward at the end
-  // of the approach, so the doors the visitor sees opening are the doors in the image.
-  const imageDoor=(side:'left'|'right')=>{
-    const leaf=document.createElement('div');
-    leaf.setAttribute('aria-hidden','true');
-    leaf.style.cssText=[
-      'position:absolute','inset:0','z-index:5','pointer-events:none',
-      "background-image:url('/Mission-2027/museum-opening.jpg')",
-      'background-size:cover','background-position:center center',
-      side==='left'
-        ? 'clip-path:polygon(42.8% 45.8%,50% 45.8%,50% 73.8%,42.8% 73.8%)'
-        : 'clip-path:polygon(50% 45.8%,57.2% 45.8%,57.2% 73.8%,50% 73.8%)',
-      'transform:scale(1)','transform-origin:'+(side==='left'?'42.8% 59.75%':'57.2% 59.75%'),
-      'transform-style:preserve-3d','backface-visibility:hidden','will-change:transform',
-      'transition:transform 1.9s cubic-bezier(.22,.72,.18,1),opacity .6s ease'
-    ].join(';');
-    wrapper?.appendChild(leaf);
-    return leaf;
-  };
-  const leftImageDoor=imageDoor('left');
-  const rightImageDoor=imageDoor('right');
+  // Render the lobby and entrance entirely in Three.js: no flat image overlay or image cutouts.
   const keys=new Set<string>();let yaw=0,pitch=0,locked=false;const clock=new THREE.Clock();let raf=0;const introStart=performance.now();let introDone=false;camera.position.set(0,1.66,48);yaw=0;
   const down=(e:KeyboardEvent)=>{const target=e.target as HTMLElement|null;if(target&&(['INPUT','TEXTAREA','SELECT'].includes(target.tagName)||target.isContentEditable))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault()}};
   const up=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase());
@@ -578,39 +549,22 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
    if(introDone&&(f||s)){const len=Math.hypot(f,s);if(len>v){f=f/len*v;s=s/len*v}walk(f,s)}
    if(!introDone){
     const elapsed=(performance.now()-introStart)/1000;
-    // Keep the approved reference visible for the entire exterior approach.
-    // A slow push-in toward the entrance creates the cinematic arrival; only reveal
-    // the live 3D lobby once the camera has reached the doorway.
-    if(elapsed>.18&&openingShot.style.transform!=='scale(1.58)'){
-      openingShot.style.transform='scale(1.58)';
-      leftImageDoor.style.transform='scale(1.58)';
-      rightImageDoor.style.transform='scale(1.58)';
-    }
-    // At the doorway, swing the actual image-derived door leaves apart.
-    if(elapsed>7.15){
-      leftImageDoor.style.transform='scale(1.58) perspective(1100px) rotateY(-76deg)';
-      rightImageDoor.style.transform='scale(1.58) perspective(1100px) rotateY(76deg)';
-    }
-    if(elapsed>8.45&&openingShot.style.opacity!=='0')openingShot.style.opacity='0';
-    if(elapsed>9.7){
-      if(openingShot.parentElement)openingShot.remove();
-      leftImageDoor.style.opacity='0';rightImageDoor.style.opacity='0';
-      leftImageDoor.remove();rightImageDoor.remove();
-    }
-    // The 3D camera travels behind the image and arrives inside as the image doors open.
-    const open=THREE.MathUtils.smoothstep(elapsed,2.6,4.15);
-    entryLeft.rotation.y=-open*1.18;entryRight.rotation.y=open*1.18;
-    const travel=THREE.MathUtils.smoothstep(elapsed,2.2,8.8);
+    // Continuous 3D arrival: approach the physical timber doors, let them swing
+    // from their outer hinges, then pass through into the fully modelled lobby.
+    const travel=THREE.MathUtils.smoothstep(elapsed,0.8,10.2);
     camera.position.z=48-38*travel;
-    camera.position.x=-7.2*Math.sin(Math.PI*travel);
-    if(elapsed>8.8){introDone=true;camera.position.set(0,1.66,10)}
+    camera.position.x=0;
+    const open=THREE.MathUtils.smoothstep(elapsed,7.25,9.15);
+    entryLeft.rotation.y=-open*1.42;
+    entryRight.rotation.y=open*1.42;
+    if(elapsed>10.25){introDone=true;camera.position.set(0,1.66,10)}
    }
    camera.rotation.set(pitch,yaw,0,'YXZ');
    people.forEach((p,i)=>{p.position.y=Math.sin(clock.elapsedTime*.8+i)*.025});
    renderer.render(scene,camera)};
   const resize=()=>{if(!root.clientWidth||!root.clientHeight)return;camera.aspect=root.clientWidth/root.clientHeight;camera.updateProjectionMatrix();renderer.setSize(root.clientWidth,root.clientHeight)};
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);document.addEventListener('mousemove',mouse);document.addEventListener('pointerlockchange',lock);renderer.domElement.addEventListener('click',click);window.addEventListener('resize',resize);window.addEventListener('gallery-look',touchLook);window.addEventListener('gallery-interact',interact);window.addEventListener('gallery-step',step);animate();
-  return()=>{openingShot.remove();leftImageDoor.remove();rightImageDoor.remove();cancelAnimationFrame(raf);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);document.removeEventListener('mousemove',mouse);document.removeEventListener('pointerlockchange',lock);renderer.domElement.removeEventListener('click',click);window.removeEventListener('resize',resize);window.removeEventListener('gallery-look',touchLook);window.removeEventListener('gallery-interact',interact);window.removeEventListener('gallery-step',step);if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();renderer.dispose();root.removeChild(renderer.domElement);scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose()}})};
+  return()=>{cancelAnimationFrame(raf);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);document.removeEventListener('mousemove',mouse);document.removeEventListener('pointerlockchange',lock);renderer.domElement.removeEventListener('click',click);window.removeEventListener('resize',resize);window.removeEventListener('gallery-look',touchLook);window.removeEventListener('gallery-interact',interact);window.removeEventListener('gallery-step',step);if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();renderer.dispose();root.removeChild(renderer.domElement);scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose()}})};
  },[months.join('|')]);
  const tap=(key:string)=>window.dispatchEvent(new CustomEvent('gallery-step',{detail:{key}}));
  return <div className="gallery3d-wrap">
