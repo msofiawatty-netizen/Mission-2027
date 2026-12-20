@@ -3,12 +3,7 @@ import {ArrowLeft,BookOpen,X} from 'lucide-react';
 
 type Focus='books';
 const details:Record<Focus,{eyebrow:string;title:string;copy:string;items:string[]}> = {
- books:{eyebrow:'THE COLLECTION',title:'Choose a book',copy:'A shelf for every subject, curiosity and unfinished question.',items:['Mathematics · The language of patterns','Physics · How the world works','Chemistry · Matter & its mysteries','Literature · Stories worth keeping']},
- desk:{eyebrow:'YOUR WORKSPACE',title:'The writing desk',copy:'A quiet place to make a plan, open a notebook and get started.',items:['Today’s study plan','Quick notes','Saved resources']},
- noticeboard:{eyebrow:'PINNED FOR LATER',title:'The noticeboard',copy:'Keep important dates and little reminders where you can see them.',items:['Upcoming exams','Application deadlines','Weekly priorities']},
- globe:{eyebrow:'A LITTLE CURIOSITY',title:'The globe',copy:'Follow a question somewhere new. Learning can start anywhere.',items:['Places to explore','Universities to research','Ideas to investigate']},
- clock:{eyebrow:'TIME WELL SPENT',title:'The clock',copy:'A gentle reminder to focus, pause and return when you are ready.',items:['Start a focus session','Review today','Take a proper break']},
- window:{eyebrow:'A MOMENT OF CALM',title:'The window',copy:'Golden light, a little quiet, and room to think.',items:['A short reset','A thought to remember','Back to the books']}
+ books:{eyebrow:'THE COLLECTION',title:'Choose a book',copy:'A shelf for every subject, curiosity and unfinished question.',items:['Mathematics · The language of patterns','Physics · How the world works','Chemistry · Matter & its mysteries','Literature · Stories worth keeping']}
 };
 export default function StudyRoom({onBack}:{onBack:()=>void}){
  const [focus,setFocus]=useState<Focus|null>(null);
