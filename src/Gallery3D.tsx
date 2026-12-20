@@ -61,6 +61,38 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
    const curve=new THREE.Mesh(new THREE.TorusGeometry(w/2,.28,10,32,Math.PI),brass);curve.position.set(0,h,0);curve.rotation.z=Math.PI;g.add(curve);scene.add(g);return g;
   };
   arch(0,13,12,6);
+  // Exterior forecourt: the visitor begins outside, facing the whole museum.
+  floor(0,34,54,48,stone);floor(0,18,18,10,mat('#9d8c73'));floor(0,34,8,42,mat('#c7b18a'));
+  // Broad front wings frame a tall central entrance pavilion.
+  wall(-12.5,5.1,13.8,9,10.2,.8,plaster);wall(12.5,5.1,13.8,9,10.2,.8,plaster);
+  wall(-22,4.4,13.8,10,8.8,.8,stone);wall(22,4.4,13.8,10,8.8,.8,stone);
+  box(0,9.2,13.55,13,.65,1.25,wood);box(0,10.15,13.55,11.8,.22,1.35,brass);
+  const pediment=new THREE.Mesh(new THREE.ConeGeometry(7.2,3.5,4),plaster);pediment.rotation.y=Math.PI/4;pediment.scale.set(1,.72,.18);pediment.position.set(0,11.1,13.45);scene.add(pediment);
+  for(const x of [-5.5,-3.7,3.7,5.5]){cyl(x,4.6,12.2,.34,.42,9.2,stone,16);cyl(x,9.25,12.2,.62,.62,.28,brass,16);cyl(x,.18,12.2,.62,.62,.3,stone,16)}
+  // Tall windows, carved roofline and a brass-and-glass crest.
+  for(const side of [-1,1])for(const x of [side*12.5,side*19.2]){
+   box(x,5.2,13.28,2.5,4.8,.16,wood);
+   const pane=box(x,5.2,13.17,1.95,4.15,.05,blueTile,false);
+   pane.material=new THREE.MeshStandardMaterial({color:'#9db7c0',roughness:.25,metalness:.12,transparent:true,opacity:.7});
+   box(x,5.2,13.08,.12,4.35,.08,brass,false);box(x,5.2,13.08,2.1,.12,.08,brass,false);
+  }
+  box(-17,9.1,13.35,10,.35,1.05,wood);box(17,9.1,13.35,10,.35,1.05,wood);
+  for(let x=-25;x<=25;x+=2.5)box(x,9.55,13.35,.16,.55,.5,brass,false);
+  const crest=new THREE.Group();crest.position.set(0,8.25,12.85);
+  crest.add(new THREE.Mesh(new THREE.TorusGeometry(.85,.1,12,48),brass));
+  const crestOrb=new THREE.Mesh(new THREE.SphereGeometry(.38,24,18),blueTile);crestOrb.position.z=.02;crest.add(crestOrb);scene.add(crest);
+  // Formal garden: clipped hedges, planted beds, lanterns and a central fountain.
+  const hedge=mat('#53634c'),flower=mat('#9b5d58');
+  for(const side of [-1,1]){
+   for(let z=22;z<=46;z+=8){box(side*14,.65,z,7,1.3,2.1,hedge);solid(side*14,z,7.2,2.2)}
+   for(let z=22;z<=46;z+=8){cyl(side*8,.25,z,.8,.9,.5,stone,12);for(let j=0;j<5;j++){const a=j*Math.PI*2/5;const bloom=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),flower);bloom.position.set(side*8+Math.cos(a)*.35,.65,z+Math.sin(a)*.35);scene.add(bloom)}}
+   for(let z=24;z<=44;z+=10){cyl(side*23,2.2,z,.16,.2,4.4,wood,10);const lantern=new THREE.Mesh(new THREE.BoxGeometry(.62,.82,.62),new THREE.MeshStandardMaterial({color:'#e8c98b',emissive:'#8e5b25',emissiveIntensity:.7,transparent:true,opacity:.8}));lantern.position.set(side*23,4.6,z);scene.add(lantern);const glow=new THREE.PointLight('#f0c987',5,8);glow.position.set(side*23,4.5,z);scene.add(glow)}
+  }
+  cyl(0,.32,31,3.3,3.6,.64,stone,32);cyl(0,1.05,31,2.5,2.8,.45,brass,32);
+  const fountainWater=new THREE.Mesh(new THREE.CircleGeometry(2.25,40),new THREE.MeshPhysicalMaterial({color:'#7897ad',roughness:.16,metalness:.22,transparent:true,opacity:.82}));fountainWater.rotation.x=-Math.PI/2;fountainWater.position.set(0,1.3,31);scene.add(fountainWater);
+  cyl(0,1.8,31,.28,.42,.95,stone,16);cyl(0,2.35,31,.95,.15,.28,brass,24);
+  for(const [x,z] of [[-24,27],[24,27],[-24,43],[24,43]] as [number,number][]){cyl(x,2.8,z,.32,.52,5.6,wood,12);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.SphereGeometry(2.1-j*.22,14,12),green);crown.position.set(x+(j-1)*.65,5.2+j*.6,z);crown.scale.set(1,.82,1);scene.add(crown)}}
+  // The doors sit in the central opening; the facade frames them without blocking them.
   // Visitors first see the closed timber entrance; the doors swing wide before the camera glides in.
   const entryLeft=new THREE.Group(),entryRight=new THREE.Group();entryLeft.position.set(-1.325,0,13.15);entryRight.position.set(1.325,0,13.15);
   const doorL=new THREE.Mesh(new THREE.BoxGeometry(2.65,4.85,.24),wood),doorR=new THREE.Mesh(new THREE.BoxGeometry(2.65,4.85,.24),wood);doorL.position.set(1.325,2.42,0);doorR.position.set(-1.325,2.42,0);entryLeft.add(doorL);entryRight.add(doorR);
@@ -159,7 +191,7 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   // Subtle architectural ornament: carved bands, tile panels, lintels and gallery lights.
   for(const side of [-1,1]){for(let z=-8;z>-58;z-=8){box(side*16.55,6.3,z,.12,.18,6,brass,false);box(side*16.5,1.05,z,.1,.12,6,blueTile,false)}}
   for(let z=-8;z>-58;z-=10){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),mat('#f5efc6',.25,.1));lamp.position.set(0,7.15,z);scene.add(lamp);const glow=new THREE.PointLight('#f2d8a4',6,10);glow.position.copy(lamp.position);scene.add(glow)}
-  const keys=new Set<string>();let yaw=0,pitch=0,locked=false;const clock=new THREE.Clock();let raf=0;const introStart=performance.now();let introDone=false;camera.position.set(0,1.66,21);yaw=0;
+  const keys=new Set<string>();let yaw=0,pitch=0,locked=false;const clock=new THREE.Clock();let raf=0;const introStart=performance.now();let introDone=false;camera.position.set(0,1.66,48);yaw=0;
   const down=(e:KeyboardEvent)=>{const target=e.target as HTMLElement|null;if(target&&(['INPUT','TEXTAREA','SELECT'].includes(target.tagName)||target.isContentEditable))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault()}};
   const up=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase());
   const mouse=(e:MouseEvent)=>{if(!locked)return;yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0018,-.72,.72)};
@@ -167,16 +199,24 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   const lock=()=>{locked=document.pointerLockElement===renderer.domElement};
   const ray=new THREE.Raycaster();
   const activateAt=(x:number,y:number)=>{ray.setFromCamera(new THREE.Vector2(x,y),camera);const hits=ray.intersectObjects(clickable,true);for(const h of hits){let p:THREE.Object3D|null=h.object;while(p&&!p.userData.kind)p=p.parent;if(p){if(p.userData.kind==='month')callbacks.current.onMonth(p.userData.index);else callbacks.current.onDiscovery(p.userData.index);return true}}return false};
-  const click=(e:MouseEvent)=>{const r=renderer.domElement.getBoundingClientRect();if(!activateAt((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)&&!locked)renderer.domElement.requestPointerLock?.()};
+  const click=(e:MouseEvent)=>{if(!introDone)return;const r=renderer.domElement.getBoundingClientRect();if(!activateAt((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)&&!locked)renderer.domElement.requestPointerLock?.()};
   const interact=()=>activateAt(0,0);
   const collides=(x:number,z:number)=>solids.some(o=>Math.abs(x-o.x)<o.w/2+.34&&Math.abs(z-o.z)<o.d/2+.34);
   const walk=(f:number,s:number)=>{const dx=Math.sin(yaw)*f+Math.cos(yaw)*s,dz=-Math.cos(yaw)*f+Math.sin(yaw)*s;const nx=THREE.MathUtils.clamp(camera.position.x+dx,-27.2,27.2),nz=THREE.MathUtils.clamp(camera.position.z+dz,-70,18);if(!collides(nx,camera.position.z))camera.position.x=nx;if(!collides(camera.position.x,nz))camera.position.z=nz};
-  const step=(e:Event)=>{const k=(e as CustomEvent).detail?.key;if(k==='w')walk(.95,0);if(k==='s')walk(-.95,0);if(k==='a')walk(0,-.95);if(k==='d')walk(0,.95)};
+  const step=(e:Event)=>{if(!introDone)return;const k=(e as CustomEvent).detail?.key;if(k==='w')walk(.95,0);if(k==='s')walk(-.95,0);if(k==='a')walk(0,-.95);if(k==='d')walk(0,.95)};
   const animate=()=>{raf=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),v=4.5*dt;let f=0,s=0;
    if(keys.has('w')||keys.has('arrowup'))f+=v;if(keys.has('s')||keys.has('arrowdown'))f-=v;if(keys.has('a')||keys.has('arrowleft'))s-=v;if(keys.has('d')||keys.has('arrowright'))s+=v;
    const j=joystick.current;if(Math.abs(j.y)>.08)f+=-j.y*v;if(Math.abs(j.x)>.08)s+=j.x*v;
-   if(f||s){const len=Math.hypot(f,s);if(len>v){f=f/len*v;s=s/len*v}walk(f,s)}
-   if(!introDone){const elapsed=(performance.now()-introStart)/1000;const open=THREE.MathUtils.smoothstep(elapsed,1.15,2.05);entryLeft.rotation.y=-open*1.18;entryRight.rotation.y=open*1.18;if(elapsed>2){const t=THREE.MathUtils.smoothstep(elapsed,2,4.4);camera.position.z=21-11*t;if(elapsed>4.4){introDone=true;camera.position.z=10}}}
+   if(introDone&&(f||s)){const len=Math.hypot(f,s);if(len>v){f=f/len*v;s=s/len*v}walk(f,s)}
+   if(!introDone){
+    const elapsed=(performance.now()-introStart)/1000;
+    // Hold on the exterior, swing the doors open, then glide into the lobby.
+    const open=THREE.MathUtils.smoothstep(elapsed,2.6,4.15);
+    entryLeft.rotation.y=-open*1.18;entryRight.rotation.y=open*1.18;
+    const travel=THREE.MathUtils.smoothstep(elapsed,2.2,8.8);
+    camera.position.z=48-38*travel;
+    if(elapsed>8.8){introDone=true;camera.position.z=10}
+   }
    camera.rotation.set(pitch,yaw,0,'YXZ');hanging.rotation.y+=dt*.035;
    people.forEach((p,i)=>{p.position.y=Math.sin(clock.elapsedTime*.8+i)*.025});
    renderer.render(scene,camera)};
