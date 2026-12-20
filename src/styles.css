@@ -150,3 +150,44 @@
 
 /* Keep the vision-board canvas free of background watermark text. */
 .canvas:before{content:none!important;display:none!important}
+
+
+/* Dear Me journal */
+.journal-page{width:min(1320px,100%);margin:0 auto;padding:48px clamp(20px,5vw,76px) 90px}
+.journal-heading{display:grid;grid-template-columns:1fr auto;align-items:end;gap:18px;margin-bottom:30px}
+.journal-heading>.back{grid-column:1/-1;justify-self:start}
+.journal-heading h1{font-size:clamp(42px,5vw,62px);margin:0}
+.journal-switch{display:flex;gap:5px;padding:4px;background:#1b120f;border:1px solid var(--line)}
+.journal-switch button{display:flex;align-items:center;gap:8px;padding:11px 16px;background:transparent;border:0;color:#b9aa9d;font-size:12px}
+.journal-switch button.active{background:var(--red);color:var(--cream)}
+.rant-sheet{max-width:1000px;min-height:640px;margin:0 auto;background:#2b1d18;border:1px solid #594036;padding:clamp(22px,4vw,48px);box-shadow:0 20px 55px #100a0866;display:flex;flex-direction:column}
+.rant-topline,.rant-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#a99a8d;font:10px 'DM Mono';letter-spacing:.1em}
+.rant-topline span:first-child{color:var(--blue)}
+.rant-input{display:block;flex:1;width:100%;min-height:490px;margin:26px 0 22px;padding:0;background:transparent;border:0;outline:none;resize:vertical;color:var(--cream);font:17px/1.95 'Playfair Display',serif}
+.rant-input::placeholder{color:#88796e}
+.rant-footer{letter-spacing:0}
+.rant-footer span:last-child{display:flex;align-items:center;gap:6px;color:var(--blue)}
+.scrapbook-workspace{width:100%}
+.scrapbook-toolbar{display:flex;gap:9px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.scrapbook-toolbar .danger{border-color:#8b4141;color:#f0b8b2}
+.journal-canvas{height:clamp(600px,62vw,850px);min-height:600px;position:relative;overflow:hidden;border:1px solid #62473c;background-color:#d8cdb1;background-image:linear-gradient(90deg,rgba(74,46,39,.045) 1px,transparent 1px),linear-gradient(rgba(74,46,39,.045) 1px,transparent 1px);background-size:28px 28px;box-shadow:0 20px 55px #100a0866;touch-action:none}
+.journal-piece{position:absolute;cursor:grab;touch-action:none;user-select:none;box-shadow:0 10px 22px #23181544}
+.journal-piece:active{cursor:grabbing}
+.journal-piece.selected{outline:2px solid var(--red);outline-offset:3px}
+.journal-piece.text{min-width:90px;min-height:70px;padding:18px;background:#f5efc6;color:#33241e;font:italic 19px/1.5 'Playfair Display',serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.journal-piece.photo{padding:8px 8px 22px;background:#f5efc6}
+.journal-piece.photo img{display:block;width:100%;height:100%;min-height:100px;object-fit:cover;pointer-events:none}
+.scrapbook-foot{display:flex;align-items:center;gap:8px;padding-top:12px;color:#a99a8d;font:10px 'DM Mono'}
+@media(max-width:700px){
+ .journal-page{padding:28px 14px 55px}
+ .journal-heading{grid-template-columns:1fr;gap:15px;margin-bottom:22px}
+ .journal-heading h1{font-size:42px}
+ .journal-switch{width:max-content}
+ .journal-switch button{padding:10px 12px}
+ .rant-sheet{min-height:70vh;padding:20px 17px}
+ .rant-input{min-height:55vh;font-size:16px}
+ .rant-topline,.rant-footer{font-size:9px}
+ .journal-canvas{height:650px;min-height:650px}
+ .journal-piece.text{font-size:15px;padding:12px}
+ .journal-piece.photo{padding:5px 5px 15px}
+}
