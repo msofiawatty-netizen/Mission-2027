@@ -1,0 +1,1 @@
+import type { CapacitorConfig } from '@capacitor/cli'; const config: CapacitorConfig={appId:'com.mission2027.app',appName:'Mission 2027',webDir:'dist'}; export default config;
