@@ -62,9 +62,9 @@ export default function Gallery3D({months,unlocked,onMonth,onDiscovery}:Props){
   };
   arch(0,13,12,6);
   // Visitors first see the closed timber entrance; the doors swing wide before the camera glides in.
-  const entryLeft=new THREE.Group(),entryRight=new THREE.Group();entryLeft.position.set(0,0,13.15);entryRight.position.set(0,0,13.15);
-  const doorL=new THREE.Mesh(new THREE.BoxGeometry(2.65,4.85,.24),wood),doorR=new THREE.Mesh(new THREE.BoxGeometry(2.65,4.85,.24),wood);doorL.position.set(-1.325,2.42,0);doorR.position.set(1.325,2.42,0);entryLeft.add(doorL);entryRight.add(doorR);
-  for(const g of [entryLeft,entryRight]){const inset=new THREE.Mesh(new THREE.BoxGeometry(2.25,4.35,.06),red);inset.position.set(0,2.42,.16);g.add(inset);const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,3.8,.07),brass);rail.position.set(0,2.4,.22);g.add(rail);scene.add(g)}
+  const entryLeft=new THREE.Group(),entryRight=new THREE.Group();entryLeft.position.set(-1.325,0,13.15);entryRight.position.set(1.325,0,13.15);
+  const doorL=new THREE.Mesh(new THREE.BoxGeometry(2.65,4.85,.24),wood),doorR=new THREE.Mesh(new THREE.BoxGeometry(2.65,4.85,.24),wood);doorL.position.set(1.325,2.42,0);doorR.position.set(-1.325,2.42,0);entryLeft.add(doorL);entryRight.add(doorR);
+  for(const [g,x] of [[entryLeft,1.325],[entryRight,-1.325]] as [THREE.Group,number][]){const inset=new THREE.Mesh(new THREE.BoxGeometry(2.25,4.35,.06),red);inset.position.set(x,2.42,.16);g.add(inset);const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,3.8,.07),brass);rail.position.set(x,2.4,.22);g.add(rail);scene.add(g)}
   arch(-8.5,-17,5,5.4,Math.PI/2);arch(8.5,-17,5,5.4,-Math.PI/2);arch(-8.5,-47,5,5.4,Math.PI/2);arch(8.5,-47,5,5.4,-Math.PI/2);arch(0,-60,12,6);
   // Timber columns and a shaded verandah around the central court.
   for(let z=10;z>-57;z-=8){for(const x of [-14.8,14.8]){cyl(x,3.2,z,.27,.34,6.4,wood,12);cyl(x,6.42,z,.48,.48,.24,brass,12);cyl(x,.22,z,.52,.52,.34,stone,12)}}
