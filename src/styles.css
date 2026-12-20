@@ -146,3 +146,7 @@
 .piece.photo .photo{height:calc(100% - 28px);min-height:24px}
 .piece.note,.piece.quote{display:grid;place-items:center;overflow:hidden}
 .piece.year{min-height:42px}
+
+
+/* Keep the vision-board canvas free of background watermark text. */
+.canvas:before{content:none!important;display:none!important}
