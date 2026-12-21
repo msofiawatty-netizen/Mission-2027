@@ -78,13 +78,18 @@ export default function MonthBookshelf({ months, onMonth, onBack }: Props) {
     {opening !== null && <div className="book-opening-stage" aria-hidden="true">
       <div className="book-opening-glow"/>
       <div className="opening-book">
-        <div className="opening-pages"><i/><i/><i/><i/><i/></div>
         <div className="opening-back-cover"/>
         <div className="opening-spine"/>
+        <div className="opening-left-page"><span>MISSION 2027</span><b>THE YEAR<br/>IN REVIEW</b><i>✦</i></div>
+        <div className="opening-right-page"><span>CHAPTER {String(opening+1).padStart(2,'0')}</span><b>{months[opening]}</b><small>A CHAPTER OF YOUR STORY</small></div>
+        <div className="opening-page-stack">
+          <div className="turning-sheet sheet-one"><span>{months[opening]}</span><b>Little moments<br/>become a year.</b></div>
+          <div className="turning-sheet sheet-two"><span>THE YEAR LIBRARY</span><b>Collected memories</b></div>
+          <div className="turning-sheet sheet-three"><span>VOLUME {String(opening+1).padStart(2,'0')}</span><b>Every chapter counts.</b></div>
+        </div>
         <div className="opening-front-cover" style={{'--book-colour':monthColours[opening]} as React.CSSProperties}>
           <span className="opening-cover-frame"/><span className="opening-cover-kicker">MISSION 2027</span><b>{months[opening]}</b><span className="opening-cover-rule"/><small>VOLUME {String(opening+1).padStart(2,'0')}</small><i>✦</i>
         </div>
-        <div className="opening-inner-page"><span>THE YEAR LIBRARY</span><b>{months[opening]}</b><small>A CHAPTER OF YOUR STORY</small></div>
       </div>
       <p className="opening-caption">OPENING VOLUME {String(opening+1).padStart(2,'0')}</p>
     </div>}
