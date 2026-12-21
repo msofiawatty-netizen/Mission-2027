@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import MonthBookshelf from './MonthBookshelf';
 import StudyRoom from './StudyRoom';
 import XPTracker from './XPTracker';
+import HubPage from './HubPage';
 import Ribbon from './Ribbon';
 import type { RibbonFrame } from './Ribbon';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Menu, Plus, X, ImagePlus, RotateCcw, Move, Cloud, CloudOff, Check, PenLine, BookOpen, Type, Trash2 } from 'lucide-react';
@@ -38,7 +39,7 @@ const FRAMES:RibbonFrame[]=[
 const LEVELS=['Tutorial island','NPC no more','Side-quest enjoyer','Respawn pro','Glitch in the matrix','Any% optimist','Cheat code: sleep','Boss slayer','Hidden ending','New game plus'];
 const daily=['You do not need to solve the whole year today. Just the next step.','A little progress still counts. Pick one thing and give it your attention.','You can be a work in progress and still be proud of yourself.'];
 function App(){
- const [page,setPage]=useState<'home'|'board'|'month'|'journal'|'study'|'xp'>('home');
+ const [page,setPage]=useState<'home'|'board'|'month'|'journal'|'study'|'xp'|'fitness'|'skills'|'languages'|'discoveries'>('home');
  const [journalMode,setJournalMode]=useState<'write'|'scrapbook'>('write');
  const [journalText,setJournalText]=useState(localStorage.getItem('mission-journal-text')||'');
  const [journalPieces,setJournalPieces]=useState<JournalPiece[]>(()=>{try{return JSON.parse(localStorage.getItem('mission-journal-pieces')||'[]')}catch{return []}});
@@ -129,7 +130,7 @@ function App(){
  const dateLabel=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const frameTitle=FRAMES[((filmStep%FRAMES.length)+FRAMES.length)%FRAMES.length].title;
  return <div className="app">
-  <header className="topbar"><button className="brand" aria-label="Mission 2027, home" onClick={()=>setPage('home')}><span>Mission</span><b>2027</b></button><nav><button className={page==='home'?'active':''} onClick={()=>setPage('home')}>Home</button><button className={page==='board'?'active':''} onClick={()=>setPage('board')}>Someday, Somehow</button><button className={page==='month'?'active':''} onClick={()=>setPage('month')}>Month by Month</button></nav><div className="sync"><span className={sync==='offline'?'offline':''}>{sync==='offline'?<CloudOff size={14}/>:<Cloud size={14}/>}</span>{sync==='offline'?'Saved on device':sync==='synced'?'Synced':'Local save'}</div><div className="menu-wrap"><button className="menu" aria-label="Open navigation menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?<X size={19}/>:<Menu size={19}/>}</button>{menuOpen&&<div className="menu-dropdown"><p className="menu-label">YOUR PAGES</p><button className={page==='home'?'current':''} onClick={()=>{setPage('home');setMenuOpen(false)}}>Home</button><button className={page==='board'?'current':''} onClick={()=>{setPage('board');setMenuOpen(false)}}>Someday, Somehow</button><button className={page==='month'?'current':''} onClick={()=>{setPage('month');setMenuOpen(false)}}>Month by Month</button><button className={page==='journal'?'current':''} onClick={()=>{setPage('journal');setMenuOpen(false)}}>Dear Me</button><button className={page==='study'?'current':''} onClick={()=>{setPage('study');setMenuOpen(false)}}>Nerd Alert!</button><button className={page==='xp'?'current':''} onClick={()=>{setPage('xp');setMenuOpen(false)}}>XP & Expenses</button></div>}</div></header>
+  <header className="topbar"><button className="brand" aria-label="Mission 2027, home" onClick={()=>setPage('home')}><span>Mission</span><b>2027</b></button><nav><button className={page==='home'?'active':''} onClick={()=>setPage('home')}>Home</button><button className={page==='board'?'active':''} onClick={()=>setPage('board')}>Someday, Somehow</button><button className={page==='month'?'active':''} onClick={()=>setPage('month')}>Month by Month</button></nav><div className="sync"><span className={sync==='offline'?'offline':''}>{sync==='offline'?<CloudOff size={14}/>:<Cloud size={14}/>}</span>{sync==='offline'?'Saved on device':sync==='synced'?'Synced':'Local save'}</div><div className="menu-wrap"><button className="menu" aria-label="Open navigation menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?<X size={19}/>:<Menu size={19}/>}</button>{menuOpen&&<div className="menu-dropdown"><p className="menu-label">YOUR PAGES</p><button className={page==='home'?'current':''} onClick={()=>{setPage('home');setMenuOpen(false)}}>Home</button><button className={page==='board'?'current':''} onClick={()=>{setPage('board');setMenuOpen(false)}}>Someday, Somehow</button><button className={page==='month'?'current':''} onClick={()=>{setPage('month');setMenuOpen(false)}}>Month by Month</button><button className={page==='journal'?'current':''} onClick={()=>{setPage('journal');setMenuOpen(false)}}>Dear Me</button><button className={page==='study'?'current':''} onClick={()=>{setPage('study');setMenuOpen(false)}}>Nerd Alert!</button><button className={page==='xp'?'current':''} onClick={()=>{setPage('xp');setMenuOpen(false)}}>XP & Expenses</button><button className={page==='fitness'?'current':''} onClick={()=>{setPage('fitness');setMenuOpen(false)}}>Get Stronger</button><button className={page==='skills'?'current':''} onClick={()=>{setPage('skills');setMenuOpen(false)}}>Skilled Up</button><button className={page==='languages'?'current':''} onClick={()=>{setPage('languages');setMenuOpen(false)}}>Let’s Be Multilingual</button><button className={page==='discoveries'?'current':''} onClick={()=>{setPage('discoveries');setMenuOpen(false)}}>Beyond the Books</button></div>}</div></header>
   {page==='home'&&<main className="home">
    <div className="home-top"><div><p className="eyebrow">{dateLabel}</p></div><div className="tabs" role="group" aria-label="View"><i className="tab-pill" aria-hidden="true" style={{transform:`translateX(${['today','week','year'].indexOf(view)*100}%)`}}/>{(['today','week','year'] as const).map(v=><button key={v} className={view===v?'chosen':''} aria-pressed={view===v} onClick={()=>setView(v)}>{v[0].toUpperCase()+v.slice(1)}</button>)}</div></div>
    <div className="level"><div className="level-mark">LVL <b>{level}</b></div><div className="level-body"><div><b>{LEVELS[level-1]}</b><span>{inLevel} / 100 XP</span></div><div className="track notched"><i style={{width:`${inLevel}%`}}/></div><p className="level-tag">{levelTag}</p></div></div>
@@ -188,6 +189,10 @@ function App(){
   </main>}
   {page==='study'&&<main className="study-page"><StudyRoom onBack={()=>setPage('home')}/></main>}
   {page==='xp'&&<XPTracker onBack={()=>setPage('home')}/>}
+  {page==='fitness'&&<HubPage kind="fitness" onBack={()=>setPage('home')}/>}
+  {page==='skills'&&<HubPage kind="skills" onBack={()=>setPage('home')}/>}
+  {page==='languages'&&<HubPage kind="languages" onBack={()=>setPage('home')}/>}
+  {page==='discoveries'&&<HubPage kind="discoveries" onBack={()=>setPage('home')}/>} 
   {page==='month'&&<main className="gallery-page">
    
    <MonthBookshelf months={monthNames} onMonth={setGallerySelected} onBack={()=>setPage('home')}/>
