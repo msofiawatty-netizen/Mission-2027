@@ -2155,3 +2155,237 @@ body,
     pointer-events: auto;
   }
 }
+
+
+/* Today view: preserve the original full-width quest card; priorities slide out over the right edge. */
+@media (min-width: 761px) {
+  .quest-priority-layout {
+    position: relative;
+    display: block;
+    width: min(100%, 650px);
+    max-width: 650px;
+    margin: 0 auto;
+    overflow: visible;
+  }
+  .quest-priority-layout .quest-wrap {
+    width: 100%;
+    max-width: 650px;
+    flex: none;
+    transform: none !important;
+  }
+  .quest-priority-layout .quest {
+    width: 100%;
+  }
+  .quest-priority-layout .priorities-paper {
+    position: absolute;
+    z-index: 5;
+    top: 22px;
+    left: calc(100% - 84px);
+    box-sizing: border-box;
+    width: 292px;
+    min-width: 292px;
+    max-width: 292px;
+    min-height: 300px;
+    padding: 22px 20px;
+    border: 1px solid rgba(165,188,214,.28);
+    border-radius: 12px;
+    background: #29201d;
+    color: var(--cream, #F5EFC6);
+    box-shadow: 0 16px 32px rgba(0,0,0,.28);
+    opacity: 0;
+    overflow: hidden;
+    transform: translateX(-105%);
+    transition: transform .68s cubic-bezier(.2,.75,.2,1), opacity .25s ease;
+    pointer-events: none;
+  }
+  .quest-priority-layout.is-revealed .priorities-paper {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  .priorities-paper:before { display: none; }
+  .priorities-paper header {
+    padding-bottom: 13px;
+    border-bottom: 1px solid rgba(245,239,198,.18);
+  }
+  .priorities-paper header span,
+  .priorities-paper header button { color: var(--cream, #F5EFC6); }
+  .priorities-paper header button {
+    background: transparent;
+    border: 1px solid rgba(245,239,198,.3);
+    border-radius: 7px;
+  }
+  .paper-rule-label { color: #a5bcd6; margin: 14px 0 8px; }
+  .priority-line {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 36px;
+    padding: 3px 0;
+    color: var(--cream, #F5EFC6);
+    white-space: normal;
+  }
+  .priority-line input { flex: 0 0 14px; }
+  .priority-title {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font: inherit;
+    cursor: text;
+  }
+  .priority-delete {
+    flex: 0 0 24px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #a5bcd6;
+    cursor: pointer;
+  }
+  .priority-delete:hover { background: rgba(165,188,214,.12); }
+  .priority-empty { color: #b9aaa0; }
+}
+.priority-title {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: text;
+}
+.priority-delete {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  opacity: .72;
+  cursor: pointer;
+}
+.priority-delete:hover { opacity: 1; background: rgba(165,188,214,.12); }
+.priority-line { gap: 8px; }
+.today-stationery {
+  max-width: 900px;
+  margin: 30px auto 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 24px;
+}
+.today-stationery .reminder-board,
+.today-stationery .events {
+  min-width: 0;
+  min-height: 190px;
+  box-sizing: border-box;
+  border: 1px solid rgba(165,188,214,.24);
+  border-radius: 12px;
+  background: #29201d;
+  box-shadow: 0 12px 25px #0002;
+}
+.today-stationery .reminder-board { padding: 19px 20px 22px; }
+.today-stationery .reminder-board:before { display: none; }
+.today-stationery .reminder-board header,
+.today-stationery .events-head {
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(245,239,198,.16);
+}
+.today-stationery .reminder-board header span,
+.today-stationery .events-head span { color: var(--cream, #F5EFC6); }
+.today-stationery .reminder-board header button {
+  border: 1px solid rgba(245,239,198,.25);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--cream, #F5EFC6);
+}
+.today-stationery .events { padding: 19px 20px; }
+.today-stationery .events-head { margin: 0 0 10px; }
+.today-stationery .sticky-notes { gap: 10px; padding-top: 14px; }
+.today-stationery .sticky-note,
+.today-stationery .sticky-note.note-1,
+.today-stationery .sticky-note.note-2 {
+  width: min(100%, 100%);
+  min-height: 0;
+  padding: 12px 34px 12px 12px;
+  border: 1px solid rgba(245,239,198,.16);
+  border-radius: 8px;
+  background: #332925;
+  color: var(--cream, #F5EFC6);
+  box-shadow: none;
+  transform: none;
+}
+.today-stationery .sticky-note:before { display: none; }
+.today-stationery .sticky-note p {
+  margin: 0 0 6px;
+  color: inherit;
+  font: 13px/1.5 inherit;
+  cursor: text;
+}
+.today-stationery .sticky-note i { color: #a5bcd6; font-size: 8px; }
+.today-stationery .sticky-note button { color: #a5bcd6; }
+.today-stationery .events-content { padding-top: 4px; }
+.today-question-card {
+  max-width: 900px;
+  margin: 30px auto 0;
+  padding: 20px 22px 22px;
+  border: 1px solid rgba(165,188,214,.24);
+  border-radius: 12px;
+  background: #29201d;
+  box-shadow: 0 12px 25px #0002;
+}
+.today-question-card .today-question {
+  max-width: none;
+  margin: 0 0 14px;
+  color: var(--cream, #F5EFC6);
+  font: 500 18px/1.35 'Playfair Display', Georgia, serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.today-question-card .today-answer {
+  min-height: 100px;
+  border: 1px solid rgba(165,188,214,.28);
+  border-radius: 8px;
+  background: #1d1715;
+  color: var(--cream, #F5EFC6);
+  font: 13px/1.5 inherit;
+}
+@media (max-width: 760px) {
+  .quest-priority-layout { width: 100%; max-width: 100%; overflow: visible; }
+  .quest-priority-layout .quest-wrap { width: 100%; max-width: none; }
+  .quest-priority-layout .priorities-paper,
+  .quest-priority-layout.is-revealed .priorities-paper {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    min-height: 0;
+    margin-top: 14px;
+    padding: 18px;
+    border-radius: 10px;
+    background: #29201d;
+    border: 1px solid rgba(165,188,214,.24);
+    opacity: 1;
+    overflow: visible;
+    transform: none;
+    pointer-events: auto;
+  }
+  .quest-priority-layout .priorities-paper:before { display: none; }
+  .today-stationery { grid-template-columns: 1fr; gap: 16px; margin: 22px 0 0; }
+  .today-question-card { margin: 22px 0 0; padding: 17px; }
+  .today-question-card .today-question { white-space: normal; }
+}
