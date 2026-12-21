@@ -1,6 +1,39 @@
 import { useEffect, useRef } from 'react';
 
-export type RibbonFrame = { title: string; c0: string; c1: string; done: boolean };
+export type RibbonFrame = { title: string; c0: string; c1: string; done: boolean; image?: string };
+
+// Each photo is shrunk once and kept as two short blob links (colour and grey), so the strip stays light while it waves.
+type Prep = { color: string; gray: string; aspect: number };
+const prepCache = new Map<string, Promise<Prep>>();
+function prep(src: string): Promise<Prep> {
+  let p = prepCache.get(src);
+  if (!p) {
+    p = new Promise<Prep>((res, rej) => {
+      const im = new Image();
+      im.onload = () => {
+        const sc = Math.min(1, 640 / im.naturalWidth);
+        const w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d');
+        if (!cx) { rej(new Error('canvas')); return; }
+        cx.drawImage(im, 0, 0, w, h);
+        cv.toBlob(b1 => {
+          const d = cx.getImageData(0, 0, w, h), a = d.data;
+          for (let i = 0; i < a.length; i += 4) { const v = (0.3 * a[i] + 0.59 * a[i + 1] + 0.11 * a[i + 2]) * 0.92; a[i] = a[i + 1] = a[i + 2] = v; }
+          cx.putImageData(d, 0, 0);
+          cv.toBlob(b2 => {
+            if (!b1 || !b2) { rej(new Error('blob')); return; }
+            res({ color: URL.createObjectURL(b1), gray: URL.createObjectURL(b2), aspect: w / h });
+          }, 'image/jpeg', 0.85);
+        }, 'image/jpeg', 0.85);
+      };
+      im.onerror = () => rej(new Error('image'));
+      im.src = src;
+    });
+    prepCache.set(src, p);
+  }
+  return p;
+}
 
 type Cfg = { W: number; FW: number; GAP: number; H: number; amp: number; lam: number; hp: number; hl: number; flat: number; env: number; persp: number; stageH: number };
 const DESKTOP: Cfg = { W: 5, FW: 280, GAP: 24, H: 250, amp: 150, lam: 1000, hp: 22, hl: 12, flat: 70, env: 480, persp: 1500, stageH: 340 };
@@ -35,6 +68,8 @@ export default function Ribbon({ frames, step }: { frames: RibbonFrame[]; step: 
     if (!el) return;
     let raf = 0;
     let cleanup = () => {};
+    let alive = true;
+    let pre: (Prep | null)[] = [];
 
     const build = () => {
       cleanup();
@@ -43,6 +78,7 @@ export default function Ribbon({ frames, step }: { frames: RibbonFrame[]; step: 
       const { W, FW, GAP, H, amp: A, lam: L, hp: HP, hl: HL, flat: FLAT, env: ENV } = c;
       const P = FW + GAP;
       const M = frames.length;
+      if (!M) return;
       let N = Math.ceil((wide * 1.45) / W);
       if (N % 2 === 1) N += 1;
       const C = N / 2;
@@ -78,7 +114,15 @@ export default function Ribbon({ frames, step }: { frames: RibbonFrame[]; step: 
         }
         bg.push(hole + ' ' + -mo + 'px 7px/' + HP + 'px 10px repeat-x');
         bg.push(hole + ' ' + -mo + 'px calc(100% - 7px)/' + HP + 'px 10px repeat-x');
-        if (inF) bg.push('linear-gradient(180deg,' + c0 + ',' + c1 + ') 0 22px/100% calc(100% - 44px) no-repeat');
+        if (inF) {
+          const pr = pre[((fi % M) + M) % M];
+          if (pr) {
+            const hh = H * (1 - 0.3 * Math.min(1, Math.abs(u) / (N * W / 2))) - 44;
+            const src = f.done ? pr.color : pr.gray, x0 = pos + FW / 2;
+            if (pr.aspect >= FW / hh) bg.push('url("' + src + '") ' + -(x0 + (hh * pr.aspect - FW) / 2) + 'px 22px/auto calc(100% - 44px) no-repeat');
+            else bg.push('url("' + src + '") ' + -x0 + 'px ' + (22 + (hh - FW / pr.aspect) / 2) + 'px/' + FW + 'px auto no-repeat');
+          } else bg.push('linear-gradient(180deg,' + c0 + ',' + c1 + ') 0 22px/100% calc(100% - 44px) no-repeat');
+        }
         return bg.join(',');
       };
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -122,14 +166,14 @@ export default function Ribbon({ frames, step }: { frames: RibbonFrame[]; step: 
       cleanup = () => { cancelAnimationFrame(raf); };
     };
 
-    build();
+    Promise.all(frames.map(f => (f.image ? prep(f.image).catch(() => null) : Promise.resolve(null)))).then(list => { if (!alive) return; pre = list; build(); });
     let lastWide = el.parentElement ? el.parentElement.clientWidth : 0;
     const ro = new ResizeObserver(() => {
       const w = el.parentElement ? el.parentElement.clientWidth : 0;
       if (Math.abs(w - lastWide) > 40 || (w > 700) !== (lastWide > 700)) { lastWide = w; build(); }
     });
     if (el.parentElement) ro.observe(el.parentElement);
-    return () => { ro.disconnect(); cleanup(); };
+    return () => { alive = false; ro.disconnect(); cleanup(); };
   }, [frames]);
 
   return <div ref={stageRef} className="ribbon-stage" aria-hidden="true" />;

@@ -1547,3 +1547,12 @@
 .xp-main-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 .xp-main-grid>.xp-panel{width:auto;max-width:none;margin:0;justify-self:stretch}
 @media(max-width:820px){.xp-main-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Home: blank important dates with a + button, empty film strip note, achieved toggle */
+.events-head.bare{border-bottom:0;padding-bottom:0;justify-content:flex-start}
+.event-add.plus{width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center}
+.film-empty{max-width:900px;margin:0 auto;padding:36px 0;display:flex;flex-direction:column;align-items:flex-start;gap:14px;color:#a99a8d;font-size:14px}
+.film-empty p{margin:0}
+.film-empty button{background:transparent;border:1px solid var(--line);color:var(--blue);font:10px 'DM Mono';letter-spacing:.1em;padding:9px 14px;text-transform:uppercase}
+.board-check{flex-direction:row;align-items:center;gap:8px}
+.board-check input{width:auto}
