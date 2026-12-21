@@ -57,7 +57,8 @@ function App(){
  const journalCanvas=useRef<HTMLDivElement>(null);
  const [menuOpen,setMenuOpen]=useState(false);
  const [view,setView]=useState<'today'|'week'|'year'>('today'); const [filmStep,setFilmStep]=useState(0);
- const [day,setDay]=useState(1); const [xp,setXp]=useState(20); const [claimed,setClaimed]=useState(false);
+ const [day,setDay]=useState(1); const [xp,setXp]=useState(()=>Number(localStorage.getItem('mission-total-xp')||20)); const [claimed,setClaimed]=useState(false);
+ useEffect(()=>{const update=(e:Event)=>{const value=(e as CustomEvent<number>).detail;setXp(Number(value)||20)};window.addEventListener('mission-xp-update',update);return()=>window.removeEventListener('mission-xp-update',update)},[]);
  const [items,setItems]=useState<Item[]>(()=>{try{return JSON.parse(localStorage.getItem('mission-board')||'null')||initial}catch{return initial}});
  const [reflection,setReflection]=useState(localStorage.getItem('mission-reflection')||'');
  const [importantEvents,setImportantEvents]=useState<ImportantEvent[]>(()=>{try{const saved=localStorage.getItem('mission-important-events');return saved?JSON.parse(saved):[{id:'mock-test-01',title:'Mock Test 01',date:''},{id:'jee-main',title:'JEE Main',date:''}]}catch{return []}});
