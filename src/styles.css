@@ -2406,3 +2406,153 @@ body,
 .home-top{align-items:center}
 @media(max-width:900px){.topbar{padding:0 20px;gap:14px}.header-level{min-width:120px}.header-level small{display:none}.topbar .sync{display:none}}
 @media(max-width:700px){.topbar{height:auto;min-height:68px;padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:8px 12px}.topbar .brand{grid-column:1;grid-row:1;font-size:25px}.topbar .menu-wrap{grid-column:2;grid-row:1}.topbar .header-tabs{grid-column:1;grid-row:2;width:max-content}.topbar .header-tabs button{padding:7px 12px}.header-level{grid-column:2;grid-row:2;min-width:90px;gap:6px}.header-level strong{font-size:9px;max-width:75px;overflow:hidden;text-overflow:ellipsis}.header-level>div{min-width:55px}.home{padding-top:22px}}
+
+
+/* Final Today unfolding layout: full-size quest card, priorities concealed behind it until claimed. */
+@media (min-width: 761px) {
+  .quest-priority-layout {
+    position: relative;
+    display: block;
+    width: min(100%, 1040px);
+    max-width: 1040px;
+    min-height: 400px;
+    margin: 0 auto;
+    overflow: visible;
+  }
+  .quest-priority-layout .quest-wrap {
+    position: relative;
+    z-index: 2;
+    width: 650px;
+    max-width: 650px;
+    flex: none;
+    transform: none !important;
+    transition: none;
+  }
+  .quest-priority-layout .quest {
+    width: 650px;
+    min-height: 400px;
+  }
+  .quest-priority-layout .priorities-paper {
+    position: absolute;
+    z-index: 1;
+    top: 18px;
+    left: 650px;
+    box-sizing: border-box;
+    width: 390px;
+    min-width: 390px;
+    max-width: 390px;
+    min-height: 340px;
+    padding: 24px 24px 20px;
+    border: 1px solid rgba(77,14,18,.24);
+    border-radius: 3px 9px 9px 3px;
+    background:
+      linear-gradient(90deg, rgba(77,14,18,.13) 0 1px, transparent 1px 100%),
+      repeating-linear-gradient(0deg, #f5efcf 0 31px, rgba(77,14,18,.10) 31px 32px);
+    background-position: 28px 0, 0 0;
+    color: #34231c;
+    box-shadow: 2px 9px 22px rgba(0,0,0,.22);
+    opacity: 1;
+    overflow: hidden;
+    transform: translateX(-100%);
+    transition: transform .68s cubic-bezier(.2,.75,.2,1);
+    pointer-events: none;
+  }
+  .quest-priority-layout.is-revealed .quest-wrap { z-index: 2; }
+  .quest-priority-layout.is-revealed .priorities-paper {
+    z-index: 3;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  .priorities-paper:before { display: none; }
+  .priorities-paper header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 13px;
+    border-bottom: 1px solid rgba(77,14,18,.25);
+  }
+  .priorities-paper header span {
+    color: #4D0E12;
+    font: 600 12px 'DM Mono', monospace;
+    letter-spacing: .14em;
+  }
+  .priorities-paper header button {
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    border: 1px solid rgba(77,14,18,.4);
+    border-radius: 50%;
+    background: transparent;
+    color: #4D0E12;
+  }
+  .priority-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    padding: 3px 0;
+    color: #34231c;
+    white-space: normal;
+  }
+  .priority-line input {
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+    border: 1px solid #4D0E12;
+    background: rgba(255,255,255,.6);
+  }
+  .priority-line input:checked { background: #4D0E12; box-shadow: inset 0 0 0 3px #f5efcf; }
+  .priority-title {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: #34231c;
+    text-align: left;
+    font: 14px Georgia, serif;
+    cursor: text;
+  }
+  .priority-line.done .priority-title { text-decoration: line-through; opacity: .55; }
+  .priority-delete {
+    flex: 0 0 24px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    background: transparent;
+    color: #4D0E12;
+    cursor: pointer;
+  }
+  .priority-empty { padding: 22px 0; color: #7b6955; font: italic 13px Georgia,serif; }
+}
+@media (max-width: 760px) {
+  .quest-priority-layout { width: 100%; max-width: 100%; min-height: 0; }
+  .quest-priority-layout .quest-wrap { width: 100%; max-width: none; }
+  .quest-priority-layout .quest { width: 100%; }
+  .quest-priority-layout .priorities-paper,
+  .quest-priority-layout.is-revealed .priorities-paper {
+    position: relative;
+    top: auto;
+    left: auto;
+    z-index: 1;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    min-height: 0;
+    margin-top: 14px;
+    padding: 18px 18px 16px;
+    border: 1px solid rgba(77,14,18,.24);
+    border-radius: 8px;
+    background: repeating-linear-gradient(0deg, #f5efcf 0 31px, rgba(77,14,18,.10) 31px 32px);
+    color: #34231c;
+    opacity: 1;
+    overflow: visible;
+    transform: none;
+    pointer-events: auto;
+  }
+  .priorities-paper header span,
+  .priority-title { color: #34231c; }
+}
