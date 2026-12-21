@@ -2645,3 +2645,25 @@ body,
   .home-navrow .header-level small { display: block; font-size: 7px; }
   .home-navrow .header-tabs button { padding: 7px 7px; }
 }
+
+
+/* Header save status belongs in the top header, centred between brand and menu. */
+.topbar{position:relative}
+.topbar>.brand,.topbar>.menu-wrap{position:relative;z-index:2}
+.topbar>.sync{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;z-index:1;white-space:nowrap;font-size:10px}
+.home-navrow .header-level{flex:1 1 auto;min-width:0}
+.home-navrow .header-level>div{flex:1 1 auto;min-width:0}
+.home-navrow .header-level i{width:100%}
+.home-navrow .header-level small{display:block;white-space:nowrap}
+.home-navrow .header-tabs{flex:0 0 auto}
+@media(max-width:900px){
+ .home-navrow .header-level{min-width:0}
+ .home-navrow .header-level small{display:block}
+}
+@media(max-width:700px){
+ .topbar>.sync{font-size:8px;gap:4px;max-width:42%;overflow:hidden}
+ .topbar>.sync svg{width:13px;height:13px;flex:none}
+ .home-navrow .header-level{min-width:0;gap:5px}
+ .home-navrow .header-level>div{min-width:0}
+ .home-navrow .header-level small{display:block;font-size:7px}
+}
