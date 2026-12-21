@@ -3362,3 +3362,23 @@ body,
   background: rgba(165,188,214,.42);
   border-radius: 8px;
 }
+
+/* Reserve enough room for two reminder notes and give the remaining height to priorities. */
+@media (min-width: 1231px) {
+  .quest-priority-layout .priorities-paper {
+    flex: 1.4 1 0;
+  }
+  .quest-priority-layout .reminder-board {
+    flex: 1 1 0;
+    min-height: 150px;
+  }
+  .quest-priority-layout .reminder-board .sticky-notes {
+    min-height: 0;
+    flex: 1 1 auto;
+    gap: 8px;
+  }
+  .quest-priority-layout .reminder-board .sticky-note {
+    flex: 0 0 auto;
+    min-height: 42px;
+  }
+}
