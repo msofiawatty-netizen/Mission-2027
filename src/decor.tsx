@@ -1,9 +1,10 @@
 // Line-art watermarks that sit behind each page. Purely decorative (hidden from screen readers).
+import type { ReactNode } from 'react';
 type P = { page: string };
 const ticks = (n: number, r1: number, r2: number) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return `M${100 + Math.sin(a) * r1} ${100 - Math.cos(a) * r1}L${100 + Math.sin(a) * r2} ${100 - Math.cos(a) * r2}`; }).join('');
 const gear = (() => { const pts: string[] = []; for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, w = 0.2; [[-w, 60], [-w * 0.6, 80], [w * 0.6, 80], [w, 60]].forEach(([d, r]) => pts.push(`${100 + Math.sin(a + d) * r},${100 - Math.cos(a + d) * r}`)); } return pts.join(' '); })();
 
-const art: Record<string, JSX.Element> = {
+const art: Record<string, ReactNode> = {
   home: <g><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="6"/><path d={ticks(32, 80, 88)}/><path d="M100 12L112 88L188 100L112 112L100 188L88 112L12 100L88 88Z"/><path transform="rotate(45 100 100)" d="M100 40L108 92L160 100L108 108L100 160L92 108L40 100L92 92Z"/><path d="M100 4v10M96 22l4-8 4 8"/></g>,
   board: <g><g transform="rotate(-9 100 100)"><rect x="34" y="28" width="104" height="128" rx="3"/><rect x="44" y="38" width="84" height="80"/><path d="M44 118L74 82L94 104L110 88L128 118"/><circle cx="108" cy="56" r="8"/><path d="M72 28h28l-3-12H75z"/></g><g transform="rotate(10 140 130)"><rect x="112" y="92" width="70" height="86" rx="3"/><rect x="120" y="100" width="54" height="52"/><path d="M147 140c-14-10-16-20-8-24 6-3 8 2 8 2s2-5 8-2c8 4 6 14-8 24z"/></g></g>,
   journal: <g><path d="M154 22C112 34 72 78 60 140L54 176L72 152C114 142 144 100 154 22Z"/><path d="M60 152L132 60M84 118l24 4M96 96l22 2M110 76l18 2"/><path d="M30 182q22-12 44 0t44 0t44 0"/></g>,
