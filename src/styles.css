@@ -2776,3 +2776,77 @@ body,
   .home-navrow .header-tabs { flex: 0 0 46%; width: 46%; }
   .home-navrow .header-tabs button { padding: 7px 5px; font-size: 10px; }
 }
+
+
+/* XP track is a separate full-width row beneath both the level and view tabs. */
+.home-navrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 24px;
+}
+.home-navrow .header-topline {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+  gap: 24px;
+}
+.home-navrow .header-left {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.home-navrow .header-level {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+}
+.home-navrow .header-level > div {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.home-navrow .header-level strong { margin: 0; }
+.home-navrow .header-tabs {
+  flex: 0 0 360px;
+  align-self: flex-end;
+  margin: 0;
+}
+.home-navrow .header-xp-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+.home-navrow .header-xp-track > i {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 3px;
+  background: #49352e;
+}
+.home-navrow .header-xp-track > i em {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+.home-navrow .header-xp-track small {
+  flex: 0 0 auto;
+  font: 9px 'DM Mono', monospace;
+  color: var(--blue);
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .home-navrow { gap: 8px 10px; }
+  .home-navrow .header-topline { gap: 10px; }
+  .home-navrow .header-tabs { flex: 0 0 46%; width: 46%; }
+  .home-navrow .header-tabs button { padding: 7px 5px; font-size: 10px; }
+  .home-navrow .header-xp-track { gap: 6px; }
+  .home-navrow .header-xp-track small { font-size: 7px; }
+}
