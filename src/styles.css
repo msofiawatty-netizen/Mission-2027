@@ -1930,17 +1930,17 @@ body,
 /* Layout correction: quest and priorities are two complete, separate cards. */
 @media (min-width: 761px) {
   .quest-priority-layout {
-    width: min(100%, 1080px);
-    max-width: 1080px;
+    width: min(100%, 1200px);
+    max-width: 1200px;
     margin: 0 auto;
     justify-content: center;
     align-items: center;
     gap: 0;
   }
   .quest-priority-layout .quest-wrap {
-    width: min(100%, 650px);
-    max-width: 650px;
-    flex: 0 1 650px;
+    width: min(100%, 845px);
+    max-width: 845px;
+    flex: 0 1 845px;
     margin: 0;
     transition: transform .55s cubic-bezier(.2,.75,.2,1);
   }
@@ -1969,8 +1969,8 @@ body,
     gap: 26px;
   }
   .quest-priority-layout.is-revealed .quest-wrap {
-    flex: 0 1 620px;
-    width: min(100%, 620px);
+    flex: 0 1 806px;
+    width: min(100%, 806px);
     transform: translateX(0);
   }
   .quest-priority-layout.is-revealed .priorities-paper {
