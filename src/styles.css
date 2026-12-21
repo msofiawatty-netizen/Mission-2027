@@ -1134,3 +1134,15 @@
 .fitness-first-note>span{color:#a5bcd6}.fitness-first-note p{font:italic 16px/1.5 'Playfair Display';color:#cbb99e;max-width:540px}
 @media(max-width:760px){.fitness-cover{grid-template-columns:1fr .7fr}.fitness-cover-copy{padding:24px}.fitness-quest-grid{grid-template-columns:1fr 1fr}.fitness-quest-card:last-child{grid-column:1/-1}.fitness-logbook-body{grid-template-columns:90px 1fr}.fitness-logbook-stamp{display:none}.fitness-recent-row{grid-template-columns:75px 1fr 70px}.fitness-recent-row>span:nth-of-type(2){display:none}.fitness-recent-row em{display:none}}
 @media(max-width:520px){.fitness-cover{grid-template-columns:1fr}.fitness-cover-art{min-height:190px}.fitness-cover-copy{padding:22px}.fitness-cover-title h2{font-size:54px}.fitness-quest-grid{grid-template-columns:1fr}.fitness-quest-card:last-child{grid-column:auto;min-height:220px}.fitness-section-heading{align-items:flex-start;flex-direction:column}.fitness-logbook-body{grid-template-columns:1fr;gap:12px}.fitness-logbook-number{border:0;border-bottom:1px solid #9e805c;padding:0 0 9px}.fitness-recent-row{grid-template-columns:65px 1fr 55px;gap:7px}.fitness-recent-row>b{font-size:14px}.fitness-recent-row button{font-size:0}}
+
+
+/* Mission 2027 — tighter homepage header */
+.topbar .brand{font-size:32px;gap:10px}
+.home{padding-top:38px}
+.home-top{margin-bottom:12px}
+.level{margin-top:0;margin-bottom:28px}
+@media(max-width:780px){
+  .home{padding-top:24px}
+  .home-top{margin-bottom:10px}
+  .level{margin-top:10px;margin-bottom:24px}
+}
