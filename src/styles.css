@@ -3292,7 +3292,7 @@ body,
 }
 
 
-/* Match the two-panel column to the flashcard's 400px desktop height. */
+/* Extend the side panels to the bottom of the Claim button; keep priorities twice the reminder height. */
 @media (min-width: 1231px) {
   .quest-priority-layout {
     align-items: start;
@@ -3303,14 +3303,22 @@ body,
     box-sizing: border-box;
   }
   .quest-priority-layout .homepage-side-stack {
-    height: 400px;
-    min-height: 400px;
+    top: 0;
+    bottom: 0;
+    height: auto;
+    min-height: 0;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 18px;
   }
-  .quest-priority-layout .priorities-paper,
+  .quest-priority-layout .priorities-paper {
+    flex: 2 1 0;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    box-sizing: border-box;
+  }
   .quest-priority-layout .reminder-board {
     flex: 1 1 0;
     height: auto;
