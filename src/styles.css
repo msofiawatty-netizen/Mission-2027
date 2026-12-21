@@ -2667,3 +2667,28 @@ body,
  .home-navrow .header-level>div{min-width:0}
  .home-navrow .header-level small{display:block;font-size:7px}
 }
+
+
+/* Let the level track occupy the full row; keep XP figures on the label line. */
+.home-navrow .header-level {
+  position: relative;
+}
+.home-navrow .header-level > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.home-navrow .header-level small {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: block;
+  margin: 0;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .home-navrow .header-level small {
+    top: 0;
+    font-size: 7px;
+  }
+}
