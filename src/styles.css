@@ -2396,7 +2396,7 @@ body,
 .topbar .menu-wrap{display:block!important;flex:0 0 auto}
 .topbar .menu{display:block}
 .home-navrow{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(100%,1440px);margin:0 auto;padding:14px clamp(28px,5vw,88px) 0;background:transparent;border:0;backdrop-filter:none}
-.home-navrow .header-tabs{flex:0 0 auto;margin:0}
+.home-navrow .header-tabs{flex:0 0 auto;margin:0 0 0 auto}
 .header-level{display:flex;align-items:center;gap:10px;min-width:155px;color:var(--cream)}
 .header-level>span{font:10px 'DM Mono';color:var(--blue);white-space:nowrap}
 .header-level>span b{font-size:17px;color:var(--cream)}
@@ -2405,7 +2405,7 @@ body,
 .header-level i{display:block;height:3px;background:#49352e}
 .header-level i em{display:block;height:100%;background:var(--blue)}
 .header-level small{font:9px 'DM Mono';color:var(--blue);white-space:nowrap}
-.home-navrow .sync{margin-left:auto}
+.home-navrow .sync{margin-left:12px;flex:0 0 auto}
 .home-top{align-items:center}
 @media(max-width:900px){.topbar{padding:0 20px;gap:14px}.home-navrow{padding-left:20px;padding-right:20px;gap:14px}.header-level{min-width:120px}.header-level small{display:none}}
 @media(max-width:700px){.topbar{height:68px;min-height:68px;padding:0 14px;display:flex;gap:12px}.home-navrow{padding:10px 14px 0;gap:10px}.home-navrow .header-tabs{width:max-content}.home-navrow .header-tabs button{padding:7px 10px}.header-level{min-width:90px;gap:6px}.header-level strong{font-size:9px;max-width:75px;overflow:hidden;text-overflow:ellipsis}.header-level>div{min-width:55px}.home-navrow .sync{display:none}.home{padding-top:22px}}
