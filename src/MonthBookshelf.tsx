@@ -58,7 +58,7 @@ export default function MonthBookshelf({ months, onMonth, onBack }: Props) {
               <div className="cubby-header"><span>{String(index + 1).padStart(2,'0')}</span><b>{month.toUpperCase()}</b><span>✧</span></div>
               <div className="cubby-books">
                 {books.map((book, j) => book.kind === 'month' ?
-                  <button key={book.title} className={`library-volume month-volume ${opening === index ? 'is-selected' : ''}`} style={{'--book-colour':book.colour,'--book-width':book.width*1.45+'px','--book-height':book.height*1.35+'px','--book-order':j} as React.CSSProperties} onClick={() => selectBook(index)} aria-label={`Open ${month}`}>
+                  <button key={book.title} className={`library-volume month-volume ${opening === index ? 'is-selected' : ''}`} style={{'--book-colour':book.colour,'--book-width':book.width*2.2+'px','--book-height':book.height*1.35+'px','--book-order':j} as React.CSSProperties} onClick={() => selectBook(index)} aria-label={`Open ${month}`}>
                     <span className="volume-top-gilt"/><span className="volume-title">{month}</span><span className="volume-rule"/><span className="volume-number">{String(index + 1).padStart(2,'0')}</span><span className="volume-bottom-gilt"/>
                   </button> :
                   <div key={book.title+j} className="library-volume decorative-volume" style={{'--book-colour':book.colour,'--book-width':book.width+'px','--book-height':book.height+'px','--book-order':j} as React.CSSProperties} aria-hidden="true">
