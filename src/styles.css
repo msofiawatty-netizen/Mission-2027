@@ -2885,3 +2885,45 @@ body,
 @media (max-width: 700px) {
   .topbar { height: 66px; }
 }
+
+
+/* Important dates: return to a simple text-and-countdown list, without a panel background. */
+.today-stationery .events {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.today-stationery .events-head {
+  margin: 0 0 10px;
+  padding: 0 0 9px;
+  border-bottom: 1px solid var(--line);
+}
+.today-stationery .events-head span { color: var(--blue); }
+.today-stationery .event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.today-stationery .event-title {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.today-stationery .event-line,
+.today-stationery .event-edit { display: none; }
+.today-stationery .event > span {
+  color: var(--blue);
+  font: 10px 'DM Mono', monospace;
+  white-space: nowrap;
+}
