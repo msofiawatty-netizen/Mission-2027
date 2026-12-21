@@ -2389,3 +2389,20 @@ body,
   .today-question-card { margin: 22px 0 0; padding: 17px; }
   .today-question-card .today-question { white-space: normal; }
 }
+
+/* Shared application header: one navigation shell for every section. */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(35,24,21,.96);backdrop-filter:blur(14px);height:78px;gap:clamp(12px,2vw,30px)}
+.topbar .header-tabs{flex:0 0 auto;margin:0}
+.header-level{display:flex;align-items:center;gap:10px;min-width:155px;color:var(--cream)}
+.header-level>span{font:10px 'DM Mono';color:var(--blue);white-space:nowrap}
+.header-level>span b{font-size:17px;color:var(--cream)}
+.header-level>div{min-width:75px;flex:1}
+.header-level strong{display:block;font-size:10px;font-weight:500;white-space:nowrap;margin-bottom:5px}
+.header-level i{display:block;height:3px;background:#49352e}
+.header-level i em{display:block;height:100%;background:var(--blue)}
+.header-level small{font:9px 'DM Mono';color:var(--blue);white-space:nowrap}
+.topbar .menu-wrap{display:block!important;flex:0 0 auto}
+.topbar .menu{display:block}
+.home-top{align-items:center}
+@media(max-width:900px){.topbar{padding:0 20px;gap:14px}.header-level{min-width:120px}.header-level small{display:none}.topbar .sync{display:none}}
+@media(max-width:700px){.topbar{height:auto;min-height:68px;padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:8px 12px}.topbar .brand{grid-column:1;grid-row:1;font-size:25px}.topbar .menu-wrap{grid-column:2;grid-row:1}.topbar .header-tabs{grid-column:1;grid-row:2;width:max-content}.topbar .header-tabs button{padding:7px 12px}.header-level{grid-column:2;grid-row:2;min-width:90px;gap:6px}.header-level strong{font-size:9px;max-width:75px;overflow:hidden;text-overflow:ellipsis}.header-level>div{min-width:55px}.home{padding-top:22px}}
