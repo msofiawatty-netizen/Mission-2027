@@ -2416,8 +2416,8 @@ body,
   .quest-priority-layout {
     position: relative;
     display: block;
-    width: min(100%, 650px);
-    max-width: 650px;
+    width: min(100%, 845px);
+    max-width: 845px;
     min-height: 400px;
     margin: 0 auto;
     overflow: visible;
@@ -2426,7 +2426,7 @@ body,
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: 650px;
+    max-width: 845px;
     flex: none;
     transform: none !important;
     transition: none;
