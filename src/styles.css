@@ -3131,7 +3131,7 @@ body,
 }
 
 
-/* Claim-controlled layout: keep the quest card centred until XP is claimed. */
+/* Claim-controlled layout: centre the card against the viewport, then reveal the side panels on claim. */
 @media (min-width: 761px) {
   .quest-priority-layout {
     position: relative;
@@ -3140,18 +3140,17 @@ body,
   .quest-priority-layout .quest-wrap {
     position: relative;
     z-index: 2;
-    left: 50%;
+    left: calc((100vw - 845px) / 2 - max((100vw - 1050px) / 2, 0px) - 28px);
     width: 845px;
     max-width: 845px;
     min-width: 845px;
-    transform: translateX(-50%);
-    transition: left .85s cubic-bezier(.2,.75,.2,1), transform .85s cubic-bezier(.2,.75,.2,1);
+    transform: none;
+    transition: left .85s cubic-bezier(.2,.75,.2,1);
     animation: none !important;
-    will-change: left, transform;
+    will-change: left;
   }
   .quest-priority-layout.is-revealed .quest-wrap {
     left: 0;
-    transform: none;
   }
   .quest-priority-layout .quest {
     width: 845px;
