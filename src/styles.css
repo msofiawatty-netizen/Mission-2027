@@ -1352,3 +1352,19 @@
 .sticker-options button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px;min-height:66px}
 .sticker-options button .sticker-art{width:30px;height:30px}
 .sticker-options button small{font-size:8px;line-height:1.15;text-align:center;color:#d7c6ad}
+
+/* Photo framing is opt-in: plain images have no paper mat, tape or caption strip. */
+.piece.photo.photo-style-plain{padding:0!important;background:transparent!important;box-shadow:none!important}
+.piece.photo.photo-style-plain .photo{height:100%!important;min-height:0!important;width:100%;filter:none}
+.piece.photo.photo-style-plain .tape,.piece.photo.photo-style-plain .caption{display:none!important}
+.piece.photo.photo-style-polaroid{padding:9px 9px 28px!important;background:#f5efc6!important;box-shadow:0 8px 18px #100a08a8}
+.piece.photo.photo-style-polaroid .photo{height:calc(100% - 19px)!important;min-height:0!important}
+.piece.photo.photo-style-taped{padding:0!important;background:transparent!important;box-shadow:0 8px 18px #100a0866}
+.piece.photo.photo-style-taped .photo{height:100%!important;min-height:0!important}
+.journal-piece.photo.photo-style-plain{padding:0!important;background:transparent!important;box-shadow:none!important;aspect-ratio:auto!important;height:auto!important}
+.journal-piece.photo.photo-style-plain img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.journal-piece.photo.photo-style-plain .photo-tape{display:none!important}
+.journal-piece.photo.photo-style-polaroid{padding:8px 8px 24px!important;background:#f5efc6!important;aspect-ratio:4/5;box-shadow:0 7px 16px #100a0840}
+.journal-piece.photo.photo-style-polaroid img{height:100%;min-height:0;object-fit:cover}
+.journal-piece.photo.photo-style-taped{padding:0!important;background:transparent!important;aspect-ratio:auto!important;box-shadow:0 7px 16px #100a0840}
+.journal-piece.photo.photo-style-taped img{height:100%;min-height:0;object-fit:cover}
