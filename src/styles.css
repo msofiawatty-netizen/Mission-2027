@@ -2100,3 +2100,58 @@ body,
     pointer-events: auto;
   }
 }
+
+
+/* Claim interaction: reveal priorities with a slide, without shrinking the quest card. */
+@media (min-width: 761px) {
+  .quest-priority-layout {
+    width: min(100%, 1080px);
+    max-width: 1080px;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+  }
+  .quest-priority-layout .quest-wrap {
+    width: min(100%, 650px);
+    max-width: 650px;
+    flex: 0 1 650px;
+    transform: translateX(0);
+    transition: transform .68s cubic-bezier(.2,.75,.2,1);
+  }
+  .quest-priority-layout .quest {
+    width: 100%;
+    min-height: 400px;
+  }
+  .quest-priority-layout .priorities-paper {
+    position: relative;
+    inset: auto;
+    flex: 0 0 0;
+    width: 0;
+    min-width: 0;
+    max-width: 300px;
+    min-height: 340px;
+    opacity: 0;
+    overflow: hidden;
+    padding: 26px 0 22px;
+    transform: translateX(-30px) rotate(0deg);
+    pointer-events: none;
+    transition: width .68s cubic-bezier(.2,.75,.2,1),
+      min-width .68s cubic-bezier(.2,.75,.2,1),
+      flex-basis .68s cubic-bezier(.2,.75,.2,1),
+      padding .68s, opacity .3s .12s,
+      transform .68s cubic-bezier(.2,.75,.2,1);
+  }
+  .quest-priority-layout.is-revealed .quest-wrap {
+    transform: translateX(-18px);
+  }
+  .quest-priority-layout.is-revealed .priorities-paper {
+    flex: 0 0 300px;
+    width: 300px;
+    min-width: 300px;
+    opacity: 1;
+    overflow: visible;
+    padding: 26px 22px 22px;
+    transform: translateX(0) rotate(1deg);
+    pointer-events: auto;
+  }
+}
