@@ -2050,3 +2050,53 @@ body,
 @media(max-width:560px){
   .question-paper:after{top:13px;right:13px;width:32px;height:32px}
 }
+
+
+/* Today layout correction: keep the affirmation full-sized and show priorities beside it. */
+@media (min-width: 761px) {
+  .quest-priority-layout {
+    width: min(100%, 1040px);
+    max-width: 1040px;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 24px;
+  }
+  .quest-priority-layout .quest-wrap,
+  .quest-priority-layout.is-revealed .quest-wrap {
+    width: min(100%, 650px);
+    max-width: 650px;
+    flex: 0 1 650px;
+    transform: none;
+  }
+  .quest-priority-layout .quest {
+    width: 100%;
+    min-height: 400px;
+  }
+  .quest-priority-layout .priorities-paper,
+  .quest-priority-layout.is-revealed .priorities-paper {
+    position: relative;
+    inset: auto;
+    flex: 0 0 300px;
+    width: 300px;
+    min-width: 300px;
+    max-width: 300px;
+    min-height: 340px;
+    opacity: 1;
+    overflow: visible;
+    padding: 26px 22px 22px;
+    transform: rotate(.5deg);
+    pointer-events: auto;
+  }
+}
+@media (max-width: 760px) {
+  .quest-priority-layout .quest {
+    min-height: 360px;
+  }
+  .quest-priority-layout .priorities-paper,
+  .quest-priority-layout.is-revealed .priorities-paper {
+    opacity: 1;
+    overflow: visible;
+    pointer-events: auto;
+  }
+}
