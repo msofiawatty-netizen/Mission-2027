@@ -2411,112 +2411,47 @@ body,
 @media(max-width:700px){.topbar{height:68px;min-height:68px;padding:0 14px;display:flex;gap:12px}.home-navrow{padding:10px 14px 0;gap:10px}.home-navrow .header-tabs{width:max-content}.home-navrow .header-tabs button{padding:7px 10px}.header-level{min-width:90px;gap:6px}.header-level strong{font-size:9px;max-width:75px;overflow:hidden;text-overflow:ellipsis}.header-level>div{min-width:55px}.home-navrow .sync{display:none}.home{padding-top:22px}}
 
 
-/* Today content only: preserve the original centered quest card and reveal a minimal priorities panel beside it. */
+/* Today dashboard: keep the quest card at its existing dimensions, align it left, and stack solid panels on the right. */
 @media (min-width: 761px) {
-  .quest-priority-layout {
-    position: relative;
-    display: block;
-    width: min(100%, 845px);
-    max-width: 845px;
-    min-height: 400px;
-    margin: 0 auto;
-    overflow: visible;
+  .quest-priority-layout { display:grid; grid-template-columns:845px 300px; align-items:start; gap:28px; width:min(100%,1173px); max-width:1173px; margin:0 auto; overflow:visible; }
+  .quest-priority-layout .quest-wrap { width:845px; max-width:845px; flex:none; transform:none!important; transition:none; }
+  .quest-priority-layout .quest { width:100%; min-height:400px; }
+  .homepage-side-stack { display:flex; flex-direction:column; gap:18px; width:300px; min-width:0; }
+  .quest-priority-layout .priorities-paper,.homepage-side-stack .reminder-board {
+    position:relative; inset:auto; display:block; box-sizing:border-box; width:100%; min-width:0; max-width:none; min-height:190px; margin:0; padding:22px 20px;
+    border:1px solid rgba(165,188,214,.24); border-radius:10px; background-color:#30231f;
+    background-image:repeating-linear-gradient(135deg,rgba(165,188,214,.045) 0 1px,transparent 1px 12px);
+    color:var(--cream); box-shadow:0 12px 25px rgba(0,0,0,.18); opacity:1; overflow:visible; transform:none; pointer-events:auto;
   }
-  .quest-priority-layout .quest-wrap {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 845px;
-    flex: none;
-    transform: none !important;
-    transition: none;
-  }
-  .quest-priority-layout .quest {
-    width: 100%;
-    min-height: 400px;
-  }
-  .quest-priority-layout .priorities-paper {
-    position: absolute;
-    z-index: 1;
-    top: 18px;
-    left: 100%;
-    box-sizing: border-box;
-    width: 300px;
-    min-width: 300px;
-    max-width: 300px;
-    min-height: 300px;
-    padding: 22px 20px;
-    border: 1px solid rgba(165,188,214,.24);
-    border-radius: 0 10px 10px 0;
-    background: #29201d;
-    color: var(--cream, #F5EFC6);
-    box-shadow: 0 12px 25px rgba(0,0,0,.22);
-    opacity: 0;
-    overflow: hidden;
-    transform: translateX(-100%);
-    transition: transform .58s cubic-bezier(.2,.75,.2,1), opacity .2s ease;
-    pointer-events: none;
-  }
-  .quest-priority-layout.is-revealed .priorities-paper {
-    z-index: 3;
-    opacity: 1;
-    overflow: visible;
-    transform: translateX(0);
-    pointer-events: auto;
-  }
-  .priorities-paper:before { display: none; }
-  .priorities-paper header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 0 12px;
-    border-bottom: 1px solid rgba(245,239,198,.16);
-  }
-  .priorities-paper header span { color: var(--cream, #F5EFC6); }
-  .priorities-paper header button {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border: 1px solid rgba(245,239,198,.25);
-    border-radius: 7px;
-    background: transparent;
-    color: var(--cream, #F5EFC6);
-  }
-  .priority-line {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-height: 36px;
-    padding: 3px 0;
-    color: var(--cream, #F5EFC6);
-    white-space: normal;
-  }
-  .priority-line input { flex: 0 0 15px; width: 15px; height: 15px; }
-  .priority-title {
-    flex: 1;
-    min-width: 0;
-    padding: 5px 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    font: inherit;
-    cursor: text;
-  }
-  .priority-line.done .priority-title { text-decoration: line-through; opacity: .55; }
-  .priority-delete {
-    flex: 0 0 24px;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border: 0;
-    background: transparent;
-    color: #a5bcd6;
-    cursor: pointer;
-  }
-  .priority-empty { padding: 20px 0; color: #b9aaa0; font: italic 13px Georgia,serif; }
+  .quest-priority-layout .priorities-paper:before,.homepage-side-stack .reminder-board:before { display:none; }
+  .priorities-paper header,.homepage-side-stack .reminder-board header { display:flex; align-items:center; justify-content:space-between; padding:0 0 12px; border-bottom:1px solid rgba(245,239,198,.16); }
+  .priorities-paper header span,.homepage-side-stack .reminder-board header span { color:var(--cream); }
+  .priorities-paper header button,.homepage-side-stack .reminder-board header button { display:grid; place-items:center; width:28px; height:28px; border:1px solid rgba(245,239,198,.25); border-radius:7px; background:rgba(165,188,214,.08); color:var(--cream); }
+  .priority-line { display:flex; align-items:center; gap:9px; min-height:36px; padding:3px 0; color:var(--cream); }
+  .priority-line input { flex:0 0 15px; width:15px; height:15px; }
+  .priority-title { flex:1; min-width:0; padding:5px 0; border:0; background:transparent; color:inherit; text-align:left; font:inherit; cursor:text; }
+  .priority-line.done .priority-title { text-decoration:line-through; opacity:.55; }
+  .priority-delete { flex:0 0 24px; display:grid; place-items:center; width:24px; height:24px; border:0; background:transparent; color:#a5bcd6; cursor:pointer; }
+  .priority-empty { padding:20px 0; color:#b9aaa0; font:italic 13px Georgia,serif; }
+  .homepage-side-stack .sticky-notes { display:flex; flex-direction:column; gap:10px; padding-top:14px; }
+  .homepage-side-stack .sticky-note,.homepage-side-stack .sticky-note.note-1,.homepage-side-stack .sticky-note.note-2 { width:100%; min-height:0; padding:12px 34px 12px 12px; border:1px solid rgba(245,239,198,.16); border-radius:8px; background:#3a2a25; color:var(--cream); box-shadow:none; transform:none; }
+  .homepage-side-stack .sticky-note:before { display:none; }
+  .homepage-side-stack .sticky-note p { margin:0 0 6px; color:inherit; font:13px/1.5 'DM Sans',sans-serif; cursor:text; }
+  .homepage-side-stack .sticky-note i { color:#a5bcd6; font-size:8px; }
+  .homepage-side-stack .sticky-note button { color:#a5bcd6; }
+  .homepage-side-stack .reminder-empty { color:#b9aaa0; }
+  .today-stationery { max-width:900px; margin:30px auto 0; }
+}
+@media (max-width:760px) {
+  .quest-priority-layout { display:flex; flex-direction:column; width:100%; max-width:100%; min-height:0; gap:14px; }
+  .quest-priority-layout .quest-wrap { width:100%; max-width:none; }
+  .quest-priority-layout .quest { width:100%; }
+  .homepage-side-stack { display:flex; flex-direction:column; gap:14px; width:100%; }
+  .quest-priority-layout .priorities-paper,.homepage-side-stack .reminder-board { position:relative; inset:auto; width:100%; min-width:0; max-width:none; min-height:0; margin:0; padding:18px; border:1px solid rgba(165,188,214,.24); border-radius:10px; background-color:#30231f; background-image:repeating-linear-gradient(135deg,rgba(165,188,214,.045) 0 1px,transparent 1px 12px); color:var(--cream); opacity:1; overflow:visible; transform:none; pointer-events:auto; }
+  .priorities-paper header span,.priority-title { color:var(--cream); }
+  .homepage-side-stack .sticky-notes { display:flex; flex-direction:column; gap:10px; padding-top:14px; }
+  .homepage-side-stack .sticky-note,.homepage-side-stack .sticky-note.note-1,.homepage-side-stack .sticky-note.note-2 { width:100%; min-height:0; padding:12px 34px 12px 12px; border:1px solid rgba(245,239,198,.16); border-radius:8px; background:#3a2a25; color:var(--cream); box-shadow:none; transform:none; }
+  .homepage-side-stack .sticky-note:before { display:none; }
 }
 @media (max-width: 760px) {
   .quest-priority-layout { width: 100%; max-width: 100%; min-height: 0; }
