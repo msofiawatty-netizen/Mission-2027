@@ -1275,3 +1275,35 @@
  .vision-board-frame.frame-wood,.vision-board-frame.frame-walnut{padding:10px}
  .vision-board-frame.frame-black,.vision-board-frame.frame-white,.vision-board-frame.frame-gold{padding:7px}
 }
+
+
+/* Shared page heading rhythm — compact, aligned titles without redundant back controls. */
+.board-page,.journal-page,.study-page,.xp-page,.year-library-page,.game-hub{padding-top:clamp(16px,2.1vw,26px)}
+.board-header,.journal-heading,.study-heading,.xp-heading,.year-library-heading{margin-top:0;margin-bottom:clamp(14px,1.8vw,22px)}
+.board-header h1,.journal-heading h1,.study-heading h1,.xp-heading h1,.library-heading-copy h1{margin-top:0;line-height:1.08}
+.journal-heading{grid-template-columns:1fr auto;align-items:center;gap:16px}
+.study-heading{grid-template-columns:1fr auto;align-items:center}
+.study-heading>div{text-align:left}
+.xp-heading{grid-template-columns:minmax(0,1fr) auto;gap:20px}
+.xp-heading>div:nth-child(2){grid-column:1;grid-row:1;text-align:left}
+.xp-level-stamp{grid-column:2;grid-row:1}
+.game-hub{padding-top:18px}
+.game-hub-top{min-height:18px;padding-bottom:8px;border-bottom:0;justify-content:flex-end}
+.game-hub-hero{margin-top:8px}
+.year-library-heading{grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.library-heading-spacer{display:none}
+.library-heading-copy{text-align:left}
+@media(max-width:700px){
+ .board-page,.journal-page,.study-page,.xp-page,.year-library-page{padding-top:16px}
+ .journal-heading{grid-template-columns:1fr;gap:12px;margin-bottom:16px}
+ .study-heading{grid-template-columns:1fr;gap:6px;margin-bottom:14px}
+ .study-heading>div{text-align:left}
+ .study-heading>p{text-align:left;display:block;margin:0}
+ .xp-heading{grid-template-columns:1fr auto;gap:10px;margin-bottom:16px}
+ .xp-heading>div:nth-child(2){grid-column:1;grid-row:1;text-align:left}
+ .xp-level-stamp{grid-column:2;grid-row:1;width:76px;height:76px}
+ .year-library-heading{grid-template-columns:1fr auto;margin-bottom:14px}
+ .library-heading-copy{grid-column:1;grid-row:1;text-align:left;padding-left:0}
+ .library-index{grid-column:2;grid-row:1}
+ .game-hub-top{padding-bottom:0}
+}
