@@ -2850,3 +2850,24 @@ body,
   .home-navrow .header-xp-track { gap: 6px; }
   .home-navrow .header-xp-track small { font-size: 7px; }
 }
+
+
+/* Restore clear, readable level typography in the homepage header. */
+.home-navrow .header-level > span {
+  font-size: 13px;
+  letter-spacing: .04em;
+}
+.home-navrow .header-level > span b {
+  font-size: 21px;
+  font-weight: 600;
+}
+.home-navrow .header-level > div > strong {
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+@media (max-width: 700px) {
+  .home-navrow .header-level > span { font-size: 11px; }
+  .home-navrow .header-level > span b { font-size: 18px; }
+  .home-navrow .header-level > div > strong { font-size: 11px; }
+}
