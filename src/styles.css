@@ -2597,3 +2597,51 @@ body,
   .home-navrow .header-level > span { font-size: 8px; }
   .home-navrow .header-tabs button { padding: 7px 7px; }
 }
+
+
+/* Correct header placement: save status belongs in the top bar, centered between brand and menu. */
+.topbar { position: sticky; }
+.topbar > .sync {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: #231815;
+  white-space: nowrap;
+}
+.home-navrow .header-level {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 10px;
+}
+.home-navrow .header-level > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.home-navrow .header-level i { width: 100%; }
+.home-navrow .header-level small {
+  display: block;
+  flex: 0 0 auto;
+  font-size: 9px;
+  white-space: nowrap;
+}
+.home-navrow .header-tabs { flex: 0 0 auto; }
+@media (max-width: 900px) {
+  .home-navrow .header-level { min-width: 0; }
+  .home-navrow .header-level small { display: block; }
+}
+@media (max-width: 700px) {
+  .topbar > .sync {
+    display: flex;
+    font-size: 8px;
+    padding: 3px 6px;
+  }
+  .home-navrow .header-level { min-width: 0; gap: 5px; }
+  .home-navrow .header-level > div { min-width: 0; }
+  .home-navrow .header-level small { display: block; font-size: 7px; }
+  .home-navrow .header-tabs button { padding: 7px 7px; }
+}
