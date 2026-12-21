@@ -3069,3 +3069,16 @@ body,
     transition: none !important;
   }
 }
+
+
+/* Keep the Important Dates add (+) control aligned to the far right. */
+.today-stationery .events-head.bare {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+.today-stationery .events-head.bare .event-add.plus {
+  margin-left: auto;
+  flex: 0 0 34px;
+}
