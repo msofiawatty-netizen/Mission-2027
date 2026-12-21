@@ -2953,3 +2953,56 @@ body,
     margin: 22px 0 0;
   }
 }
+
+
+/* Reveal the side panels from behind the quest card without moving or resizing the card. */
+@media (min-width: 761px) {
+  .quest-priority-layout {
+    position: relative;
+    isolation: isolate;
+  }
+  .quest-priority-layout .quest-wrap {
+    position: relative;
+    z-index: 2;
+    width: 845px;
+    max-width: 845px;
+    min-width: 845px;
+    transform: none !important;
+  }
+  .quest-priority-layout .quest {
+    width: 845px;
+    min-width: 845px;
+    min-height: 400px;
+    box-sizing: border-box;
+  }
+  .quest-priority-layout .homepage-side-stack {
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transform: translateX(-328px);
+    pointer-events: none;
+    transition:
+      transform .8s cubic-bezier(.2,.75,.2,1),
+      opacity .35s ease;
+    will-change: transform, opacity;
+  }
+  .quest-priority-layout.is-revealed .homepage-side-stack {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+    transition-delay: .05s, .18s;
+  }
+}
+@media (max-width: 760px) {
+  .quest-priority-layout .homepage-side-stack {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quest-priority-layout .homepage-side-stack {
+    transition: none !important;
+  }
+}
