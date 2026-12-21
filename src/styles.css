@@ -2546,3 +2546,54 @@ body,
   .priorities-paper header span,
   .priority-title { color: var(--cream, #F5EFC6); }
 }
+
+
+/* Header refinement: stretch the level track across the available row and center the save status. */
+.home-navrow {
+  position: relative;
+}
+.home-navrow .header-level {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 8px;
+}
+.home-navrow .header-level > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.home-navrow .header-level i {
+  width: 100%;
+}
+.home-navrow .sync {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  transform: translate(-50%, -12%);
+  margin: 0;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: #231815;
+  white-space: nowrap;
+}
+.home-navrow .header-tabs {
+  position: relative;
+  z-index: 2;
+  margin-left: auto;
+}
+@media (max-width: 900px) {
+  .home-navrow .header-level { min-width: 0; }
+}
+@media (max-width: 700px) {
+  .home-navrow { gap: 8px; }
+  .home-navrow .sync {
+    display: flex;
+    font-size: 8px;
+    padding: 3px 6px;
+    top: 50%;
+  }
+  .home-navrow .header-level { min-width: 0; gap: 5px; }
+  .home-navrow .header-level > div { min-width: 0; }
+  .home-navrow .header-level > span { font-size: 8px; }
+  .home-navrow .header-tabs button { padding: 7px 7px; }
+}
