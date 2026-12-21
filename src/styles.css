@@ -1174,3 +1174,55 @@
   .home-top{margin-bottom:4px}
   .level{margin-top:0;margin-bottom:20px}
 }
+
+
+/* Mission 2027 — fixed, responsive vision-board workspace */
+.board-page{max-width:1800px;margin:0 auto}
+.board-header{align-items:end}
+.board-edit-trigger{padding:12px 18px;font-size:12px}
+.vision-settings,.vision-decoration-tools{display:flex;align-items:end;gap:14px;flex-wrap:wrap;padding:14px 16px;margin:12px 0;background:#30201b;border:1px solid #594036}
+.vision-settings label{display:flex;flex-direction:column;gap:7px;color:#cbbda9;font:10px 'DM Mono';letter-spacing:.08em}
+.vision-settings select{min-width:130px;background:#211612;color:var(--cream);border:1px solid #62473c;padding:9px}
+.vision-settings input[type=color]{width:42px;height:36px;padding:0;border:0;background:transparent}
+.vision-zoom{display:flex;align-items:center;gap:8px;margin-left:auto;color:var(--cream);font:11px 'DM Mono'}
+.vision-decoration-tools{align-items:center;margin-top:0}
+.vision-decoration-tools>span{font:10px 'DM Mono';letter-spacing:.12em;color:var(--blue);margin-right:5px}
+.vision-decoration-tools small{color:#b9aa9d;font-size:11px}
+.decor-choice{font-size:19px;min-width:42px;min-height:38px;padding:5px}
+.vision-board-frame{width:min(100%,1100px);margin:24px auto 0;padding:18px;box-sizing:border-box;background:transparent}
+.vision-board-frame.frame-wood{background:linear-gradient(135deg,#a97846,#e0bd86 18%,#8b5c34 42%,#d3aa72 70%,#81532e);padding:20px;box-shadow:0 14px 35px #100a0866}
+.vision-board-frame.frame-walnut{background:linear-gradient(135deg,#392219,#805438 30%,#321b14 65%,#68442d);padding:20px;box-shadow:0 14px 35px #100a0866}
+.vision-board-frame.frame-black{background:#171717;padding:14px;box-shadow:0 14px 35px #100a0866}
+.vision-board-frame.frame-white{background:#eee9df;padding:16px;box-shadow:0 14px 35px #100a0866}
+.vision-board-frame.frame-gold{background:linear-gradient(135deg,#8c6b32,#e4cc85,#9b773b);padding:15px;box-shadow:0 14px 35px #100a0866}
+.vision-board-viewport{width:100%;aspect-ratio:4/3;overflow:hidden;position:relative;background:#f5efc6}
+.vision-canvas{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;transform-origin:center center;touch-action:none;overflow:hidden}
+.vision-canvas.dots{background-image:radial-gradient(rgba(74,46,39,.22) .8px,transparent .8px);background-size:18px 18px}
+.vision-canvas.blank{background-image:none}
+.vision-canvas:before{display:none!important}
+.vision-canvas .piece{touch-action:none}
+.vision-canvas .piece:not(.photo):not(.note):not(.quote):not(.year):not(.decor){display:none}
+.board-decoration{display:grid;place-items:center;background:transparent!important;box-shadow:none!important;min-width:20px!important;min-height:20px!important}
+.decoration-glyph{font-size:clamp(17px,2.3vw,32px);line-height:1;filter:drop-shadow(0 2px 2px #23181555);user-select:none}
+.vision-canvas:not(.is-editing) .piece{cursor:default}
+.vision-board-frame.is-editing{outline:1px solid #a5bcd655}
+.vision-board-frame.is-editing .vision-canvas{cursor:crosshair}
+.vision-board-frame:not(.is-editing) .piece .resize-handle{display:none!important}
+.vision-board-frame:not(.is-editing) .piece.selected{outline:none}
+.vision-board-frame:not(.is-editing) .piece.photo{pointer-events:none}
+.vision-board-frame:not(.is-editing) .piece.note,.vision-board-frame:not(.is-editing) .piece.quote,.vision-board-frame:not(.is-editing) .piece.year,.vision-board-frame:not(.is-editing) .piece.decor{pointer-events:none}
+@media(max-width:700px){
+ .board-page{padding:24px 14px 50px}
+ .board-header{display:flex;align-items:flex-start;gap:16px}
+ .board-header h1{font-size:30px}
+ .board-actions{margin:10px 0 0}
+ .vision-board-frame{padding:9px;margin-top:18px}
+ .vision-board-frame.frame-wood,.vision-board-frame.frame-walnut{padding:11px}
+ .vision-board-frame.frame-black,.vision-board-frame.frame-white,.vision-board-frame.frame-gold{padding:8px}
+ .vision-settings{align-items:stretch;gap:10px}
+ .vision-settings label{flex:1;min-width:105px}
+ .vision-zoom{width:100%;margin:4px 0 0}
+ .vision-decoration-tools{gap:7px}
+ .vision-decoration-tools small{width:100%}
+ .decor-choice{min-width:36px}
+}
