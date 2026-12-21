@@ -3290,3 +3290,38 @@ body,
   background: rgba(165,188,214,.42);
   border-radius: 8px;
 }
+
+
+/* Match the two-panel column to the flashcard's 400px desktop height. */
+@media (min-width: 1231px) {
+  .quest-priority-layout {
+    align-items: stretch;
+  }
+  .quest-priority-layout .quest-wrap,
+  .quest-priority-layout .quest {
+    height: 400px;
+    min-height: 400px;
+    box-sizing: border-box;
+  }
+  .quest-priority-layout .homepage-side-stack {
+    height: 400px;
+    min-height: 400px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .quest-priority-layout .priorities-paper,
+  .quest-priority-layout .reminder-board {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    box-sizing: border-box;
+  }
+  .quest-priority-layout .priority-scroll,
+  .quest-priority-layout .reminder-board .sticky-notes {
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+}
