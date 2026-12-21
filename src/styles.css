@@ -2927,3 +2927,29 @@ body,
   font: 10px 'DM Mono', monospace;
   white-space: nowrap;
 }
+
+
+/* Important Dates should span the same full content width as the daily question card. */
+.today-stationery {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  margin: 30px auto 0;
+  box-sizing: border-box;
+}
+.today-stationery .events {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.today-stationery .events-content {
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .today-stationery {
+    width: 100%;
+    max-width: 100%;
+    margin: 22px 0 0;
+  }
+}
