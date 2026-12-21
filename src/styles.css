@@ -950,3 +950,119 @@
 .game-skill-hint{display:block;margin-top:10px;color:#8f7d6a;font:8px 'DM Mono';line-height:1.5}
 @media(max-width:900px){.game-skill-layout-constellation{grid-template-columns:1fr}.game-skill-constellation{min-height:560px}.game-skill-detail-constellation{min-height:360px}}
 @media(max-width:560px){.game-hub-skills .game-hub-overview{grid-template-columns:1fr 1fr}.game-skill-constellation{min-height:520px}.game-skill-orbit-node{width:76px;min-height:76px}.game-skill-orbit-node.root-node{width:88px;min-height:88px}.game-skill-orbit-node>b{font-size:9px}.game-skill-orbit-node>small{font-size:6px}.game-skill-layout-constellation{gap:12px}.game-skill-detail-constellation{padding:16px}}
+
+
+/* Skilled Up — illustrated field-guide treatment */
+.game-skill-constellation{
+  isolation:isolate;
+  border:1px solid #8b704f;
+  background:
+    radial-gradient(ellipse at 50% 45%,#5a3d2c55,transparent 62%),
+    repeating-radial-gradient(ellipse at 18% 28%,transparent 0 21px,#d4bd9410 22px 23px,transparent 24px 43px),
+    repeating-linear-gradient(137deg,#a5bcd606 0 1px,transparent 1px 17px),
+    linear-gradient(135deg,#302019,#1d1411 72%);
+  box-shadow:inset 0 0 0 7px #d5b78c0a,inset 0 0 55px #09060566;
+}
+.game-skill-constellation:before{
+  content:"FIELD NOTES  /  SKILL ATLAS";
+  display:block;
+  position:absolute;z-index:0;left:22px;top:17px;
+  color:#d9c5a64d;font:8px 'DM Mono';letter-spacing:.2em;
+  background:none;opacity:1;
+}
+.game-skill-constellation:after{
+  content:"";
+  display:block;position:absolute;z-index:0;right:18px;bottom:15px;
+  width:100px;height:100px;opacity:.16;pointer-events:none;
+  border:1px solid #d7bd94;border-radius:50%;
+  box-shadow:0 0 0 8px #d7bd9410,0 0 0 17px #d7bd9408;
+}
+.game-skill-links path{
+  stroke:#d2b78a;stroke-width:.42;opacity:.78;
+  stroke-dasharray:1.2 1.1;
+}
+.game-skill-orbit-node{
+  width:116px;min-height:76px;height:auto;
+  border-radius:4px 13px 4px 13px;
+  padding:10px 9px 9px;
+  gap:5px;
+  background:
+    repeating-linear-gradient(0deg,#fff0 0 5px,#5c3e2a08 5px 6px),
+    linear-gradient(145deg,#f1e3c9,#d9c5a4);
+  border:1px solid #b99b70;
+  color:#302019;
+  box-shadow:3px 5px 0 #100a08aa,0 9px 18px #0005;
+}
+.game-skill-orbit-node:nth-of-type(3n){border-radius:13px 3px 13px 3px;transform:translate(-50%,-50%) rotate(-2deg)}
+.game-skill-orbit-node:nth-of-type(4n){transform:translate(-50%,-50%) rotate(1.5deg)}
+.game-skill-orbit-node>span{
+  width:25px;height:25px;border:1px solid #9d7953;
+  border-radius:50%;background:#4d0e12;color:#f1e3c9;
+}
+.game-skill-orbit-node>b{font:600 11px 'Playfair Display',serif;color:#2b1a16}
+.game-skill-orbit-node>small{color:#6b8ba8;font-size:7px}
+.game-skill-orbit-node.root-node{
+  width:132px;min-height:112px;
+  border-radius:48% 48% 42% 42%;
+  border:2px solid #c4a77a;
+  background:
+    radial-gradient(circle at 50% 34%,#a5bcd633,transparent 46%),
+    repeating-linear-gradient(45deg,#ffffff06 0 2px,transparent 2px 7px),
+    linear-gradient(145deg,#5a1820,#2d1715);
+  color:#f0dfc6;
+  box-shadow:0 0 0 5px #b9987020,0 8px 0 #100a08aa,0 14px 25px #0006;
+}
+.game-skill-orbit-node.root-node>span{
+  width:38px;height:38px;border:1px solid #d6bd91;
+  background:#a5bcd622;color:#e6d1ad;
+}
+.game-skill-orbit-node.root-node>b{font-size:14px;color:#f4e6cd}
+.game-skill-orbit-node.selected{
+  border-color:#8eb5d2;
+  box-shadow:0 0 0 4px #a5bcd633,3px 7px 0 #100a08aa,0 12px 24px #0008;
+  transform:translate(-50%,-50%) scale(1.06) rotate(0);
+}
+.game-skill-orbit-node:hover{transform:translate(-50%,-50%) scale(1.05) rotate(0);border-color:#e0c394}
+.game-skill-detail-constellation{
+  color:#2b1a16;
+  background:
+    repeating-linear-gradient(0deg,#fff0 0 5px,#674b2c08 5px 6px),
+    radial-gradient(ellipse at 90% 0%,#a5bcd633,transparent 44%),
+    linear-gradient(145deg,#f1e4cd,#d9c5a5);
+  border:1px solid #b79a70;
+  box-shadow:4px 6px 0 #100a0866;
+}
+.game-skill-detail-constellation>span{color:#587b99}
+.game-skill-detail-constellation h3{color:#351d19}
+.game-skill-detail-constellation p{color:#68513e}
+.game-skill-mastery{
+  background:#2b1b17;color:#f1e3c9;border:1px solid #9a7b56;
+}
+.game-skill-mastery b{color:#f0dfc6}
+.game-skill-mastery small{color:#a5bcd6}
+.game-skill-project-head b{color:#4d3024}
+.game-skill-project-head span{color:#79634e}
+.game-skill-mini-cards button{
+  position:relative;overflow:hidden;
+  background:
+    repeating-linear-gradient(135deg,#fff0 0 7px,#5a40200a 7px 8px),
+    linear-gradient(145deg,#fff0d9,#dfc8a5);
+  border:1px solid #b99a70;
+  box-shadow:2px 3px 0 #4d302433;
+}
+.game-skill-mini-cards button:after{
+  content:"";position:absolute;right:-13px;top:-13px;width:40px;height:40px;
+  border:1px solid #4d0e1230;border-radius:50%;
+  box-shadow:0 0 0 5px #4d0e1208,0 0 0 10px #4d0e1206;
+}
+.game-skill-mini-cards button>span{display:grid;place-items:center;width:23px;height:23px;border:1px solid #9b7650;border-radius:50%;background:#4d0e12;color:#f0dfc6}
+.game-skill-mini-cards button>b{color:#352019}
+.game-skill-mini-cards button>small{color:#6e5740}
+.game-skill-empty{color:#715b46!important;border-color:#8c704d!important}
+.game-skill-add-project{background:#4d0e12;color:#f0dfc6;border:1px solid #9b7650}
+.game-skill-hint{color:#806b55}
+@media(max-width:560px){
+ .game-skill-orbit-node{width:91px;min-height:66px}
+ .game-skill-orbit-node.root-node{width:102px;min-height:88px}
+ .game-skill-constellation:before{font-size:7px}
+}
