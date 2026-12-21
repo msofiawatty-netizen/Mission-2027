@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Plus, Trash2, Dumbbell, Footprints, Sparkles, Wrench, FolderKanban, Trophy, Languages, AudioLines, BookOpen, Mic2, Clapperboard, MapPin, Lightbulb, Bookmark, Clock3, CalendarDays, Flame, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Dumbbell, Footprints, Wrench, FolderKanban, Languages, AudioLines, Bookmark, Clock3, ChevronRight } from 'lucide-react';
 
 type HubKind='fitness'|'skills'|'languages'|'discoveries';
 type Entry={
