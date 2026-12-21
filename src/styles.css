@@ -1925,3 +1925,98 @@ body,
 @media(max-width:760px){.quest-priority-layout{justify-content:flex-start;max-width:100%;padding:0 10px;box-sizing:border-box}.quest-priority-layout .quest-wrap{transform:none}.quest-priority-layout.is-revealed{flex-wrap:wrap;gap:12px}.quest-priority-layout.is-revealed .quest-wrap{transform:translateX(0)}.quest-priority-layout.is-revealed .priorities-paper{width:min(100%,330px);min-width:min(100%,270px);transform:translateX(0) rotate(1deg)}.priorities-paper{position:absolute;left:0;top:18px;min-height:260px}.quest-priority-layout.is-revealed .priorities-paper{position:relative;left:auto;top:auto}.today-stationery{grid-template-columns:1fr;gap:18px;margin:25px 12px 0}.sticky-notes{justify-content:flex-start}.question-paper{transform:rotate(.3deg)}}
 @media(min-width:761px) and (max-width:1050px){.quest-priority-layout.is-revealed .quest-wrap{transform:translateX(-8px)}.quest-priority-layout.is-revealed .priorities-paper{width:260px;min-width:240px;padding-left:19px;padding-right:19px}}
 @media(prefers-reduced-motion:reduce){.quest-priority-layout *{transition:none!important}}
+
+
+/* Layout correction: quest and priorities are two complete, separate cards. */
+@media (min-width: 761px) {
+  .quest-priority-layout {
+    width: min(100%, 1080px);
+    max-width: 1080px;
+    margin: 0 auto;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+  }
+  .quest-priority-layout .quest-wrap {
+    width: min(100%, 650px);
+    max-width: 650px;
+    flex: 0 1 650px;
+    margin: 0;
+    transition: transform .55s cubic-bezier(.2,.75,.2,1);
+  }
+  .quest-priority-layout .quest {
+    width: 100%;
+  }
+  .priorities-paper {
+    flex: 0 0 0;
+    width: 0;
+    min-width: 0;
+    max-width: 320px;
+    min-height: 340px;
+    padding: 26px 25px 22px;
+    border-radius: 2px;
+    background-color: #eee5bd;
+    background-image:
+      linear-gradient(90deg, transparent 0 31px, rgba(77,14,18,.18) 31px 32px, transparent 32px),
+      repeating-linear-gradient(0deg, transparent 0 32px, rgba(77,14,18,.10) 32px 33px);
+    box-shadow: 5px 12px 24px #100a0866;
+    transform: translateX(-12px) rotate(0deg);
+    transition: flex-basis .55s cubic-bezier(.2,.75,.2,1),
+      width .55s cubic-bezier(.2,.75,.2,1), opacity .25s ease,
+      transform .55s cubic-bezier(.2,.75,.2,1);
+  }
+  .quest-priority-layout.is-revealed {
+    gap: 26px;
+  }
+  .quest-priority-layout.is-revealed .quest-wrap {
+    flex: 0 1 620px;
+    width: min(100%, 620px);
+    transform: translateX(0);
+  }
+  .quest-priority-layout.is-revealed .priorities-paper {
+    flex: 0 0 310px;
+    width: 310px;
+    min-width: 310px;
+    opacity: 1;
+    transform: translateX(0) rotate(1deg);
+  }
+  .priorities-paper header {
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(77,14,18,.28);
+  }
+  .priorities-paper header span {
+    font-size: 11px;
+    letter-spacing: .2em;
+  }
+  .paper-rule-label {
+    margin: 18px 0 10px 5px;
+    font-size: 8px;
+  }
+  .priority-line {
+    min-height: 36px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+  .priority-empty {
+    padding: 24px 5px;
+    line-height: 1.6;
+  }
+}
+@media (max-width: 760px) {
+  .quest-priority-layout { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .quest-priority-layout .quest-wrap { width: 100%; max-width: none; flex: 0 1 auto; }
+  .quest-priority-layout.is-revealed { gap: 16px; }
+  .quest-priority-layout.is-revealed .quest-wrap { transform: none; }
+  .quest-priority-layout .priorities-paper,
+  .quest-priority-layout.is-revealed .priorities-paper {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    min-height: 250px;
+    flex: 0 0 auto;
+    transform: rotate(.4deg);
+  }
+}
