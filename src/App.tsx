@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import AuthGate from './AuthGate';
 import MonthBookshelf from './MonthBookshelf';
 import StudyRoom from './StudyRoom';
 import XPTracker from './XPTracker';
@@ -33,7 +34,7 @@ const STICKER_ASSETS=[
 ];
 function StickerArt({name}:{name:string}){const asset=STICKER_ASSETS.find(a=>a.id===name)||STICKER_ASSETS[5];const Icon=asset.Icon;return <Icon className="sticker-art" strokeWidth={1.6} aria-hidden="true"/>;}
 const daily=['You do not need to solve the whole year today. Just the next step.','A little progress still counts. Pick one thing and give it your attention.','You can be a work in progress and still be proud of yourself.'];
-function App(){
+function MissionApp(){
  const [page,setPage]=useState<'home'|'board'|'month'|'journal'|'study'|'xp'|'fitness'|'skills'|'languages'|'discoveries'>('home');
  const [journalMode,setJournalMode]=useState<'write'|'scrapbook'>('write');
  const [journalText,setJournalText]=useState(localStorage.getItem('mission-journal-text')||'');
@@ -250,4 +251,4 @@ function App(){
   </main>}
  </div>
 }
-export default App;
+export default function App(){ return <AuthGate><MissionApp /></AuthGate>; }
