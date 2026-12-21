@@ -3234,3 +3234,59 @@ body,
   .quest-priority-layout .quest-wrap,
   .quest-priority-layout .homepage-side-stack { transition: none !important; }
 }
+
+
+/* Keep the existing panel dimensions; scroll only the lists inside them. */
+.quest-priority-layout .priorities-paper {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 340px;
+  min-height: 340px;
+  max-height: 340px;
+  overflow: hidden;
+}
+.quest-priority-layout .priorities-paper > header {
+  flex: 0 0 auto;
+}
+.quest-priority-layout .priority-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(165,188,214,.5) transparent;
+}
+.quest-priority-layout .reminder-board {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 190px;
+  min-height: 190px;
+  max-height: 190px;
+  overflow: hidden;
+}
+.quest-priority-layout .reminder-board > header {
+  flex: 0 0 auto;
+}
+.quest-priority-layout .reminder-board .sticky-notes {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(165,188,214,.5) transparent;
+}
+.quest-priority-layout .priority-scroll::-webkit-scrollbar,
+.quest-priority-layout .reminder-board .sticky-notes::-webkit-scrollbar {
+  width: 5px;
+}
+.quest-priority-layout .priority-scroll::-webkit-scrollbar-thumb,
+.quest-priority-layout .reminder-board .sticky-notes::-webkit-scrollbar-thumb {
+  background: rgba(165,188,214,.42);
+  border-radius: 8px;
+}
