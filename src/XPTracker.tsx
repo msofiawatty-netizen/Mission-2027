@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {ArrowLeft,Clock3,Wallet,Plus,Trash2,BookOpen,Brain,Monitor,Coins,CalendarDays} from 'lucide-react';
+import {Clock3,Wallet,Plus,Trash2,BookOpen,Brain,Monitor,Coins,CalendarDays} from 'lucide-react';
 
 type Entry={id:string;date:string;kind:'time'|'money';category:string;amount:number;note:string};
 const KEY='mission-xp-expenses-v1';
@@ -10,7 +10,7 @@ const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 const prettyDate=(value:string)=>new Date(value+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
 const mins=(n:number)=>Math.floor(n/60)+'h '+(n%60)+'m';
 const readEntries=():Entry[]=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}};
-export default function XPTracker({onBack}:{onBack:()=>void}){
+export default function XPTracker(){
  const [entries,setEntries]=useState<Entry[]>(readEntries);
  const [kind,setKind]=useState<'time'|'money'>('time');
  const [category,setCategory]=useState('Study');
@@ -46,7 +46,7 @@ export default function XPTracker({onBack}:{onBack:()=>void}){
  const screenPercent=Math.min(100,Math.round(screenToday/Math.max(1,screenLimit)*100));
  const currency=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
  return <main className="xp-page">
-  <header className="xp-heading"><button className="xp-back" onClick={onBack}><ArrowLeft size={15}/> MISSION 2027</button><div><span>YOUR YEAR, IN MOTION</span><h1>XP & Expenses</h1><p>Track the time you spend, the things you do, and where your money goes.</p></div><div className="xp-level-stamp"><span>LEVEL</span><b>{level}</b><small>{xp.toLocaleString('en-IN')} TOTAL XP</small></div></header>
+  <header className="xp-heading"><div><span>YOUR YEAR, IN MOTION</span><h1>XP & Expenses</h1><p>Track the time you spend, the things you do, and where your money goes.</p></div><div className="xp-level-stamp"><span>LEVEL</span><b>{level}</b><small>{xp.toLocaleString('en-IN')} TOTAL XP</small></div></header>
   <section className="xp-level-card"><div className="xp-level-top"><div><span className="xp-kicker">CURRENT LEVEL · {level}</span><h2>Progress is made of little things.</h2></div><strong>{levelXP}<small> / 250 XP</small></strong></div><div className="xp-progress"><i style={{width:(levelXP/250*100)+'%'}}/></div><p>Earn XP by logging focused study, reading, skills, movement and creative time. Rest counts too; screen time simply doesn't generate XP.</p></section>
   <div className="xp-period"><div><span className="xp-kicker">YOUR DASHBOARD</span><h2>A closer look</h2></div><div className="xp-period-tabs">{(['today','week','month'] as const).map(p=><button key={p} className={period===p?'active':''} onClick={()=>setPeriod(p)}>{p==='today'?'Today':p==='week'?'7 days':'This month'}</button>)}</div></div>
   <section className="xp-stat-grid">
