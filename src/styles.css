@@ -2414,7 +2414,7 @@ body,
 /* Today dashboard: keep the quest card at its existing dimensions, align it left, and stack solid panels on the right. */
 @media (min-width: 761px) {
   .quest-priority-layout { display:grid; grid-template-columns:845px 300px; align-items:start; gap:28px; width:min(100%,1173px); max-width:1173px; margin:0 auto; overflow:visible; }
-  .quest-priority-layout .quest-wrap { width:845px; max-width:845px; flex:none; transform:none!important; transition:none; }
+  .quest-priority-layout .quest-wrap { width:845px; max-width:845px; flex:none; transform:none; transition:none; }
   .quest-priority-layout .quest { width:100%; min-height:400px; }
   .homepage-side-stack { display:flex; flex-direction:column; gap:18px; width:300px; min-width:0; }
   .quest-priority-layout .priorities-paper,.homepage-side-stack .reminder-board {
@@ -3081,4 +3081,49 @@ body,
 .today-stationery .events-head.bare .event-add.plus {
   margin-left: auto;
   flex: 0 0 34px;
+}
+
+
+/* Run the centre-to-left entrance automatically when the Today dashboard loads. */
+@keyframes missionCardCentreToLeft {
+  from { transform: translateX(calc((100% - 845px) / 2)); }
+  to { transform: translateX(0); }
+}
+@keyframes missionPanelsSlideOut {
+  from { opacity: 0; transform: translateX(-328px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (min-width: 761px) {
+  .quest-priority-layout .quest-wrap {
+    transform: translateX(calc((100% - 845px) / 2));
+    animation: missionCardCentreToLeft .85s cubic-bezier(.2,.75,.2,1) .15s both;
+    will-change: transform;
+  }
+  .quest-priority-layout .homepage-side-stack {
+    opacity: 0;
+    transform: translateX(-328px);
+    pointer-events: auto;
+    animation: missionPanelsSlideOut .8s cubic-bezier(.2,.75,.2,1) .35s both;
+    will-change: transform, opacity;
+  }
+}
+@media (max-width: 760px) {
+  .quest-priority-layout .quest-wrap {
+    transform: none;
+    animation: none;
+  }
+  .quest-priority-layout .homepage-side-stack {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quest-priority-layout .quest-wrap,
+  .quest-priority-layout .homepage-side-stack {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }
