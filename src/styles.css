@@ -908,3 +908,45 @@
 .game-hub-footer{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font:8px 'DM Mono';letter-spacing:.1em;color:#8f7d6a}
 @media(max-width:780px){.game-hub-overview{grid-template-columns:1fr 1fr}.game-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.game-achievements{grid-template-columns:1fr 1fr}.game-skill-layout,.game-map-layout{grid-template-columns:1fr}.game-skill-map{min-height:360px}.game-map{min-height:400px}}
 @media(max-width:560px){.game-hub{width:calc(100% - 28px);padding-top:14px}.game-hub-top>span{font-size:7px}.game-hub-hero{grid-template-columns:1fr}.game-hub-hero>div:first-child{padding:26px 23px 20px}.game-hub-emblem{display:none}.game-hub-meta{gap:9px}.game-hub-overview{gap:6px}.game-hub-overview>div{padding:11px}.game-hub-overview b{font-size:15px}.game-hub-tabs{gap:5px}.game-hub-tabs button{padding:9px;font-size:8px}.game-panel-heading h2{font-size:23px}.game-entry-grid{grid-template-columns:1fr}.game-achievements{grid-template-columns:1fr}.game-quest-feature{padding:19px}.game-quest-feature>svg{width:34px}.game-skill-map{min-height:330px}.game-skill-node{font-size:8px;padding:8px}.game-map-region{min-width:82px;font-size:8px;padding:9px 6px}.game-hub-form{padding:14px}.game-hub-form-grid{grid-template-columns:1fr}.game-hub-form-grid label.wide{grid-column:auto}.game-hub-form footer,.game-hub-footer{align-items:flex-start;flex-direction:column}.game-quiz{padding:24px 16px}}
+
+/* Skilled Up: organic, left-anchored skill constellation */
+.game-hub-skills .game-hub-hero{display:none}
+.game-hub-skills .game-hub-tabs{margin-top:18px}
+.game-hub-skills .game-hub-overview{grid-template-columns:1fr 1fr 1fr 1fr}
+.game-hub-skills .game-hub-overview>div:first-child{background:transparent;border-color:transparent;padding-left:0}
+.game-hub-skills .game-hub-content{min-height:520px}
+.game-skill-layout-constellation{grid-template-columns:minmax(0,1.65fr) minmax(270px,.85fr);gap:18px;align-items:stretch}
+.game-skill-constellation{min-height:590px;border:0;background:radial-gradient(ellipse at 22% 50%,#43271f 0%,#261713 43%,#1b120f 78%);overflow:hidden}
+.game-skill-constellation:before{background-image:radial-gradient(#d8bd9b22 .7px,transparent .7px);background-size:22px 22px;opacity:.45}
+.game-skill-constellation:after{display:none}
+.game-skill-links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.game-skill-links path{fill:none;stroke:#b48d68;stroke-width:.32;stroke-linecap:round;opacity:.68;vector-effect:non-scaling-stroke}
+.game-skill-links .game-skill-link-faint{stroke:#a5bcd6;stroke-dasharray:1.5 2.5;opacity:.28}
+.game-skill-orbit-node{position:absolute;transform:translate(-50%,-50%);width:94px;min-height:94px;padding:9px 5px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;white-space:normal;text-align:center;background:radial-gradient(circle at 35% 28%,#39251f,#1e1411 72%);border:1px solid #9b7858;color:#dfc8a8;box-shadow:0 8px 22px #0004;transition:transform .2s,border-color .2s,box-shadow .2s}
+.game-skill-orbit-node>span{display:grid;place-items:center;width:27px;height:27px;color:#d9bd91}
+.game-skill-orbit-node>b{font:11px 'Playfair Display',serif;line-height:1.12}
+.game-skill-orbit-node>small{font:7px 'DM Mono',monospace;letter-spacing:.08em;color:#a5bcd6}
+.game-skill-orbit-node.root-node{width:112px;min-height:112px;border:1px solid #b99870;background:linear-gradient(145deg,#4d0e12,#261713);box-shadow:0 0 0 5px #b9987014,0 12px 28px #0005}
+.game-skill-orbit-node.root-node>b{font-size:13px}
+.game-skill-orbit-node.selected{border-color:#a5bcd6;box-shadow:0 0 0 4px #a5bcd62b,0 0 28px #a5bcd633;transform:translate(-50%,-50%) scale(1.07);color:#fff2d9}
+.game-skill-orbit-node:hover{transform:translate(-50%,-50%) scale(1.06);border-color:#d5b68b}
+.game-skill-detail-constellation{background:linear-gradient(160deg,#2a1a16,#1c1310);border:1px solid #70523c;padding:23px;display:flex;flex-direction:column}
+.game-skill-detail-constellation h3{font-size:29px;margin:12px 0 7px}
+.game-skill-mastery{margin:18px 0 22px;padding:14px;background:#130d0b;border:1px solid #49352b}
+.game-skill-mastery>div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.game-skill-mastery b{font:9px 'DM Mono';color:#e7d4b6}
+.game-skill-mastery small{font:8px 'DM Mono';color:#a5bcd6}
+.game-skill-mastery .game-quest-progress{max-width:none;margin:13px 0 2px}
+.game-skill-project-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 0 10px}
+.game-skill-project-head b{font:9px 'DM Mono';letter-spacing:.1em;color:#d9c5a6}
+.game-skill-project-head span{font:8px 'DM Mono';color:#9d8b76}
+.game-skill-mini-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.game-skill-mini-cards button{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:12px;background:#f0dfc6;color:#2a1a16;border:1px solid #c2a681;text-align:left;min-height:100px}
+.game-skill-mini-cards button>span{font-size:13px;color:#4d0e12}
+.game-skill-mini-cards button>b{font:12px 'Playfair Display';overflow-wrap:anywhere}
+.game-skill-mini-cards button>small{font:8px 'DM Mono';color:#73543e;text-transform:uppercase}
+.game-skill-empty{font:italic 15px 'Playfair Display'!important;color:#9e8d7b!important;padding:17px 4px;border-top:1px solid #ffffff15;border-bottom:1px solid #ffffff15}
+.game-skill-add-project{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:auto;padding:12px;background:#f0dfc6;color:#241713;border:1px solid #c2a681;font:9px 'DM Mono';letter-spacing:.04em}
+.game-skill-hint{display:block;margin-top:10px;color:#8f7d6a;font:8px 'DM Mono';line-height:1.5}
+@media(max-width:900px){.game-skill-layout-constellation{grid-template-columns:1fr}.game-skill-constellation{min-height:560px}.game-skill-detail-constellation{min-height:360px}}
+@media(max-width:560px){.game-hub-skills .game-hub-overview{grid-template-columns:1fr 1fr}.game-skill-constellation{min-height:520px}.game-skill-orbit-node{width:76px;min-height:76px}.game-skill-orbit-node.root-node{width:88px;min-height:88px}.game-skill-orbit-node>b{font-size:9px}.game-skill-orbit-node>small{font-size:6px}.game-skill-layout-constellation{gap:12px}.game-skill-detail-constellation{padding:16px}}
