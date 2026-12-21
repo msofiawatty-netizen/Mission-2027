@@ -2904,3 +2904,18 @@ body,
     font-size: 9px;
   }
 }
+
+
+/* Enlarge the level label and level name together, keeping their type size matched. */
+.home-navrow .header-level > span,
+.home-navrow .header-level > span b,
+.home-navrow .header-level > div > strong {
+  font-size: 16px;
+}
+@media (max-width: 700px) {
+  .home-navrow .header-level > span,
+  .home-navrow .header-level > span b,
+  .home-navrow .header-level > div > strong {
+    font-size: 13px;
+  }
+}
