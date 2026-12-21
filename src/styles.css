@@ -3548,3 +3548,105 @@ body,
   .quest-priority-layout .sticky-note i,
   .quest-priority-layout .sticky-note button { color: #D6AD8E; }
 }
+
+
+/* Warm translucent surfaces; Cerulean Blue is limited to fine decorative accents. */
+.today-question-card {
+  background:
+    linear-gradient(115deg, rgba(165,188,214,.045), transparent 52%),
+    repeating-linear-gradient(135deg, rgba(165,188,214,.025) 0 1px, transparent 1px 15px),
+    rgba(74,46,39,.76);
+  border: 1px solid rgba(245,239,198,.18);
+  border-left: 3px solid rgba(165,188,214,.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.today-question-card .today-answer {
+  background: rgba(35,24,21,.52);
+  border-color: rgba(165,188,214,.22);
+}
+@media (min-width: 761px) {
+  .quest-priority-layout .priorities-paper {
+    background:
+      repeating-linear-gradient(0deg, transparent 0 31px, rgba(165,188,214,.035) 31px 32px),
+      linear-gradient(145deg, rgba(74,46,39,.88), rgba(35,24,21,.82));
+    border: 1px solid rgba(245,239,198,.18);
+    border-top: 2px solid rgba(165,188,214,.62);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .quest-priority-layout .priorities-paper:before {
+    background: linear-gradient(90deg, rgba(165,188,214,.7) 0 18%, rgba(165,188,214,.08) 18% 100%);
+  }
+  .quest-priority-layout .priorities-paper header button {
+    border-color: rgba(165,188,214,.32);
+    background: rgba(165,188,214,.07);
+    color: #A5BCD6;
+  }
+  .quest-priority-layout .paper-rule-label,
+  .quest-priority-layout .paper-stamp { color: #A5BCD6; }
+  .quest-priority-layout .priority-line input { border-color: rgba(165,188,214,.7); }
+  .quest-priority-layout .priority-line input:checked {
+    background: #A5BCD6;
+    box-shadow: inset 0 0 0 3px #4A2E27;
+  }
+  .quest-priority-layout .reminder-board {
+    background:
+      radial-gradient(circle at 100% 0%, rgba(165,188,214,.045), transparent 42%),
+      repeating-linear-gradient(45deg, rgba(245,239,198,.018) 0 1px, transparent 1px 14px),
+      rgba(54,35,29,.88);
+    border: 1px solid rgba(245,239,198,.17);
+    border-top: 2px solid rgba(165,188,214,.58);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .quest-priority-layout .reminder-board:before {
+    border-color: rgba(165,188,214,.12);
+  }
+  .quest-priority-layout .reminder-board header span,
+  .quest-priority-layout .reminder-board header button,
+  .quest-priority-layout .sticky-note i,
+  .quest-priority-layout .sticky-note button { color: #D8C7AE; }
+  .quest-priority-layout .reminder-board header button {
+    border-color: rgba(165,188,214,.28);
+    background: rgba(165,188,214,.06);
+  }
+  .quest-priority-layout .sticky-note,
+  .quest-priority-layout .sticky-note.note-1,
+  .quest-priority-layout .sticky-note.note-2 {
+    background: rgba(74,46,39,.88);
+    border-color: rgba(245,239,198,.14);
+    box-shadow: inset 2px 0 0 rgba(165,188,214,.48);
+  }
+}
+@media (max-width: 760px) {
+  .quest-priority-layout .priorities-paper {
+    background:
+      repeating-linear-gradient(0deg, transparent 0 31px, rgba(165,188,214,.035) 31px 32px),
+      linear-gradient(145deg, rgba(74,46,39,.88), rgba(35,24,21,.82));
+    border-top: 2px solid rgba(165,188,214,.62);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .quest-priority-layout .priorities-paper header button {
+    border-color: rgba(165,188,214,.32);
+    background: rgba(165,188,214,.07);
+    color: #A5BCD6;
+  }
+  .quest-priority-layout .reminder-board {
+    background:
+      radial-gradient(circle at 100% 0%, rgba(165,188,214,.045), transparent 42%),
+      repeating-linear-gradient(45deg, rgba(245,239,198,.018) 0 1px, transparent 1px 14px),
+      rgba(54,35,29,.88);
+    border-top: 2px solid rgba(165,188,214,.58);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .quest-priority-layout .sticky-note,
+  .quest-priority-layout .sticky-note.note-1,
+  .quest-priority-layout .sticky-note.note-2 {
+    background: rgba(74,46,39,.88);
+    border-color: rgba(245,239,198,.14);
+    box-shadow: inset 2px 0 0 rgba(165,188,214,.48);
+  }
+}
