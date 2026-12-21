@@ -1146,3 +1146,31 @@
   .home-top{margin-bottom:10px}
   .level{margin-top:10px;margin-bottom:24px}
 }
+
+
+/* Homepage header spacing refinement — Dec 2026 */
+.topbar .brand{
+  font-size:36px;
+  letter-spacing:.16em;
+  line-height:1;
+}
+.home{
+  padding-top:22px;
+}
+.home-top{
+  align-items:center;
+  margin-bottom:5px;
+}
+.home-top .eyebrow{
+  margin:0;
+}
+.level{
+  margin-top:0;
+  margin-bottom:24px;
+}
+@media(max-width:780px){
+  .topbar .brand{font-size:31px}
+  .home{padding-top:16px}
+  .home-top{margin-bottom:4px}
+  .level{margin-top:0;margin-bottom:20px}
+}
