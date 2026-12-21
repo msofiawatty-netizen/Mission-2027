@@ -5,7 +5,7 @@ import XPTracker from './XPTracker';
 import HubPage from './HubPage';
 import Ribbon from './Ribbon';
 import type { RibbonFrame } from './Ribbon';
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Menu, Plus, X, ImagePlus, RotateCcw, Move, Cloud, CloudOff, Check, PenLine, BookOpen, Type, Trash2, Flower2, Sun, Moon, Cloud as CloudIcon, Heart, Star, Mail, Paperclip, MapPin, Scissors, Leaf, Rainbow, Cherry, Citrus, Ribbon, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Menu, Plus, X, ImagePlus, RotateCcw, Move, Cloud, CloudOff, Check, PenLine, BookOpen, Type, Trash2, Flower2, Sun, Moon, Cloud as CloudIcon, Heart, Star, Mail, Paperclip, MapPin, Scissors, Leaf, Rainbow, Cherry, Citrus, Sparkles } from 'lucide-react';
 
 type Item={id:string;kind:'photo'|'note'|'quote'|'year'|'decor';decoration?:string;x:number;y:number;w:number;h:number;title:string;color:string;image?:string;rotation:number};
 type JournalPiece={id:string;kind:'text'|'photo'|'shape'|'sticker';x:number;y:number;w:number;h:number;content:string;image?:string;rotation?:number;opacity?:number;shape?:'circle'|'line'|'square'};
@@ -26,7 +26,7 @@ const initial:Item[]=[
 {id:'year',kind:'year',x:47,y:82,w:12,h:12,title:'',color:'#4D0E12',rotation:0}
 ];
 const STICKER_ASSETS=[
-{id:'flower',label:'Wildflower',Icon:Flower2},{id:'sun',label:'Sunburst',Icon:Sun},{id:'moon',label:'Crescent moon',Icon:Moon},{id:'cloud',label:'Cloud',Icon:CloudIcon},{id:'heart',label:'Heart',Icon:Heart},{id:'star',label:'Star',Icon:Star},{id:'envelope',label:'Envelope',Icon:Mail},{id:'paperclip',label:'Paper clip',Icon:Paperclip},{id:'pin',label:'Map pin',Icon:MapPin},{id:'scissors',label:'Scissors',Icon:Scissors},{id:'botanical',label:'Botanical sprig',Icon:Leaf},{id:'rainbow',label:'Rainbow',Icon:Rainbow},{id:'cherries',label:'Cherries',Icon:Cherry},{id:'lemon',label:'Lemon',Icon:Citrus},{id:'bow',label:'Ribbon bow',Icon:Ribbon},{id:'sparkle',label:'Sparkle',Icon:Sparkles}
+{id:'flower',label:'Wildflower',Icon:Flower2},{id:'sun',label:'Sunburst',Icon:Sun},{id:'moon',label:'Crescent moon',Icon:Moon},{id:'cloud',label:'Cloud',Icon:CloudIcon},{id:'heart',label:'Heart',Icon:Heart},{id:'star',label:'Star',Icon:Star},{id:'envelope',label:'Envelope',Icon:Mail},{id:'paperclip',label:'Paper clip',Icon:Paperclip},{id:'pin',label:'Map pin',Icon:MapPin},{id:'scissors',label:'Scissors',Icon:Scissors},{id:'botanical',label:'Botanical sprig',Icon:Leaf},{id:'rainbow',label:'Rainbow',Icon:Rainbow},{id:'cherries',label:'Cherries',Icon:Cherry},{id:'lemon',label:'Lemon',Icon:Citrus},{id:'bow',label:'Ribbon bow',Icon:Heart},{id:'sparkle',label:'Sparkle',Icon:Sparkles}
 ];
 function StickerArt({name}:{name:string}){const asset=STICKER_ASSETS.find(a=>a.id===name)||STICKER_ASSETS[5];const Icon=asset.Icon;return <Icon className="sticker-art" strokeWidth={1.6} aria-hidden="true"/>;}
 const FRAMES:RibbonFrame[]=[
