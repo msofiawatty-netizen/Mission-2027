@@ -1685,3 +1685,108 @@
     max-height: none !important;
   }
 }
+
+
+/* Site-wide mobile viewport containment and compact shared navigation. */
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+.app {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+.topbar {
+  position: relative;
+  z-index: 100;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.topbar > * {
+  min-width: 0;
+}
+.menu-wrap {
+  flex: 0 0 auto;
+  min-width: 40px;
+}
+.menu {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0;
+}
+.menu-dropdown {
+  right: 0;
+  max-width: calc(100vw - 24px);
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+}
+@media (max-width: 700px) {
+  .topbar {
+    height: 64px;
+    padding: 0 12px;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 0;
+    text-align: left;
+    white-space: nowrap;
+    font-size: 12px;
+    letter-spacing: .14em;
+  }
+  .sync {
+    flex: 0 0 auto;
+    min-width: 18px;
+    gap: 0;
+    font-size: 0;
+  }
+  .sync span {
+    display: flex;
+    align-items: center;
+  }
+  .menu-wrap {
+    flex: 0 0 40px;
+    width: 40px;
+    margin-left: 0;
+  }
+  .menu {
+    display: flex !important;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  .menu-dropdown {
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(240px, calc(100vw - 24px));
+  }
+  main,
+  .home,
+  .board-page,
+  .journal-page,
+  .gallery-page,
+  .game-hub-page,
+  .study-page,
+  .xp-page {
+    min-width: 0;
+    max-width: 100%;
+  }
+  img,
+  video,
+  svg {
+    max-width: 100%;
+  }
+}
