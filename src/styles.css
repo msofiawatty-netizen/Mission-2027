@@ -1226,3 +1226,52 @@
  .vision-decoration-tools small{width:100%}
  .decor-choice{min-width:36px}
 }
+
+
+/* Vision board: compact vertical fit beneath the shared app header */
+.board-page{
+  width:100%;
+  max-width:1500px;
+  padding:12px clamp(18px,3vw,48px) 14px;
+}
+.board-header{
+  align-items:center;
+  margin-bottom:8px;
+  min-height:0;
+}
+.board-header h1{
+  font-size:clamp(27px,3vw,34px);
+  margin:3px 0 0;
+  line-height:1.05;
+}
+.board-header p{margin:5px 0 0;font-size:11px}
+.board-edit-trigger{padding:10px 16px}
+.vision-board-frame{
+  width:min(100%,956px,calc((100svh - 205px)*1.333 + 36px));
+  margin:10px auto 0;
+  padding:14px;
+}
+.vision-board-frame.frame-wood,.vision-board-frame.frame-walnut{padding:16px}
+.vision-board-frame.frame-black{padding:11px}
+.vision-board-frame.frame-white{padding:12px}
+.vision-board-frame.frame-gold{padding:11px}
+.vision-board-viewport{aspect-ratio:4/3;width:100%}
+@media(min-width:701px) and (max-height:820px){
+ .board-page{padding-top:8px;padding-bottom:8px}
+ .board-header{margin-bottom:4px}
+ .board-header h1{font-size:29px}
+ .board-header p{margin-top:3px}
+ .vision-board-frame{margin-top:6px;width:min(100%,900px,calc((100svh - 175px)*1.333 + 32px));padding:10px}
+ .vision-board-frame.frame-wood,.vision-board-frame.frame-walnut{padding:12px}
+ .vision-board-frame.frame-black,.vision-board-frame.frame-white,.vision-board-frame.frame-gold{padding:9px}
+}
+@media(max-width:700px){
+ .board-page{padding:16px 14px 28px}
+ .board-header{align-items:flex-start;margin-bottom:10px;gap:8px}
+ .board-header h1{font-size:27px}
+ .board-header p{font-size:10px;margin-top:4px}
+ .board-actions{margin:4px 0 0}
+ .vision-board-frame{width:100%;margin-top:8px;padding:8px}
+ .vision-board-frame.frame-wood,.vision-board-frame.frame-walnut{padding:10px}
+ .vision-board-frame.frame-black,.vision-board-frame.frame-white,.vision-board-frame.frame-gold{padding:7px}
+}
