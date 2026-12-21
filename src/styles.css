@@ -2020,3 +2020,33 @@ body,
     transform: rotate(.4deg);
   }
 }
+
+
+/* Mission 2027 — keep the homepage atmospheric, not postcard-themed */
+.app.pg-home::before{
+  background-image:
+    radial-gradient(ellipse at 18% 22%,rgba(165,188,214,.055) 0 1px,transparent 1.6px),
+    repeating-linear-gradient(135deg,rgba(245,239,198,.018) 0 1px,transparent 1px 13px);
+  background-size:22px 22px,auto;
+}
+/* Postage-inspired details are small accents, never a page background. */
+.question-paper:after{
+  content:"M · 27";
+  position:absolute;
+  top:17px;
+  right:20px;
+  width:39px;
+  height:39px;
+  display:grid;
+  place-items:center;
+  border:1px dashed rgba(77,14,18,.55);
+  border-radius:50%;
+  color:rgba(77,14,18,.72);
+  font:7px 'DM Mono',monospace;
+  letter-spacing:.04em;
+  transform:rotate(9deg);
+  pointer-events:none;
+}
+@media(max-width:560px){
+  .question-paper:after{top:13px;right:13px;width:32px;height:32px}
+}
