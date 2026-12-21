@@ -3020,7 +3020,7 @@ body,
     width: 845px;
     max-width: 845px;
     min-width: 845px;
-    transform: translateX(calc((100% - 845px) / 2));
+    transform: translateX(calc((min(100vw, 1173px) - 845px) / 2));
     transition: transform .8s cubic-bezier(.2,.75,.2,1);
     will-change: transform;
   }
@@ -3086,7 +3086,7 @@ body,
 
 /* Run the centre-to-left entrance automatically when the Today dashboard loads. */
 @keyframes missionCardCentreToLeft {
-  from { transform: translateX(calc((100% - 845px) / 2)); }
+  from { transform: translateX(calc((min(100vw, 1173px) - 845px) / 2)); }
   to { transform: translateX(0); }
 }
 @keyframes missionPanelsSlideOut {
@@ -3095,7 +3095,7 @@ body,
 }
 @media (min-width: 761px) {
   .quest-priority-layout .quest-wrap {
-    transform: translateX(calc((100% - 845px) / 2));
+    transform: translateX(calc((min(100vw, 1173px) - 845px) / 2));
     animation: missionCardCentreToLeft .85s cubic-bezier(.2,.75,.2,1) .15s both;
     will-change: transform;
   }
