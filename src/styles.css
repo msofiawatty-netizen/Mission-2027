@@ -1307,3 +1307,36 @@
  .library-index{grid-column:2;grid-row:1}
  .game-hub-top{padding-bottom:0}
 }
+
+
+/* Expanded background and asset library for the board and scrapbook. */
+.vision-canvas.pattern-dots{background-image:radial-gradient(rgba(74,46,39,.22) .8px,transparent .8px);background-size:18px 18px}
+.vision-canvas.pattern-blank{background-image:none}
+.vision-canvas.pattern-grid{background-image:linear-gradient(rgba(74,46,39,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(74,46,39,.16) 1px,transparent 1px);background-size:28px 28px}
+.vision-canvas.pattern-paper{background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(74,46,39,.12) 32px)}
+.vision-canvas.pattern-linen{background-image:repeating-linear-gradient(0deg,#00000008 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,#00000008 0 1px,transparent 1px 4px)}
+.vision-canvas.pattern-blueprint{background-color:#263b50!important;background-image:linear-gradient(#a5bcd622 1px,transparent 1px),linear-gradient(90deg,#a5bcd622 1px,transparent 1px);background-size:24px 24px}
+.vision-canvas.pattern-stripes{background-image:repeating-linear-gradient(135deg,transparent 0 18px,rgba(74,46,39,.07) 18px 20px)}
+.board-item-delete{position:absolute;right:-9px;top:-10px;z-index:15;width:25px;height:25px;display:grid;place-items:center;padding:0;border:1px solid #f5efc6;border-radius:50%;background:#4d0e12;color:#f5efc6;box-shadow:0 2px 8px #0008;cursor:pointer}
+.vision-canvas .piece.selected{outline:1px dashed #4d0e12;outline-offset:3px}
+.vision-decoration-tools{align-items:center}
+.vision-decoration-tools .decor-choice{min-width:39px;min-height:39px;display:grid;place-items:center;font-size:21px}
+.washi-swatch{display:block;width:25px;height:13px;background:repeating-linear-gradient(135deg,#e7b4a1 0 4px,#f5efc6 4px 8px);transform:rotate(-8deg);opacity:.95}
+.journal-inspector .inspector-label select{width:100%;background:#211612;border:1px solid #60453b;color:var(--cream);padding:9px;margin-top:7px}
+.journal-canvas.journal-bg-paper{background-color:#e8dfc8;background-image:linear-gradient(90deg,rgba(74,46,39,.035) 1px,transparent 1px),linear-gradient(rgba(74,46,39,.035) 1px,transparent 1px);background-size:26px 26px}
+.journal-canvas.journal-bg-plain{background:#f4eddb}
+.journal-canvas.journal-bg-ruled{background-color:#f5efdf;background-image:repeating-linear-gradient(0deg,transparent 0 30px,#9db1c1 31px,#9db1c1 32px);background-size:100% 32px}
+.journal-canvas.journal-bg-grid{background-color:#f5efdf;background-image:linear-gradient(#a5bcd655 1px,transparent 1px),linear-gradient(90deg,#a5bcd655 1px,transparent 1px);background-size:24px 24px}
+.journal-canvas.journal-bg-dots{background-color:#f5efdf;background-image:radial-gradient(#8d786755 1px,transparent 1px);background-size:18px 18px}
+.journal-canvas.journal-bg-blue{background-color:#dce7ef;background-image:repeating-linear-gradient(0deg,transparent 0 30px,#7e9db455 31px,#7e9db455 32px)}
+.journal-canvas.journal-bg-pink{background-color:#f1dfdc;background-image:radial-gradient(#b77d7b44 1px,transparent 1px);background-size:18px 18px}
+.journal-canvas.journal-bg-dark{background-color:#302720;background-image:radial-gradient(#f5efc622 1px,transparent 1px);background-size:20px 20px}
+.journal-bg-dark .journal-piece.text,.journal-bg-dark .journal-sticker{color:#f5efc6}
+.sticker-options{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.sticker-options button{min-height:39px;border:1px solid #60453b;background:#382720;color:#f5efc6;font-size:20px;cursor:pointer}
+.sticker-options button:hover{background:#4d3028;border-color:#a5bcd6}
+.selected-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #594036}
+.selected-actions span{width:100%;font:9px 'DM Mono';color:#a5bcd6}
+.selected-actions button{border:1px solid #60453b;background:#211612;color:#f5efc6;padding:7px 9px;font-size:10px}
+.selected-actions .delete-action{display:flex;align-items:center;gap:5px;background:#4d0e12;border-color:#8d4247}
+.journal-delete{display:grid;place-items:center;width:25px;height:25px;border:1px solid #f5efc6;border-radius:50%;background:#4d0e12;color:#f5efc6;z-index:10}
