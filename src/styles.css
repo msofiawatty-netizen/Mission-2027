@@ -3295,9 +3295,8 @@ body,
 /* Match the two-panel column to the flashcard's 400px desktop height. */
 @media (min-width: 1231px) {
   .quest-priority-layout {
-    align-items: stretch;
+    align-items: start;
   }
-  .quest-priority-layout .quest-wrap,
   .quest-priority-layout .quest {
     height: 400px;
     min-height: 400px;
