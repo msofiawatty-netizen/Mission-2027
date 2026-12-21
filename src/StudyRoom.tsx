@@ -1,17 +1,17 @@
 import {useState} from 'react';
-import {ArrowLeft,BookOpen,X} from 'lucide-react';
+import {BookOpen,X} from 'lucide-react';
 
 type Focus='books';
 const details:Record<Focus,{eyebrow:string;title:string;copy:string;items:string[]}> = {
  books:{eyebrow:'THE COLLECTION',title:'Choose a book',copy:'A shelf for every subject, curiosity and unfinished question.',items:['Mathematics · The language of patterns','Physics · How the world works','Chemistry · Matter & its mysteries','Literature · Stories worth keeping']}
 };
-export default function StudyRoom({onBack}:{onBack:()=>void}){
+export default function StudyRoom(){
  const [focus,setFocus]=useState<Focus|null>(null);
  const [chosenBook,setChosenBook]=useState<string|null>(null);
  const close=()=>{setFocus(null);setChosenBook(null)};
  const choose=(f:Focus)=>{setFocus(f);setChosenBook(null)};
  return <section className={'study-shell '+(focus?'is-focused':'')+(focus?' focus-'+focus:'')}>
-  <div className="study-heading"><button className="study-back" onClick={onBack}><ArrowLeft size={15}/> MISSION 2027</button><div><span>NERD ALERT! · YOUR STUDY SANCTUARY</span><h1>The Study</h1></div><p>Wander a little. Find your next idea.</p></div>
+  <div className="study-heading"><div><span>NERD ALERT! · YOUR STUDY SANCTUARY</span><h1>The Study</h1></div><p>Wander a little. Find your next idea.</p></div>
   <div className="study-scene" role="region" aria-label="Interactive vintage study room">
    <div className="study-photo" /><div className="study-vignette"/>
    <button className="study-hotspot hotspot-books" aria-label="Explore bookshelves" onClick={()=>choose('books')}><BookOpen size={17}/><span>BOOKSHELF</span></button>
