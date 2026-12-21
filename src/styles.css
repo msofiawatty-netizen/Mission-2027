@@ -800,3 +800,111 @@
  .journal-heading{gap:12px}
  .study-heading h1,.xp-heading h1,.library-heading-copy h1{letter-spacing:-.03em}
 }
+
+/* Game-interface hubs: menu-driven mechanics, not simulated 3D environments. */
+.game-hub{width:min(1160px,calc(100% - 52px));margin:0 auto;padding:22px 0 42px;color:var(--cream)}
+.game-hub-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;gap:14px}
+.game-hub-top button{display:flex;align-items:center;gap:8px;background:#2b1b17;border:1px solid #73523b;padding:10px 13px;color:var(--cream);font:10px 'DM Mono';letter-spacing:.1em}
+.game-hub-top>span{font:9px 'DM Mono';letter-spacing:.13em;color:#9d8b76}.game-hub-top i{color:var(--blue);font-style:normal}
+.game-hub-hero{display:grid;grid-template-columns:1fr 230px;min-height:245px;margin:22px 0 14px;background:linear-gradient(110deg,#4d0e12,#311a18 68%,#211613);border:1px solid #754047;position:relative;overflow:hidden}
+.game-hub-hero:after{content:"";position:absolute;inset:9px;border:1px solid #d4b69a30;pointer-events:none}
+.game-hub-hero>div:first-child{padding:32px 38px;align-self:center;position:relative;z-index:1}
+.game-hub-kicker,.game-hub-overview span,.game-panel-heading>div>span,.game-hub-form-head>div>span{font:9px 'DM Mono';letter-spacing:.14em;color:var(--blue)}
+.game-hub-hero h1{font:500 clamp(38px,5vw,58px)/1.05 'Playfair Display',serif;margin:12px 0}
+.game-hub-hero p:not(.game-hub-kicker){max-width:590px;color:#d6c5b4;font-size:13px;line-height:1.65}
+.game-hub-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:22px;color:#c3ad91;font:8px 'DM Mono';letter-spacing:.08em}
+.game-hub-meta span{display:flex;align-items:center;gap:7px}
+.game-hub-emblem{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:radial-gradient(ellipse,#a5bcd61c,transparent 65%),#211613}
+.emblem-frame{width:126px;height:145px;border:1px solid #b99a70;outline:1px solid #b99a7033;outline-offset:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--cream);transform:rotate(2deg)}
+.emblem-frame span,.emblem-frame small{font:8px 'DM Mono';letter-spacing:.18em;text-align:center;color:#bda986}.emblem-frame b{font:58px 'Playfair Display';line-height:1;color:var(--blue)}
+.emblem-caption{font:8px 'DM Mono';letter-spacing:.16em;color:#8c7b68}
+.game-hub-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 24px;border-bottom:1px solid var(--line);padding-bottom:13px}
+.game-hub-tabs button{display:flex;align-items:center;gap:8px;background:#211613;border:1px solid #4d382e;color:#bba98f;padding:11px 13px;font:9px 'DM Mono';letter-spacing:.04em}
+.game-hub-tabs button.active{background:var(--cream);border-color:var(--cream);color:var(--brown)}
+.game-hub-overview{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:9px;margin-bottom:25px}
+.game-hub-overview>div{display:flex;flex-direction:column;gap:9px;padding:13px 15px;background:#211613;border:1px solid #4e392e;min-width:0}
+.game-hub-overview b{font:18px 'Playfair Display';color:var(--cream);overflow-wrap:anywhere}
+.game-hub-content{min-height:300px}
+.game-panel-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 0 16px}
+.game-panel-heading h2{font:400 28px 'Playfair Display';margin:6px 0 0}
+.game-primary,.game-hub-form footer button{display:inline-flex;align-items:center;gap:8px;padding:11px 14px;background:var(--cream);color:var(--brown);border:1px solid #c4a77a;font:600 9px 'DM Mono';letter-spacing:.06em}
+.game-primary:hover,.game-hub-form footer button:hover{background:#fff8d9}.game-primary:disabled,.game-hub-form footer button:disabled{opacity:.4;cursor:not-allowed}
+.game-quest-feature{display:flex;justify-content:space-between;align-items:center;gap:22px;padding:25px 28px;background:linear-gradient(120deg,#4d0e12,#2b1a17);border:1px solid #754047;margin-bottom:13px}
+.game-quest-feature>div{max-width:680px}.game-quest-feature>svg{color:var(--blue);flex-shrink:0}
+.game-stamp{font:8px 'DM Mono';letter-spacing:.14em;color:var(--blue)}
+.game-quest-feature h3{font:28px 'Playfair Display';margin:9px 0}.game-quest-feature p{color:#d4c3b0;font-size:12px;line-height:1.6}
+.game-quest-progress{height:5px;background:#1a100e;margin:17px 0 8px;max-width:420px}.game-quest-progress i{display:block;height:100%;background:var(--blue)}
+.game-quest-feature small{font:9px 'DM Mono';color:#b9a58a}
+.game-mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 28px}
+.game-mini-stats article{padding:15px;background:#211613;border:1px solid #4e392e}.game-mini-stats span{display:block;color:#9f8d78;font:8px 'DM Mono';letter-spacing:.12em}.game-mini-stats b{display:block;margin-top:8px;font:27px 'Playfair Display'}
+.game-text-button{display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:var(--blue);font:9px 'DM Mono';letter-spacing:.08em}
+.game-achievements{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.game-achievements article{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:19px;border:1px solid #4d382e;background:#211613;color:#8f7c69;min-height:155px}
+.game-achievements article.unlocked{border-color:#a18a5e;color:var(--blue);background:linear-gradient(145deg,#30231c,#211613)}
+.game-achievements article div{display:flex;flex-direction:column;gap:5px}.game-achievements b{color:var(--cream);font:18px 'Playfair Display'}.game-achievements span{color:#a99780;font-size:11px}
+.game-achievements badge{font:8px 'DM Mono';letter-spacing:.1em;color:var(--blue)}
+.game-skill-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr);gap:13px}
+.game-skill-map{position:relative;min-height:410px;background:radial-gradient(ellipse at center,#3a2820,#1b120f 72%);border:1px solid #5d4435;overflow:hidden}
+.game-skill-map:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#a5bcd60c 1px,transparent 1px),linear-gradient(90deg,#a5bcd60c 1px,transparent 1px);background-size:30px 30px}
+.game-skill-map:after{content:"";position:absolute;left:23%;top:20%;width:54%;height:52%;border-left:1px dashed #a5bcd655;border-right:1px dashed #a5bcd655;border-bottom:1px dashed #a5bcd655;transform:skewY(-8deg);pointer-events:none}
+.game-skill-node{position:absolute;z-index:1;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;padding:10px 12px;background:#2b1b17;border:1px solid #786044;color:#b9a88e;font:10px 'DM Mono';white-space:nowrap}
+.game-skill-node.selected{outline:2px solid var(--blue);outline-offset:3px}.game-skill-node.unlocked{background:#4d0e12;color:var(--cream);border-color:#a47c64}.game-skill-node.locked{opacity:.65}
+.game-skill-detail,.game-region-detail{padding:21px;background:#211613;border:1px solid #5a4031;align-self:stretch}
+.game-skill-detail>span,.game-region-detail>span{font:8px 'DM Mono';letter-spacing:.12em;color:var(--blue)}
+.game-skill-detail h3,.game-region-detail h3{font:25px 'Playfair Display';margin:12px 0}
+.game-skill-detail p,.game-region-detail p{font-size:12px;line-height:1.65;color:#bba98f}
+.game-skill-detail small{display:block;margin:18px 0;color:#988775;font:8px 'DM Mono';line-height:1.7}
+.game-skill-detail button,.game-region-detail button{width:100%;padding:12px;background:var(--cream);color:var(--brown);border:0;font:9px 'DM Mono';letter-spacing:.05em}
+.game-skill-detail button:disabled{background:#3b3028;color:#887b6c}
+.game-map-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(210px,.8fr);gap:12px}
+.game-map{position:relative;min-height:440px;background:radial-gradient(ellipse,#4a3828,#241914 70%);border:1px solid #806344;overflow:hidden}
+.game-map:before{content:"";position:absolute;inset:20px;border:1px dashed #c0a77b50;border-radius:44% 56% 51% 49%;transform:rotate(-9deg)}
+.game-map:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(28deg,transparent 0 44px,#d8c5a00a 45px 46px);pointer-events:none}
+.game-map-region{position:absolute;z-index:1;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;min-width:100px;padding:12px 9px;background:#231815eF;border:1px solid #987654;color:#d8c49f;font:9px 'DM Mono';box-shadow:0 7px 18px #0005}
+.game-map-region.selected{background:var(--red);border-color:var(--blue);color:var(--cream);outline:2px solid #a5bcd655;outline-offset:3px}
+.game-region-detail{display:flex;flex-direction:column;align-items:flex-start}.game-region-detail>b{margin:auto 0 16px;color:var(--blue);font:9px 'DM Mono'}
+.game-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.game-entry-card{display:flex;flex-direction:column;min-height:205px;padding:15px;background:linear-gradient(150deg,#30211c,#211613 78%);border:1px solid #5c4335;min-width:0}
+.game-entry-top{display:flex;justify-content:space-between;gap:8px;color:#9e8b75;font:8px 'DM Mono';letter-spacing:.04em}
+.game-entry-top button,.game-entry-card footer button:last-child{background:none;border:0;color:#bba98c;padding:2px}
+.game-entry-card h3{font:21px 'Playfair Display';margin:12px 0 4px;overflow-wrap:anywhere}
+.game-entry-status{font:8px 'DM Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.game-entry-card p{color:#b8a58e;font-size:11px;line-height:1.55}
+.game-entry-card blockquote{margin:10px 0;padding:10px;border-left:2px solid var(--blue);background:#a5bcd60d;display:flex;flex-direction:column;gap:5px}
+.game-entry-card blockquote b{font:italic 15px 'Playfair Display'}.game-entry-card blockquote span{font-size:10px;color:#a99780}
+.game-entry-minutes,.game-entry-rating{display:flex;align-items:center;gap:5px;color:var(--blue);font:8px 'DM Mono';margin-top:auto}
+.game-entry-card footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:9px;border-top:1px solid #ffffff12}
+.game-entry-card footer button:first-child{display:flex;align-items:center;gap:4px;border:0;background:none;color:#c9b38c;font:8px 'DM Mono';letter-spacing:.06em}
+.game-filter{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0 16px}
+.game-filter button{padding:7px 10px;background:#211613;border:1px solid #4e392e;color:#b6a48e;font:8px 'DM Mono'}
+.game-filter button.active{background:var(--red);border-color:#98765a;color:var(--cream)}
+.game-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:230px;padding:28px;border:1px dashed #69503b;background:#211613;text-align:center;color:var(--blue)}
+.game-empty h3{font:22px 'Playfair Display';color:var(--cream);margin:12px 0 4px}.game-empty p{font-size:11px;color:#a99780}
+.game-empty button{display:flex;align-items:center;gap:6px;margin-top:12px;padding:10px 12px;border:1px solid #8b6b4b;background:transparent;color:var(--cream);font:8px 'DM Mono'}
+.game-note{padding:12px 14px;margin-top:14px;background:#a5bcd60c;border-left:2px solid var(--blue);color:#b9a88f;font-size:11px}
+.game-campaign{display:flex;align-items:center;gap:17px;padding:20px;margin-bottom:12px;background:linear-gradient(110deg,#4d0e12,#2b1a17);border:1px solid #754047}
+.game-campaign-mark{display:grid;place-items:center;flex:0 0 72px;height:72px;background:var(--cream);color:var(--red);font:28px 'Playfair Display';border:4px double #9c805e}
+.game-campaign-mark.blue{background:var(--blue);color:var(--brown)}
+.game-campaign>div:last-child{flex:1;min-width:0}.game-campaign span{font:8px 'DM Mono';color:var(--blue);letter-spacing:.1em}
+.game-campaign h3{font:24px 'Playfair Display';margin:5px 0}.game-campaign p{font-size:11px;color:#c8b69d}
+.game-quiz{max-width:650px;margin:20px auto;padding:35px;text-align:center;background:linear-gradient(145deg,#4d0e12,#2b1a17);border:1px solid #8a5a4e;min-height:300px}
+.game-quiz>span{font:8px 'DM Mono';letter-spacing:.13em;color:var(--blue)}.game-quiz h3{font:30px 'Playfair Display';margin:30px 0 15px}.game-quiz p{font-size:16px;color:#d7c7b2}
+.game-quiz button{margin:8px;padding:11px 15px;background:var(--cream);color:var(--brown);border:0;font:9px 'DM Mono'}
+.game-hub-form{margin:0 0 22px;padding:20px;background:#211613;border:1px solid #73543e}
+.game-hub-form-head{display:flex;justify-content:space-between;gap:12px}.game-hub-form-head h2{font:23px 'Playfair Display';margin:6px 0 12px}.game-hub-form-head>button{align-self:flex-start;background:none;border:1px solid #604735;color:var(--cream);padding:7px}
+.game-hub-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game-hub-form-grid label{display:flex;flex-direction:column;gap:6px;color:#bba98f;font:9px 'DM Mono'}
+.game-hub-form-grid label.wide{grid-column:1/-1}
+.game-hub-form-grid input,.game-hub-form-grid select,.game-hub-form-grid textarea{width:100%;padding:11px;background:#17100e;border:1px solid #604735;color:var(--cream);font:12px 'DM Sans'}
+.game-hub-form-grid textarea{min-height:78px;resize:vertical}
+.game-hub-form footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px}
+.game-hub-form footer>span{font:8px 'DM Mono';letter-spacing:.1em;color:#96836f}
+.game-modal-backdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:20px;background:#090605d9}
+.game-modal{position:relative;width:min(520px,100%);padding:30px;background:#2b1b17;border:1px solid #a1815c;box-shadow:0 20px 70px #000a}
+.game-modal>span,.game-modal>small{font:8px 'DM Mono';letter-spacing:.1em;color:var(--blue)}.game-modal h2{font:32px 'Playfair Display';margin:12px 0}.game-modal p{font-size:12px;line-height:1.7;color:#c0ae96}
+.game-modal>button:last-child{display:flex;align-items:center;gap:8px;margin-top:22px;padding:10px;background:var(--cream);color:var(--brown);border:0;font:9px 'DM Mono'}
+.game-modal-close{position:absolute;right:14px;top:14px;background:none;border:1px solid #73523b;color:var(--cream);padding:6px}
+.game-modal blockquote{padding:12px;border-left:2px solid var(--blue);color:var(--cream)}.game-modal blockquote small{display:block;margin-top:6px;color:#b9a58a}
+.game-hub-footer{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font:8px 'DM Mono';letter-spacing:.1em;color:#8f7d6a}
+@media(max-width:780px){.game-hub-overview{grid-template-columns:1fr 1fr}.game-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.game-achievements{grid-template-columns:1fr 1fr}.game-skill-layout,.game-map-layout{grid-template-columns:1fr}.game-skill-map{min-height:360px}.game-map{min-height:400px}}
+@media(max-width:560px){.game-hub{width:calc(100% - 28px);padding-top:14px}.game-hub-top>span{font-size:7px}.game-hub-hero{grid-template-columns:1fr}.game-hub-hero>div:first-child{padding:26px 23px 20px}.game-hub-emblem{display:none}.game-hub-meta{gap:9px}.game-hub-overview{gap:6px}.game-hub-overview>div{padding:11px}.game-hub-overview b{font-size:15px}.game-hub-tabs{gap:5px}.game-hub-tabs button{padding:9px;font-size:8px}.game-panel-heading h2{font-size:23px}.game-entry-grid{grid-template-columns:1fr}.game-achievements{grid-template-columns:1fr}.game-quest-feature{padding:19px}.game-quest-feature>svg{width:34px}.game-skill-map{min-height:330px}.game-skill-node{font-size:8px;padding:8px}.game-map-region{min-width:82px;font-size:8px;padding:9px 6px}.game-hub-form{padding:14px}.game-hub-form-grid{grid-template-columns:1fr}.game-hub-form-grid label.wide{grid-column:auto}.game-hub-form footer,.game-hub-footer{align-items:flex-start;flex-direction:column}.game-quiz{padding:24px 16px}}
