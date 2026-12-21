@@ -3382,3 +3382,19 @@ body,
     min-height: 42px;
   }
 }
+
+
+/* Match the daily question card to the full homepage dashboard width:
+   left edge of the quest card through the right edge of the side panels. */
+.today-question-card {
+  width: 100%;
+  max-width: none;
+  margin: 30px auto 0;
+  box-sizing: border-box;
+}
+@media (max-width: 760px) {
+  .today-question-card {
+    width: 100%;
+    margin: 22px 0 0;
+  }
+}
