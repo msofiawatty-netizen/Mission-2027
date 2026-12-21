@@ -1650,3 +1650,38 @@
 .study-slot button{position:absolute;right:3px;top:3px;border:0;background:transparent;color:#c3a985;cursor:pointer}
 @media(max-width:900px){.study-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.study-week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.study-heading{display:block;text-align:left}.study-heading>div{text-align:left}.study-heading>p{text-align:left;margin-top:10px}.study-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.study-tabs button{padding:10px 5px;font-size:9px}.study-welcome{align-items:flex-start;flex-direction:column}.study-overview-grid,.study-subject-grid{grid-template-columns:minmax(0,1fr)}.study-panel{padding:15px}.study-week-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Vision board: preserve one logical 4:3 canvas at every breakpoint.
+   The viewport may become narrower, but the board itself never changes shape. */
+.board-studio,
+.board-studio.editing,
+.board-stage-wrap,
+.vision-board-frame,
+.vision-board-viewport {
+  min-width: 0;
+}
+.vision-board-viewport {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+.vision-canvas {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 4 / 3;
+  transform-origin: center center;
+}
+@media (max-width: 700px) {
+  .vision-board-viewport,
+  .vision-canvas {
+    aspect-ratio: 4 / 3;
+  }
+  .vision-canvas {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+}
