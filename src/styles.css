@@ -660,3 +660,30 @@
 .hub-empty{padding:34px 12px;text-align:center;color:#ad9b7e;border:1px dashed #72533d;font:italic 15px Georgia,serif}
 .hub-entry{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:16px 2px;border-top:1px solid #604735}.hub-entry small{font:10px 'DM Mono',monospace;color:#c18c68;text-transform:uppercase}.hub-entry h3{font:22px Georgia,serif;font-weight:400;margin:7px 0}.hub-entry p{color:#b9a78c;font:13px/1.6 Georgia,serif;white-space:pre-wrap}.hub-entry button{border:1px solid #72533d;color:#d7bd8b;background:transparent;padding:8px;cursor:pointer}
 @media(max-width:640px){.hub-page{width:calc(100% - 28px);margin-top:20px}.hub-form,.hub-entries{padding:15px}.hub-form-row{grid-template-columns:1fr}.hub-form-heading{align-items:flex-start;flex-direction:column;gap:6px}}
+
+
+/* Monthly review book: use the available viewport rather than a small fixed-size modal. */
+.gallery-modal-backdrop{
+  box-sizing:border-box;
+  padding:clamp(8px,2.5vw,28px);
+  overflow:hidden;
+}
+.monthly-exhibition{
+  box-sizing:border-box;
+  width:min(1240px,100%);
+  height:min(920px,calc(100vh - 56px));
+  height:min(920px,calc(100dvh - 56px));
+  max-height:none;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+@media(max-width:700px){
+  .gallery-modal-backdrop{padding:8px}
+  .monthly-exhibition{
+    width:100%;
+    height:calc(100vh - 16px);
+    height:calc(100dvh - 16px);
+    max-height:none;
+    padding:clamp(20px,5vw,30px) clamp(15px,4vw,22px);
+  }
+}
