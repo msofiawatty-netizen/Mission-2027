@@ -842,7 +842,7 @@
 .game-achievements article{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:19px;border:1px solid #4d382e;background:#211613;color:#8f7c69;min-height:155px}
 .game-achievements article.unlocked{border-color:#a18a5e;color:var(--blue);background:linear-gradient(145deg,#30231c,#211613)}
 .game-achievements article div{display:flex;flex-direction:column;gap:5px}.game-achievements b{color:var(--cream);font:18px 'Playfair Display'}.game-achievements span{color:#a99780;font-size:11px}
-.game-achievements badge{font:8px 'DM Mono';letter-spacing:.1em;color:var(--blue)}
+.game-achievement-state{font:8px 'DM Mono';letter-spacing:.1em;color:var(--blue)}
 .game-skill-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr);gap:13px}
 .game-skill-map{position:relative;min-height:410px;background:radial-gradient(ellipse at center,#3a2820,#1b120f 72%);border:1px solid #5d4435;overflow:hidden}
 .game-skill-map:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#a5bcd60c 1px,transparent 1px),linear-gradient(90deg,#a5bcd60c 1px,transparent 1px);background-size:30px 30px}
