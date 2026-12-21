@@ -24,3 +24,9 @@
 .mission-auth-google svg{width:18px;height:18px;flex:none}
 .mission-auth-divider{display:flex;align-items:center;gap:12px;margin:19px 0;color:rgba(245,239,198,.45);font-size:9px;letter-spacing:.13em;white-space:nowrap}
 .mission-auth-divider:before,.mission-auth-divider:after{content:"";height:1px;flex:1;background:rgba(245,239,198,.16)}
+
+.menu-account-divider{height:1px;margin:8px 10px;background:rgba(245,239,198,.16)}
+.menu-account-link{font-weight:700!important;color:#a5bcd6!important}
+.mission-account-overlay{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;overflow-y:auto;padding:22px 14px;box-sizing:border-box;background:rgba(15,10,8,.72);backdrop-filter:blur(5px)}
+.mission-account-card{position:relative;margin:auto}
+.mission-account-close{position:absolute;top:12px;right:15px;border:0;background:none;color:#f5efc6;font-size:28px;line-height:1;cursor:pointer}
