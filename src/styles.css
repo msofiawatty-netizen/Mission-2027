@@ -1877,3 +1877,5 @@ body,
     min-width: 44px;
   }
 }
+
+.today-sections{max-width:690px;margin:30px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}.today-section{min-height:74px;border-top:1px solid var(--line);padding-top:14px}.today-section .events-head{display:flex;align-items:center;justify-content:space-between}.today-plus{font:22px/1 Arial,sans-serif;color:var(--cream);font-weight:300}.today-section:last-child{grid-column:1/-1}@media(max-width:600px){.today-sections{grid-template-columns:1fr;gap:16px}.today-section:last-child{grid-column:auto}}
