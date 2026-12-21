@@ -1790,3 +1790,89 @@ body,
     max-width: 100%;
   }
 }
+
+
+/* Final narrow-screen layout: keep the title and menu inside the viewport. */
+@media (max-width: 700px) {
+  .topbar {
+    box-sizing: border-box;
+    width: 100%;
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 8px;
+  }
+  .topbar .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 64px);
+    gap: 6px;
+    overflow: hidden;
+    font-size: clamp(20px, 6.2vw, 24px);
+    line-height: 1;
+  }
+  .topbar .brand span,
+  .topbar .brand b {
+    flex: 0 0 auto;
+  }
+  .topbar .brand b {
+    padding: 2px 7px 4px;
+    border-width: 1px;
+    border-bottom-width: 3px;
+    border-radius: 7px;
+  }
+  .topbar .sync {
+    display: none;
+  }
+  .topbar .menu-wrap {
+    flex: 0 0 40px;
+    width: 40px;
+    margin-left: auto;
+  }
+  .topbar .menu {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+  }
+  .menu-dropdown {
+    right: 0;
+    width: min(240px, calc(100vw - 24px));
+  }
+
+  /* Keep the animated film strip usable on touch screens. */
+  .film-area {
+    max-width: 100vw;
+  }
+  .film-wave {
+    height: 320px;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ribbon-stage {
+    max-width: 100%;
+    overflow: visible;
+  }
+  .film-focus {
+    top: 28px;
+    width: 150px;
+    height: 180px;
+    margin-left: -75px;
+    z-index: 2;
+  }
+  .film-caption {
+    top: 230px;
+    padding: 0 14px;
+    font-size: clamp(21px, 7vw, 27px);
+    line-height: 1.05;
+    z-index: 2;
+  }
+  .film-wave .film-arrows {
+    bottom: 2px;
+    z-index: 4;
+    width: calc(100% - 28px);
+  }
+  .film-wave .film-arrows button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+}
