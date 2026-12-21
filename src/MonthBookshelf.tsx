@@ -34,7 +34,7 @@ export default function MonthBookshelf({ months, onMonth, onBack }: Props) {
     timer.current = window.setTimeout(() => {
       setOpening(null);
       onMonth(index);
-    }, 1580);
+    }, 2550);
   };
   return <main className="year-library-page">
     <div className="library-atmosphere" aria-hidden="true"><i/><i/><i/></div>
