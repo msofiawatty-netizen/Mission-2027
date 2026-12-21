@@ -3,6 +3,8 @@ import MonthBookshelf from './MonthBookshelf';
 import StudyRoom from './StudyRoom';
 import XPTracker from './XPTracker';
 import HubPage from './HubPage';
+import { LEVELS, levelFor } from './levels';
+import { safeSet } from './store';
 import Ribbon from './Ribbon';
 import type { RibbonFrame } from './Ribbon';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Menu, Plus, X, ImagePlus, RotateCcw, Move, Cloud, CloudOff, Check, PenLine, BookOpen, Type, Trash2, Flower2, Sun, Moon, Cloud as CloudIcon, Heart, Star, Mail, Paperclip, MapPin, Scissors, Leaf, Rainbow, Cherry, Citrus, Sparkles } from 'lucide-react';
@@ -40,7 +42,6 @@ const FRAMES:RibbonFrame[]=[
 {title:'Run a 10K',c0:'#F0B48A',c1:'#7A2E1F',done:true},
 {title:'Study in Germany',c0:'#F5EFC6',c1:'#7A3B2E',done:false}
 ];
-const LEVELS=['Tutorial island','NPC no more','Side-quest enjoyer','Respawn pro','Glitch in the matrix','Any% optimist','Cheat code: sleep','Boss slayer','Hidden ending','New game plus'];
 const daily=['You do not need to solve the whole year today. Just the next step.','A little progress still counts. Pick one thing and give it your attention.','You can be a work in progress and still be proud of yourself.'];
 function App(){
  const [page,setPage]=useState<'home'|'board'|'month'|'journal'|'study'|'xp'|'fitness'|'skills'|'languages'|'discoveries'>('home');
@@ -60,6 +61,8 @@ function App(){
  const [journalPanel,setJournalPanel]=useState<'add'|'style'|'layers'>('add');
  const journalCanvas=useRef<HTMLDivElement>(null);
  const [menuOpen,setMenuOpen]=useState(false);
+ const [storageFull,setStorageFull]=useState(false);
+ useEffect(()=>{const f=()=>setStorageFull(true);window.addEventListener('mission-storage-full',f);return()=>window.removeEventListener('mission-storage-full',f)},[]);
  const [view,setView]=useState<'today'|'week'|'year'>('today'); const [filmStep,setFilmStep]=useState(0);
  const [day,setDay]=useState(1); const [xp,setXp]=useState(()=>Number(localStorage.getItem('mission-total-xp')||20)); const [claimed,setClaimed]=useState(false);
  useEffect(()=>{const update=(e:Event)=>{const value=(e as CustomEvent<number>).detail;setXp(Number(value)||20)};window.addEventListener('mission-xp-update',update);return()=>window.removeEventListener('mission-xp-update',update)},[]);
@@ -98,7 +101,7 @@ function App(){
  const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
  const discoveries=[{title:'The ticket with a second message',question:'There is a tiny note on the back of this ticket. What would you want a stranger visiting this museum to discover?'},{title:'The map that does not quite match',question:'A mark on the map points somewhere unexpected. If you could add one secret place to your own year, what would it be?'},{title:'A postcard left on the bench',question:'Someone left a postcard here but never sent it. What small moment from your life would you put on a postcard?'},{title:'The detail inside the painting',question:'Most visitors miss the smallest detail. What is something people often overlook about you?'},{title:'Something tucked into the leaves',question:'A little token has been hidden here. What ordinary object holds an unexpectedly big memory for you?'},{title:'The note on the noticeboard',question:'Among the announcements is a message meant for whoever finds it. What reminder would you leave for a future visitor?'},{title:'The souvenir that is not for sale',question:'This object has a story that cannot be bought. What experience would you keep even if you could not take a photograph of it?'},{title:'The clock is a little unusual',question:'The clock seems to be keeping a different kind of time. What would you like to spend more time noticing?'}];
  const isMonthUnlocked=(_i:number)=>true;
- const saveGalleryEntries=(next:typeof galleryEntries)=>{setGalleryEntries(next);localStorage.setItem('mission-monthly-exhibitions',JSON.stringify(next))};
+ const saveGalleryEntries=(next:typeof galleryEntries)=>{setGalleryEntries(next);safeSet('mission-monthly-exhibitions',JSON.stringify(next))};
  const addGalleryEntry=()=>{if(!galleryDraft.trim()&&!galleryPhoto)return;const key=monthNames[gallerySelected??0];const next=[...(galleryEntries[key]||[]),{kind:galleryAddKind,content:galleryDraft.trim(),...(galleryPhoto?{image:galleryPhoto}:{})}];saveGalleryEntries({...galleryEntries,[key]:next});setGalleryDraft('');setGalleryPhoto('')};
  const addGalleryPhoto=(file?:File)=>{if(!file)return;const reader=new FileReader();reader.onload=()=>setGalleryPhoto(String(reader.result));reader.readAsDataURL(file)};
  const moveGallery=(direction:number)=>setGalleryPosition(p=>Math.max(-1450,Math.min(1450,p+direction*180)));
@@ -108,10 +111,9 @@ function App(){
  const [resize,setResize]=useState<{id:string;startX:number;startY:number;startW:number;startH:number}|null>(null);
  const [sync,setSync]=useState<'local'|'offline'|'synced'>('local');
  const canvas=useRef<HTMLDivElement>(null);
- useEffect(()=>{localStorage.setItem('mission-board',JSON.stringify(items));setSync(navigator.onLine?'local':'offline')},[items]);
+ useEffect(()=>{safeSet('mission-board',JSON.stringify(items));setSync(navigator.onLine?'local':'offline')},[items]);
  useEffect(()=>{localStorage.setItem('mission-journal-text',journalText)},[journalText]);
- useEffect(()=>{localStorage.setItem('mission-journal-pieces',JSON.stringify(journalPieces))},[journalPieces]);
- useEffect(()=>{localStorage.setItem('mission-journal-strokes',JSON.stringify(journalStrokes))},[journalStrokes]);
+ useEffect(()=>{safeSet('mission-journal-pieces',JSON.stringify(journalPieces))},[journalPieces]);
  useEffect(()=>{localStorage.setItem('mission-journal-strokes',JSON.stringify(journalStrokes))},[journalStrokes]);
  useEffect(()=>{localStorage.setItem('mission-reflection',reflection);setSync(navigator.onLine?'local':'offline')},[reflection]);
  useEffect(()=>{const online=()=>setSync('local');const offline=()=>setSync('offline');window.addEventListener('online',online);window.addEventListener('offline',offline);return()=>{window.removeEventListener('online',online);window.removeEventListener('offline',offline)}},[]);
@@ -149,11 +151,12 @@ function App(){
  const nextEvent=importantEvents.filter(e=>e.date).map(e=>({title:e.title,d:daysTo(e.date)})).filter(e=>e.d>=0).sort((a,b)=>a.d-b.d)[0];
  const levelTag=view==='today'?(claimed?'Quest cleared. Rest is allowed.':day===1?'New save file':`Day ${day}, still going`):view==='week'?(nextEvent&&nextEvent.d<=30?`Boss fight in ${nextEvent.d} ${nextEvent.d===1?'day':'days'}`:'A steady week'):`Chapter ${Math.min(12,Math.ceil(day/31))} of 12`;
  const cardText=view==='today'?(claimed?'Card claimed. The quest is done, so the rest of today is bonus time.':nextEvent?`${nextEvent.title} is ${nextEvent.d===0?'today':nextEvent.d===1?'tomorrow':nextEvent.d+' days away'}. Quest for today: one focused hour, then stop.`:daily[(day-1)%daily.length]):view==='week'?'This week: three focused sessions and one long walk. Small quests add up.':'One language, one 10K, one first app. Pick the next card when you are ready.';
- const level=Math.min(LEVELS.length,Math.floor(xp/100)+1); const inLevel=level===LEVELS.length?Math.min(100,xp-(LEVELS.length-1)*100):xp%100;
+ const {level,inLevel}=levelFor(xp);
  const dateLabel=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const frameTitle=FRAMES[((filmStep%FRAMES.length)+FRAMES.length)%FRAMES.length].title;
  return <div className="app">
   <header className="topbar"><button className="brand" aria-label="Mission 2027, home" onClick={()=>setPage('home')}><span>Mission</span><b>2027</b></button><nav><button className={page==='home'?'active':''} onClick={()=>setPage('home')}>Home</button><button className={page==='board'?'active':''} onClick={()=>setPage('board')}>Someday, Somehow</button><button className={page==='month'?'active':''} onClick={()=>setPage('month')}>Month by Month</button></nav><div className="sync"><span className={sync==='offline'?'offline':''}>{sync==='offline'?<CloudOff size={14}/>:<Cloud size={14}/>}</span>{sync==='offline'?'Saved on device':sync==='synced'?'Synced':'Local save'}</div><div className="menu-wrap"><button className="menu" aria-label="Open navigation menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?<X size={19}/>:<Menu size={19}/>}</button>{menuOpen&&<div className="menu-dropdown"><p className="menu-label">YOUR PAGES</p><button className={page==='home'?'current':''} onClick={()=>{setPage('home');setMenuOpen(false)}}>Home</button><button className={page==='board'?'current':''} onClick={()=>{setPage('board');setMenuOpen(false)}}>Someday, Somehow</button><button className={page==='month'?'current':''} onClick={()=>{setPage('month');setMenuOpen(false)}}>Month by Month</button><button className={page==='journal'?'current':''} onClick={()=>{setPage('journal');setMenuOpen(false)}}>Dear Me</button><button className={page==='study'?'current':''} onClick={()=>{setPage('study');setMenuOpen(false)}}>Nerd Alert!</button><button className={page==='xp'?'current':''} onClick={()=>{setPage('xp');setMenuOpen(false)}}>XP & Expenses</button><button className={page==='fitness'?'current':''} onClick={()=>{setPage('fitness');setMenuOpen(false)}}>Get Stronger</button><button className={page==='skills'?'current':''} onClick={()=>{setPage('skills');setMenuOpen(false)}}>Skilled Up</button><button className={page==='languages'?'current':''} onClick={()=>{setPage('languages');setMenuOpen(false)}}>Let’s Be Multilingual</button><button className={page==='discoveries'?'current':''} onClick={()=>{setPage('discoveries');setMenuOpen(false)}}>Beyond the Books</button></div>}</div></header>
+  {storageFull&&<div className="storage-warn" role="alert"><span>Your browser's storage is full, so the latest photo was not saved. Remove a few photos to make room.</span><button onClick={()=>setStorageFull(false)} aria-label="Dismiss"><X size={14}/></button></div>}
   {page==='home'&&<main className="home">
    <div className="home-top"><div><p className="eyebrow">{dateLabel}</p></div><div className="tabs" role="group" aria-label="View"><i className="tab-pill" aria-hidden="true" style={{transform:`translateX(${['today','week','year'].indexOf(view)*100}%)`}}/>{(['today','week','year'] as const).map(v=><button key={v} className={view===v?'chosen':''} aria-pressed={view===v} onClick={()=>setView(v)}>{v[0].toUpperCase()+v.slice(1)}</button>)}</div></div>
    <div className="level"><div className="level-mark">LVL <b>{level}</b></div><div className="level-body"><div><b>{LEVELS[level-1]}</b><span>{inLevel} / 100 XP</span></div><div className="track notched"><i style={{width:`${inLevel}%`}}/></div><p className="level-tag">{levelTag}</p></div></div>

@@ -1,4 +1,6 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
+import {XP_PER_LEVEL,levelFor,readTotalXp} from './levels';
+import {safeSet} from './store';
 import {Clock3,Wallet,Plus,Trash2,BookOpen,Brain,Monitor,Coins,CalendarDays} from 'lucide-react';
 
 type Entry={id:string;date:string;kind:'time'|'money';category:string;amount:number;note:string};
@@ -12,6 +14,9 @@ const mins=(n:number)=>Math.floor(n/60)+'h '+(n%60)+'m';
 const readEntries=():Entry[]=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}};
 export default function XPTracker(){
  const [entries,setEntries]=useState<Entry[]>(readEntries);
+ const [xp,setXp]=useState(readTotalXp);
+ useEffect(()=>{const f=(e:Event)=>setXp(Number((e as CustomEvent<number>).detail)||readTotalXp());window.addEventListener('mission-xp-update',f);return()=>window.removeEventListener('mission-xp-update',f)},[]);
+ const award=(n:number)=>{if(n<=0)return;const next=readTotalXp()+n;safeSet('mission-total-xp',String(next));setXp(next);window.dispatchEvent(new CustomEvent('mission-xp-update',{detail:next}))};
  const [kind,setKind]=useState<'time'|'money'>('time');
  const [category,setCategory]=useState('Study');
  const [amount,setAmount]=useState('30');
@@ -21,9 +26,9 @@ export default function XPTracker(){
  const [studyGoal,setStudyGoal]=useState(()=>Number(localStorage.getItem('mission-study-goal')||360));
  const [screenLimit,setScreenLimit]=useState(()=>Number(localStorage.getItem('mission-screen-limit')||120));
  const [editingGoals,setEditingGoals]=useState(false);
- const save=(next:Entry[])=>{setEntries(next);localStorage.setItem(KEY,JSON.stringify(next))};
+ const save=(next:Entry[])=>{setEntries(next);safeSet(KEY,JSON.stringify(next))};
  const changeKind=(next:'time'|'money')=>{setKind(next);setCategory(next==='time'?'Study':'Food');setAmount(next==='time'?'30':'100')};
- const add=()=>{const value=Number(amount);if(!value||value<1)return;save([...entries,{id:crypto.randomUUID(),date,kind,category,amount:value,note:note.trim()}]);setNote('')};
+ const add=()=>{const value=Number(amount);if(!value||value<1)return;if(kind==='time')award(Math.floor(value/30)*(xpRate[category]||2));save([...entries,{id:crypto.randomUUID(),date,kind,category,amount:value,note:note.trim()}]);setNote('')};
  const remove=(id:string)=>save(entries.filter(e=>e.id!==id));
  const start=new Date();start.setHours(0,0,0,0);
  const rangeStart=new Date(start);if(period==='week')rangeStart.setDate(start.getDate()-6);if(period==='month')rangeStart.setDate(1);
@@ -36,8 +41,7 @@ export default function XPTracker(){
  const totalMinutes=timeToday.reduce((a,e)=>a+e.amount,0);
  const spent=visible.filter(e=>e.kind==='money'&&e.category!=='Savings').reduce((a,e)=>a+e.amount,0);
  const saved=visible.filter(e=>e.kind==='money'&&e.category==='Savings').reduce((a,e)=>a+e.amount,0);
- const xp=entries.filter(e=>e.kind==='time').reduce((a,e)=>a+Math.floor(e.amount/30)*(xpRate[e.category]||2),0);
- const level=Math.floor(xp/250)+1,levelXP=xp%250;
+ const {level,inLevel:levelXP,name:levelName}=levelFor(xp);
  const logs=visible.slice().sort((a,b)=>b.date.localeCompare(a.date));
  const dayCount=period==='today'?1:period==='week'?7:start.getDate();
  const days=Array.from({length:dayCount},(_,i)=>{const d=new Date(start);d.setDate(period==='today'?start.getDate():period==='week'?start.getDate()-6+i:i+1);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return {key,label:period==='month'?String(d.getDate()):d.toLocaleDateString('en-IN',{weekday:'short'}),value:entries.filter(e=>e.date===key&&e.kind==='time'&&e.category==='Study').reduce((a,e)=>a+e.amount,0)}});
@@ -46,8 +50,8 @@ export default function XPTracker(){
  const screenPercent=Math.min(100,Math.round(screenToday/Math.max(1,screenLimit)*100));
  const currency=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
  return <main className="xp-page">
-  <header className="xp-heading"><div><span>YOUR YEAR, IN MOTION</span><h1>XP & Expenses</h1><p>Track the time you spend, the things you do, and where your money goes.</p></div><div className="xp-level-stamp"><span>LEVEL</span><b>{level}</b><small>{xp.toLocaleString('en-IN')} TOTAL XP</small></div></header>
-  <section className="xp-level-card"><div className="xp-level-top"><div><span className="xp-kicker">CURRENT LEVEL · {level}</span><h2>Progress is made of little things.</h2></div><strong>{levelXP}<small> / 250 XP</small></strong></div><div className="xp-progress"><i style={{width:(levelXP/250*100)+'%'}}/></div><p>Earn XP by logging focused study, reading, skills, movement and creative time. Rest counts too; screen time simply doesn't generate XP.</p></section>
+  <header className="xp-heading"><div><span>YOUR YEAR, IN MOTION</span><h1>XP & Expenses</h1><p>Track the time you spend, the things you do, and where your money goes.</p></div><div className="xp-level-stamp"><span>LVL</span><b>{level}</b><small>{xp.toLocaleString('en-IN')} XP</small></div></header>
+  <section className="xp-level-card"><div className="xp-level-top"><div><span className="xp-kicker">CURRENT LEVEL · {level}</span><h2>{levelName}</h2></div><strong>{levelXP}<small> / {XP_PER_LEVEL} XP</small></strong></div><div className="xp-progress"><i style={{width:(levelXP/XP_PER_LEVEL*100)+'%'}}/></div><p>Earn XP by logging focused study, reading, skills, movement and creative time. Rest counts too; screen time simply doesn't generate XP.</p></section>
   <div className="xp-period"><div><span className="xp-kicker">YOUR DASHBOARD</span><h2>A closer look</h2></div><div className="xp-period-tabs">{(['today','week','month'] as const).map(p=><button key={p} className={period===p?'active':''} onClick={()=>setPeriod(p)}>{p==='today'?'Today':p==='week'?'7 days':'This month'}</button>)}</div></div>
   <section className="xp-stat-grid">
    <article className="xp-stat"><span><Clock3 size={16}/> TIME LOGGED</span><b>{mins(period==='today'?totalMinutes:visible.filter(e=>e.kind==='time').reduce((a,e)=>a+e.amount,0))}</b><small>Across your activities</small></article>
