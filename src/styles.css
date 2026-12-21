@@ -1066,3 +1066,71 @@
  .game-skill-orbit-node.root-node{width:102px;min-height:88px}
  .game-skill-constellation:before{font-size:7px}
 }
+
+
+/* GET STRONGER — expedition field guide */
+.game-hub-fitness{--fitness-ink:#211815;--fitness-paper:#f0e2c7;--fitness-red:#7a2528;--fitness-blue:#a5bcd6}
+.game-hub-fitness .game-hub-hero{display:none}
+.game-hub-fitness .game-hub-tabs{margin-top:18px}
+.game-hub-fitness .game-hub-overview{display:none}
+.game-hub-fitness .game-hub-content{padding-top:0}
+.fitness-cover{position:relative;display:grid;grid-template-columns:1.08fr .92fr;min-height:340px;overflow:hidden;background:#e9dcc1;color:#2c201a;border:1px solid #b69a71;box-shadow:5px 7px 0 #09060555}
+.fitness-cover-copy{position:relative;z-index:2;padding:30px 34px 24px;background:repeating-linear-gradient(0deg,transparent 0 5px,#644b2c08 5px 6px),linear-gradient(110deg,#f2e6ce,#e2d0ae)}
+.fitness-overline,.fitness-cover-title small,.fitness-cover-stats span,.fitness-section-heading>div>span,.fitness-card-index,.fitness-card-action,.fitness-logbook-head>div>span,.fitness-logbook-number>span,.fitness-logbook-stamp span,.fitness-recent-heading,.fitness-recent-date,.fitness-recent-row>span,.fitness-recent-row em,.fitness-recent-row button,.fitness-first-note>span{font:8px 'DM Mono',monospace;letter-spacing:.12em}
+.fitness-overline{color:#795c43}
+.fitness-cover-title{margin:27px 0 13px}
+.fitness-cover-title small{color:#8a6b4c}
+.fitness-cover-title h2{font:clamp(43px,6vw,76px)/.82 'Playfair Display',serif;letter-spacing:-.055em;margin:12px 0;color:#351c19}
+.fitness-cover-title h2 em{font-style:italic;color:#7a2528}
+.fitness-cover-copy>p{max-width:390px;font:13px/1.7 'DM Sans',sans-serif;color:#66503d}
+.fitness-cover-stats{display:flex;gap:27px;margin-top:26px;padding-top:15px;border-top:1px solid #9b805e66}
+.fitness-cover-stats span{display:flex;flex-direction:column;gap:5px;color:#7d6249}
+.fitness-cover-stats b{font:22px 'Playfair Display';color:#3a241c;letter-spacing:0}
+.fitness-cover-art{position:relative;overflow:hidden;min-height:340px;background:radial-gradient(ellipse at 50% 48%,#d7b987 0 13%,transparent 13.5%),repeating-radial-gradient(ellipse at 50% 48%,transparent 0 27px,#f0dfc51a 28px 29px,transparent 30px 51px),linear-gradient(145deg,#641e25,#351b19 68%,#211815)}
+.fitness-sun{position:absolute;width:210px;height:210px;left:50%;top:48%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#f3dfb9 0 43%,#d0a76f 44% 45%,transparent 46%);box-shadow:0 0 0 15px #e6c38c10,0 0 0 31px #e6c38c0a}
+.fitness-orbit{position:absolute;left:50%;top:48%;width:300px;height:118px;border:1px solid #e8d2a56b;border-radius:50%;transform:translate(-50%,-50%) rotate(-32deg)}
+.fitness-orbit.orbit-two{width:350px;height:155px;transform:translate(-50%,-50%) rotate(48deg);border-color:#a5bcd66b}
+.fitness-art-number{position:absolute;right:24px;top:18px;font:italic 70px 'Playfair Display';color:#f0dfc61b}
+.fitness-art-label{position:absolute;left:25px;bottom:22px;font:italic 19px/1.12 'Playfair Display';letter-spacing:.04em;color:#f1dfc1}
+.fitness-art-line{position:absolute;right:27px;bottom:27px;width:72px;height:1px;background:#e5c997}
+.fitness-section-heading,.fitness-logbook-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:30px 0 14px}
+.fitness-section-heading>div>span,.fitness-logbook-head>div>span{color:#a5bcd6}
+.fitness-section-heading h2,.fitness-logbook-head h2{font:26px 'Playfair Display';margin:6px 0 0;color:#f0dfc6}
+.fitness-add-quest{display:flex;align-items:center;gap:7px;padding:10px 13px;background:#f0dfc6;border:1px solid #c4a77a;color:#2b1b17;font:8px 'DM Mono';letter-spacing:.07em}
+.fitness-quest-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fitness-quest-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:260px;padding:18px 17px 15px;text-align:left;overflow:hidden;border:1px solid #b99a70;box-shadow:3px 5px 0 #09060566;transition:transform .18s,box-shadow .18s}
+.fitness-quest-card:hover{transform:translateY(-4px);box-shadow:4px 9px 0 #09060566}
+.quest-card-red{background:repeating-linear-gradient(135deg,#fff0 0 8px,#ffffff0b 8px 9px),linear-gradient(145deg,#7a2528,#4b1b1a);color:#f2e4ca}
+.quest-card-blue{background:repeating-linear-gradient(0deg,#fff0 0 6px,#243c500c 6px 7px),linear-gradient(145deg,#c2d0dc,#819db7);color:#1e2d39}
+.quest-card-gold{background:repeating-linear-gradient(45deg,#fff0 0 7px,#6e4a160a 7px 8px),linear-gradient(145deg,#ead6ad,#c3a575);color:#39291d}
+.fitness-card-index{opacity:.75}
+.fitness-card-symbol{display:grid;place-items:center;width:49px;height:49px;margin:22px 0 12px;border:1px solid currentColor;border-radius:50%}
+.fitness-quest-card h3{position:relative;z-index:1;font:26px/1.02 'Playfair Display';margin:0 0 8px;letter-spacing:-.025em}
+.fitness-quest-card p{position:relative;z-index:1;font:11px/1.5 'DM Sans';max-width:190px;opacity:.82;margin:0 0 18px}
+.fitness-card-action{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:11px;border-top:1px solid currentColor;width:100%}
+.fitness-card-watermark{position:absolute;right:10px;bottom:20px;font:italic 120px 'Playfair Display';opacity:.08;line-height:1}
+.fitness-logbook{margin-top:27px;padding:19px 21px 22px;background:#241814;border:1px solid #70513b;box-shadow:inset 0 0 0 5px #ffffff05}
+.fitness-logbook-head{margin:0 0 17px;align-items:center}
+.fitness-logbook-head h2{font-size:23px}
+.fitness-logbook-head>button{display:flex;align-items:center;gap:4px;background:none;border:0;color:#d8c19c;font:8px 'DM Mono';letter-spacing:.06em}
+.fitness-logbook-body{display:grid;grid-template-columns:105px 1fr 100px;gap:18px;align-items:center;padding:18px;background:#e9dcc1;color:#2b1b17;border:1px solid #b99a70}
+.fitness-logbook-number{display:flex;align-items:center;gap:8px;border-right:1px solid #9e805c;padding-right:13px}
+.fitness-logbook-number>b{font:39px 'Playfair Display';color:#7a2528}
+.fitness-logbook-number>span{font-size:7px;color:#795e43;line-height:1.5}
+.fitness-logbook-copy p{font:12px/1.55 'DM Sans';color:#5d4938;margin:0 0 12px}
+.fitness-logbook-track{height:5px;background:#c7b28e;overflow:hidden}
+.fitness-logbook-track i{display:block;height:100%;background:#7a2528;transition:width .3s}
+.fitness-logbook-copy small{display:block;margin-top:7px;font:8px 'DM Mono';color:#80664c}
+.fitness-logbook-stamp{display:flex;flex-direction:column;align-items:center;gap:7px;color:#7a2528;text-align:center}
+.fitness-logbook-stamp span{font-size:7px;line-height:1.5}
+.fitness-recent-heading{display:flex;justify-content:space-between;gap:10px;margin:25px 0 10px;color:#a5bcd6}
+.fitness-recent-list{border-top:1px solid #72553e}
+.fitness-recent-row{display:grid;grid-template-columns:100px minmax(100px,1fr) 100px 100px 65px;align-items:center;gap:12px;padding:13px 8px;border-bottom:1px solid #ffffff17}
+.fitness-recent-row>b{font:16px 'Playfair Display';color:#f0dfc6}
+.fitness-recent-row>span{color:#a9947b;font-size:8px}
+.fitness-recent-row em{font-style:normal;color:#a5bcd6;font-size:7px}
+.fitness-recent-row button{display:flex;align-items:center;justify-content:flex-end;gap:3px;background:none;border:0;color:#d8c19c;font-size:7px}
+.fitness-first-note{padding:20px;border:1px dashed #81664b;background:#211613}
+.fitness-first-note>span{color:#a5bcd6}.fitness-first-note p{font:italic 16px/1.5 'Playfair Display';color:#cbb99e;max-width:540px}
+@media(max-width:760px){.fitness-cover{grid-template-columns:1fr .7fr}.fitness-cover-copy{padding:24px}.fitness-quest-grid{grid-template-columns:1fr 1fr}.fitness-quest-card:last-child{grid-column:1/-1}.fitness-logbook-body{grid-template-columns:90px 1fr}.fitness-logbook-stamp{display:none}.fitness-recent-row{grid-template-columns:75px 1fr 70px}.fitness-recent-row>span:nth-of-type(2){display:none}.fitness-recent-row em{display:none}}
+@media(max-width:520px){.fitness-cover{grid-template-columns:1fr}.fitness-cover-art{min-height:190px}.fitness-cover-copy{padding:22px}.fitness-cover-title h2{font-size:54px}.fitness-quest-grid{grid-template-columns:1fr}.fitness-quest-card:last-child{grid-column:auto;min-height:220px}.fitness-section-heading{align-items:flex-start;flex-direction:column}.fitness-logbook-body{grid-template-columns:1fr;gap:12px}.fitness-logbook-number{border:0;border-bottom:1px solid #9e805c;padding:0 0 9px}.fitness-recent-row{grid-template-columns:65px 1fr 55px;gap:7px}.fitness-recent-row>b{font-size:14px}.fitness-recent-row button{font-size:0}}
