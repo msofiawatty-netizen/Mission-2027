@@ -3131,27 +3131,32 @@ body,
 }
 
 
-/* Claim-controlled layout: centre the card against the viewport, then reveal the side panels on claim. */
-@media (min-width: 761px) {
+/* Claim-controlled layout: centre the card by centring its fixed-width stage, not by guessing page padding. */
+@media (min-width: 1231px) {
   .quest-priority-layout {
+    display: block;
     position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1173px;
+    max-width: none;
+    margin: 0;
     isolation: isolate;
   }
   .quest-priority-layout .quest-wrap {
     position: relative;
     z-index: 2;
-    left: calc((100vw - 845px) / 2 - max((100vw - 1050px) / 2, 0px) - 28px);
+    left: 164px;
     width: 845px;
     max-width: 845px;
     min-width: 845px;
+    margin: 0;
     transform: none;
     transition: left .85s cubic-bezier(.2,.75,.2,1);
     animation: none !important;
     will-change: left;
   }
-  .quest-priority-layout.is-revealed .quest-wrap {
-    left: 0;
-  }
+  .quest-priority-layout.is-revealed .quest-wrap { left: 0; }
   .quest-priority-layout .quest {
     width: 845px;
     min-width: 845px;
@@ -3159,8 +3164,11 @@ body,
     box-sizing: border-box;
   }
   .quest-priority-layout .homepage-side-stack {
-    position: relative;
+    position: absolute;
     z-index: 1;
+    top: 0;
+    left: 873px;
+    width: 300px;
     opacity: 0;
     transform: translateX(-328px);
     pointer-events: none;
@@ -3173,6 +3181,38 @@ body,
     transform: translateX(0);
     pointer-events: auto;
     transition-delay: .05s, .2s;
+  }
+}
+@media (min-width: 761px) and (max-width: 1230px) {
+  .quest-priority-layout {
+    display: block;
+    position: relative;
+    width: min(845px, calc(100vw - 56px));
+    max-width: none;
+    margin: 0 auto;
+    left: auto;
+    transform: none;
+  }
+  .quest-priority-layout .quest-wrap {
+    position: relative;
+    left: 0;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    transform: none;
+    animation: none !important;
+  }
+  .quest-priority-layout .quest { width: 100%; min-width: 0; }
+  .quest-priority-layout .homepage-side-stack {
+    position: relative;
+    width: 100%;
+    margin-top: 16px;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    animation: none !important;
+    transition: none;
   }
 }
 @media (max-width: 760px) {
@@ -3192,7 +3232,5 @@ body,
 }
 @media (prefers-reduced-motion: reduce) {
   .quest-priority-layout .quest-wrap,
-  .quest-priority-layout .homepage-side-stack {
-    transition: none !important;
-  }
+  .quest-priority-layout .homepage-side-stack { transition: none !important; }
 }
