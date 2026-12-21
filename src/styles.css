@@ -1368,3 +1368,66 @@
 .journal-piece.photo.photo-style-polaroid img{height:100%;min-height:0;object-fit:cover}
 .journal-piece.photo.photo-style-taped{padding:0!important;background:transparent!important;aspect-ratio:auto!important;box-shadow:0 7px 16px #100a0840}
 .journal-piece.photo.photo-style-taped img{height:100%;min-height:0;object-fit:cover}
+
+
+/* Vision Board — scrapbook studio treatment, matching Dear Me's editor */
+.board-page{max-width:1600px;padding:clamp(18px,2.2vw,30px) clamp(14px,2.5vw,36px) 48px}
+.board-header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:0 2px 17px;border-bottom:1px solid #594036;margin-bottom:18px}
+.board-header h1{font:clamp(32px,3.2vw,43px)/1.05 'Playfair Display',serif;color:var(--cream);letter-spacing:-.025em}
+.board-header p{color:#b9aa9d;font:12px 'DM Sans';letter-spacing:.02em}
+.board-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.board-actions .tool,.board-actions label.tool{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;background:#2b1d18;border:1px solid #684b3d;color:#e7d8c1;font:10px 'DM Mono';cursor:pointer}
+.board-actions .tool:hover,.board-actions label.tool:hover{background:#493027;border-color:#a58a66}
+.board-actions .board-edit-trigger{background:#4d0e12;border-color:#86504b;color:#f5efc6}
+.vision-settings{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:14px 16px;background:#2b1d18;border:1px solid #594036;box-shadow:inset 0 1px #ffffff08}
+.vision-settings label{min-width:125px;color:#cbbda9;font:9px 'DM Mono';letter-spacing:.1em}
+.vision-settings select{min-height:37px;border-radius:2px;background:#211612;border:1px solid #60453b;color:#f5efc6;font:11px 'DM Sans'}
+.vision-settings input[type=color]{height:37px;width:48px;border:1px solid #60453b;background:#211612;padding:4px}
+.vision-zoom{padding:5px 8px;background:#211612;border:1px solid #594036}
+.vision-decoration-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:13px 15px;background:#2b1d18;border:1px solid #594036}
+.vision-decoration-tools>span{width:100%;font:9px 'DM Mono';letter-spacing:.15em;color:#a5bcd6}
+.vision-decoration-tools .decor-choice{width:43px;height:46px;border:1px solid #60453b;background:#382720;color:#f5efc6;border-radius:2px;transition:transform .15s,background .15s}
+.vision-decoration-tools .decor-choice:hover{transform:translateY(-3px) rotate(-2deg);background:#594036}
+.vision-decoration-tools small{flex:1 1 180px;color:#b9aa9d;font:10px/1.5 'DM Sans'}
+.vision-board-frame{width:min(100%,1050px);margin:20px auto 0;padding:15px;background:#3a2921;box-shadow:0 18px 48px #100a0877,inset 0 0 0 1px #a58a6644}
+.vision-board-frame.frame-none{background:#2b1d18;padding:10px;box-shadow:0 15px 40px #100a0866}
+.vision-board-frame.frame-wood,.vision-board-frame.frame-walnut{padding:18px}
+.vision-board-viewport{background:#e8dfc8;border:1px solid #b9a486;box-shadow:inset 0 0 0 5px #ffffff22}
+.vision-canvas{background-color:#e8dfc8}
+.vision-canvas.pattern-paper{background-image:radial-gradient(#8d786733 .7px,transparent .7px),linear-gradient(90deg,#ffffff1c,transparent 45%,#4a2e2708)!important;background-size:13px 13px,100% 100%}
+.vision-canvas.pattern-linen{background-color:#e9e0ce!important;background-image:repeating-linear-gradient(0deg,#6c513b0a 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,#6c513b0a 0 1px,transparent 1px 4px)!important}
+.vision-canvas.pattern-stripes{background-color:#f0e7d5!important;background-image:repeating-linear-gradient(135deg,transparent 0 24px,#8c6e4c12 24px 26px)!important}
+.vision-canvas .piece.note{box-shadow:0 7px 16px #23181533}
+.vision-canvas .piece.quote{filter:drop-shadow(0 5px 8px #23181522)}
+.vision-board-frame.is-editing{outline:1px solid #a58a6680;outline-offset:5px}
+.board-editor{margin:15px auto 0;max-width:1050px;background:#2b1d18;border:1px solid #594036}
+.board-editor .editor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #594036}
+.board-editor .editor-heading>span{font:9px 'DM Mono';letter-spacing:.14em;color:#a5bcd6}
+.board-editor .editor-heading small{color:#b9aa9d;font:10px 'DM Sans'}
+.board-editor .editor-controls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:14px 16px}
+.board-editor .editor-controls label{display:flex;flex-direction:column;gap:7px;color:#cbbda9;font:9px 'DM Mono';letter-spacing:.08em;min-width:145px}
+.board-editor .editor-controls input:not([type=range]),.board-editor .editor-controls select{min-height:36px;padding:8px;background:#211612;border:1px solid #60453b;color:#f5efc6}
+.board-editor .editor-controls input[type=range]{accent-color:#a5bcd6}
+.board-editor .editor-buttons{display:flex;gap:7px}
+.board-editor .editor-buttons .tool{padding:9px 13px;background:#382720;border:1px solid #684b3d;color:#f5efc6}
+.board-editor .editor-buttons .danger{background:#4d0e12}
+.board-editor .editor-hint{padding:14px 16px;color:#b9aa9d;font:11px 'DM Sans'}
+.canvas-foot{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;color:#b9aa9d;font:9px 'DM Mono';letter-spacing:.03em}
+@media(max-width:760px){
+ .board-page{padding:18px 12px 36px}
+ .board-header{align-items:flex-start;flex-direction:column;padding-bottom:13px}
+ .board-actions{width:100%}
+ .board-actions .tool,.board-actions label.tool{flex:1 1 auto;justify-content:center}
+ .vision-settings{padding:11px;gap:9px}
+ .vision-settings label{flex:1 1 42%;min-width:0}
+ .vision-zoom{width:100%;justify-content:center;margin:2px 0 0}
+ .vision-decoration-tools{gap:6px;padding:11px}
+ .vision-decoration-tools .decor-choice{width:39px;height:41px}
+ .vision-decoration-tools small{flex-basis:100%}
+ .vision-board-frame{margin-top:13px;padding:8px}
+ .vision-board-frame.frame-wood,.vision-board-frame.frame-walnut{padding:10px}
+ .vision-board-frame.frame-black,.vision-board-frame.frame-white,.vision-board-frame.frame-gold{padding:7px}
+ .board-editor .editor-controls{align-items:stretch}
+ .board-editor .editor-controls label{flex:1 1 42%;min-width:0}
+ .canvas-foot{font-size:8px;text-align:center}
+}
