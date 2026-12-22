@@ -4263,3 +4263,73 @@ body,
 .wk-date-form button[type=submit]{background:#F5EFC6;color:#4D0E12;border-color:#F5EFC6}
 .wk-date-form .danger{border-color:#D9694F;color:#D9694F}
 .wk-add-date{padding:7px 12px;border:1px dashed rgba(165,188,214,.55);border-radius:999px;background:none;color:#A5BCD6;font:600 12px 'DM Sans',sans-serif}
+
+/* ===================== YEAR VIEW ===================== */
+.yr{max-width:1172px;margin:0 auto;display:grid;gap:26px;color:#F5EFC6}
+.yr-mast{position:relative;display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"copy ring cap" "stats stats stats";align-items:center;gap:18px 28px;padding:34px 38px 30px;border-radius:3px;overflow:hidden;background-color:#4A2E27;background-image:repeating-linear-gradient(90deg,rgba(245,239,198,.05) 0 1px,transparent 1px 96px),radial-gradient(rgba(245,239,198,.07) 1px,transparent 1.2px);background-size:auto,9px 9px;box-shadow:8px 8px 0 #231815,0 20px 36px rgba(0,0,0,.4)}
+.yr-mast:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(90deg,#D9694F 0 25%,#E3B04B 25% 50%,#9DB38A 50% 75%,#A5BCD6 75%)}
+.yr-mast-copy{grid-area:copy}
+.yr-mast h1{margin:8px 0 2px;font:800 clamp(70px,10vw,140px)/.9 'Playfair Display',serif;color:transparent;-webkit-text-stroke:2px #F5EFC6;letter-spacing:.01em}
+.yr-mast-copy p{margin:0;font:italic 600 clamp(20px,2.2vw,28px) 'Playfair Display',serif;color:#F5EFC6}
+.yr-ring{grid-area:ring;position:relative;width:150px;height:150px}
+.yr-ring svg{width:100%;height:100%}
+.yr-ring-bg{fill:none;stroke:rgba(245,239,198,.16);stroke-width:12}
+.yr-ring-fg{fill:none;stroke:#E3B04B;stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset .8s}
+.yr-ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.yr-ring b{font:800 36px/1 'Playfair Display',serif}
+.yr-ring span{font:700 9px 'DM Mono',monospace;letter-spacing:.2em;color:#A5BCD6;margin-top:4px}
+.yr-ring-cap{grid-area:cap;margin:0;font:italic 17px/1.4 'Playfair Display',serif;color:rgba(245,239,198,.85)}
+.yr-stats{grid-area:stats;padding-top:16px;border-top:1px dashed rgba(245,239,198,.25);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.yr-stats .yr-lvl{font-size:22px;line-height:1.15;margin-top:8px}
+
+.yr-cal{padding:30px 30px 24px;border-radius:3px;background-color:#2f1f1a;background-image:radial-gradient(rgba(245,239,198,.06) 1px,transparent 1.2px);background-size:8px 8px;box-shadow:8px 8px 0 #231815,0 18px 34px rgba(0,0,0,.3)}
+.yr-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 30px}
+.yr-month h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font:italic 600 19px 'Playfair Display',serif;color:#F5EFC6}
+.yr-month h3 small{font:700 11px 'DM Mono',monospace;color:#E3B04B}
+.yr-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.yr-blank{aspect-ratio:1}
+.yr-dot{aspect-ratio:1;padding:0;border:1px solid rgba(245,239,198,.28);border-radius:50%;background:transparent;transition:transform .15s}
+.yr-dot:hover{transform:scale(1.25)}
+.yr-dot.on{background:#E3B04B;border-color:#E3B04B}
+.yr-dot.ev{box-shadow:0 0 0 2px #2f1f1a,0 0 0 3.5px #A5BCD6}
+.yr-dot.today{background:#F5EFC6;border-color:#F5EFC6;box-shadow:0 0 0 2px #2f1f1a,0 0 0 4px #D9694F}
+.yr-dot.sel{outline:2px solid #A5BCD6;outline-offset:3px}
+.yr-detail{margin-top:24px}
+
+.yr-lower{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:start}
+.yr-flower{position:relative;padding:34px 32px 28px;border-radius:3px;background-color:#F5EFC6;background-image:radial-gradient(rgba(77,14,18,.07) .8px,transparent 1px);background-size:6px 6px;color:#231815;box-shadow:8px 8px 0 #A5BCD6,0 18px 34px rgba(0,0,0,.3)}
+.yr-flower:before{content:"";position:absolute;top:-10px;left:40%;width:92px;height:22px;background:rgba(217,105,79,.75);transform:rotate(-3deg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.yr-flower .weekly-eyebrow{color:#4D0E12}
+.yr-flower h2{margin:6px 0 0;font:italic 700 30px 'Playfair Display',serif;color:#4D0E12}
+.yr-flower-body{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:24px;align-items:center;margin-top:18px}
+.yr-flower-body svg{width:100%;height:auto}
+.yr-flower-body ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.yr-flower-body li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(77,14,18,.25);font:15px 'Playfair Display',serif}
+.yr-flower-body li i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(77,14,18,.5)}
+.yr-flower-body li span{flex:1}
+.yr-flower-body li b{font:700 12px 'DM Mono',monospace;color:#4D0E12}
+.yr-dates{align-self:stretch}
+
+.yr-ladder ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.yr-ladder li{display:grid;gap:6px;align-content:start;padding:10px 8px 12px;border:1px dashed rgba(245,239,198,.3);border-radius:3px;color:rgba(245,239,198,.6);min-height:86px}
+.yr-ladder li b{font:800 22px/1 'Playfair Display',serif}
+.yr-ladder li span{font:italic 12px/1.25 'Playfair Display',serif}
+.yr-ladder li.done{border-style:solid;background:rgba(245,239,198,.1);color:#F5EFC6}
+.yr-ladder li.now{border:2px solid #E3B04B;background:#E3B04B;color:#231815;transform:translateY(-4px);box-shadow:0 8px 0 rgba(0,0,0,.25)}
+
+.yr-note{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 22px;border-radius:12px;background:#4D0E12}
+.yr-note span{font:600 10.5px 'DM Mono',monospace;letter-spacing:.18em;color:#A5BCD6}
+.yr-note p{flex:1;margin:0;font:italic 15px 'Playfair Display',serif;color:rgba(245,239,198,.85)}
+.yr-note button{padding:8px 14px;border:1px solid rgba(245,239,198,.4);background:none;color:#F5EFC6;font:600 10px 'DM Mono',monospace;letter-spacing:.14em}
+
+@media(max-width:1000px){.yr-months{grid-template-columns:repeat(3,minmax(0,1fr))}.yr-lower{grid-template-columns:1fr}.yr-ladder ol{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:700px){
+ .yr-mast{grid-template-columns:auto 1fr;grid-template-areas:"copy copy" "ring cap" "stats stats";padding:28px 22px 24px}
+ .yr-ring{width:112px;height:112px}.yr-ring b{font-size:28px}
+ .yr-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .yr-cal{padding:22px 16px 18px}
+ .yr-months{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
+ .yr-flower{padding:28px 20px 22px}.yr-flower-body{grid-template-columns:1fr}
+ .yr-flower-body svg{max-width:240px;margin:0 auto}
+}
+@media(prefers-reduced-motion:reduce){.yr-dot,.yr-ring-fg{transition:none}}
