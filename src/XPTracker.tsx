@@ -1,5 +1,5 @@
 import {useMemo,useState} from 'react';
-import {ArrowDownRight,ArrowUpRight,BookOpen,CalendarDays,Check,Clock3,Coins,Film,Monitor,Plus,Trash2,Wallet,Zap} from 'lucide-react';
+import {Check,Clock3,Coins,Monitor,Plus,Trash2,Wallet} from 'lucide-react';
 import {readTotalXp} from './levels';
 import {safeSet} from './store';
 
@@ -13,7 +13,7 @@ const money=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency
 const duration=(n:number)=>`${Math.floor(n/60)}h ${String(n%60).padStart(2,'0')}m`;
 const cycleStart=(date:string)=>{const d=new Date(date+'T00:00:00');if(d.getDate()<26)d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-26'};
 const read=<T,>(key:string,fallback:T):T=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
-const activityCategories=['Study','German practice','Personal project','Skill practice','Reading','Movement','Other'];
+const activityCategories=['Study','German practice','Personal project','Skill practice','Reading','Movement','Rest','Meals','Sleep','Other'];
 const platforms=['Instagram','YouTube','Pinterest','Other'];
 export default function XPTracker(){
  const [section,setSection]=useState<Section>('expenses');
@@ -28,7 +28,7 @@ export default function XPTracker(){
  const [expenseSign,setExpenseSign]=useState<'spent'|'earned'>('spent');
  const [showTransfer,setShowTransfer]=useState(false);
  const [transferAmount,setTransferAmount]=useState('');
- const [xp,setXp]=useState(readTotalXp());
+ const [xp,setXp]=useState(readTotalXp());\n const [contentLimit,setContentLimit]=useState(()=>Number(localStorage.getItem('mission-consumption-limit')||120));
  const saveEntries=(next:Entry[])=>{setEntries(next);safeSet(STORE,JSON.stringify(next))};
  const saveTransfers=(next:Transfer[])=>{setTransfers(next);safeSet(TRANSFERS,JSON.stringify(next))};
  const cycle=cycleStart(today());
@@ -43,9 +43,9 @@ export default function XPTracker(){
  const previousBalance=3000+entries.filter(e=>e.section==='expenses'&&cycleStart(e.date)===previousCycle).reduce((n,e)=>n+e.amount,0)-transfers.filter(t=>t.cycle===previousCycle).reduce((n,t)=>n+t.amount,0);
  const activity=entries.filter(e=>e.section==='productivity'&&e.date===today());
  const consumption=entries.filter(e=>e.section==='consumption'&&e.date===today());
- const productiveMinutes=activity.reduce((n,e)=>n+e.amount,0);
+ const productiveMinutes=activity.filter(e=>!['Rest','Meals','Sleep','Other'].includes(e.category)).reduce((n,e)=>n+e.amount,0);
  const consumedMinutes=consumption.reduce((n,e)=>n+e.amount,0);
- const limit=Number(localStorage.getItem('mission-consumption-limit')||120);
+ const limit=contentLimit;
  const todayDeficit=Math.max(0,consumedMinutes-limit)*2;
  const previousRecovery=entries.filter(e=>e.section==='productivity'&&e.category!=='Other').reduce((n,e)=>n+e.amount,0);
  const overageAll=entries.filter(e=>e.section==='consumption').reduce((n,e)=>n+Math.max(0,e.amount-(e.date===today()?limit:limit)),0)*2;
@@ -59,7 +59,7 @@ export default function XPTracker(){
   }else{
    const value=Number(durationInput);if(!Number.isFinite(value)||value<1)return;
    saveEntries([...entries,{id:crypto.randomUUID(),date,section,category,amount:value,note:note.trim(),start}]);
-   if(section==='productivity'&&category!=='Other'){const next=readTotalXp()+Math.floor(value/30)*10;safeSet('mission-total-xp',String(next));setXp(next);window.dispatchEvent(new CustomEvent('mission-xp-update',{detail:next}));}
+   if(section==='productivity'&&category!=='Other'){const next=readTotalXp()+(!['Rest','Meals','Sleep','Other'].includes(category)?Math.floor(value/30)*10:0);safeSet('mission-total-xp',String(next));setXp(next);window.dispatchEvent(new CustomEvent('mission-xp-update',{detail:next}));}
   }
   setNote('');
  };
@@ -72,7 +72,7 @@ export default function XPTracker(){
  const nav=[{id:'expenses' as const,label:'Expenses',sub:'THE LEDGER',icon:Wallet},{id:'productivity' as const,label:'Productivity',sub:'THE DAILY RECORD',icon:Clock3},{id:'consumption' as const,label:'Consumption',sub:'CONTENT & BALANCE',icon:Monitor}];
  return <main className={'xp-page xp-'+section}>
   <header className="xp-heading"><div><span>MISSION 2027 / PERSONAL SYSTEMS</span><h1>XP & Expenses</h1><p>Money, time and attention — kept in their own places.</p></div><div className="xp-level-stamp"><span>PLAYER LEVEL</span><b>{xp.toLocaleString('en-IN')}</b><small>TOTAL XP</small></div></header>
-  <nav className="xp-section-nav">{nav.map(item=>{const Icon=item.icon;return <button key={item.id} className={section===item.id?'active':''} onClick={()=>setSection(item.id)}><Icon size={17}/><span><small>{item.sub}</small><b>{item.label}</b></span></button>})}</nav>
+  <nav className="xp-section-nav">{nav.map(item=>{const Icon=item.icon;return <button key={item.id} className={section===item.id?'active':''} onClick={()=>{setSection(item.id);setCategory(item.id==='expenses'?'Food':item.id==='productivity'?'Study':'Instagram')}}><Icon size={17}/><span><small>{item.sub}</small><b>{item.label}</b></span></button>})}</nav>
   {section==='expenses'&&<div className="xp-expense-layout">
    <section className="xp-ledger-cover"><div><span>PERSONAL ACCOUNTS / 2027</span><h2>Cash book</h2><p>Allowance cycle · 26th to 25th</p></div><div className="xp-ledger-balance"><small>AVAILABLE BALANCE</small><strong>{money(balance)}</strong><span>Opening allowance · ₹3,000</span></div></section>
    <section className="xp-ledger-paper"><div className="xp-ledger-paper-head"><div><span>ACCOUNT REGISTER</span><h2>{new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'})} · CYCLE</h2></div><span>26 — 25</span></div>
@@ -92,7 +92,7 @@ export default function XPTracker(){
    <section className="xp-activity-list"><div className="xp-subhead"><div><span>TODAY'S ENTRIES</span><h2>Activity log</h2></div><b>{duration(productiveMinutes)}</b></div>{activity.length?activity.map(e=><div className="xp-activity-row" key={e.id}><span>{e.start||'—'}</span><b>{e.category}</b><small>{e.note}</small><strong>{duration(e.amount)}</strong><button onClick={()=>remove(e.id)}><Trash2 size={14}/></button></div>):<p className="xp-ledger-empty">No activities logged today yet.</p>}</section>
   </div>}
   {section==='consumption'&&<div className="xp-consumption-layout">
-   <section className="xp-consumption-hero"><div><span>CONTENT CONSUMPTION / ATTENTION BUDGET</span><h2>Know where the scroll goes.</h2><p>Your allowance is a guide, not a judgement. Exceeding it creates a recovery XP deficit.</p></div><div className="xp-consumption-limit"><small>DAILY CONTENT BUDGET</small><b>{duration(limit)}</b><button onClick={()=>{const v=window.prompt('Set daily content allowance in minutes',String(limit));if(v&&Number(v)>0){localStorage.setItem('mission-consumption-limit',String(Math.floor(Number(v))));window.dispatchEvent(new Event('storage'))}}}>EDIT LIMIT</button></div></section>
+   <section className="xp-consumption-hero"><div><span>CONTENT CONSUMPTION / ATTENTION BUDGET</span><h2>Know where the scroll goes.</h2><p>Your allowance is a guide, not a judgement. Exceeding it creates a recovery XP deficit.</p></div><div className="xp-consumption-limit"><small>DAILY CONTENT BUDGET</small><b>{duration(limit)}</b><button onClick={()=>{const v=window.prompt('Set daily content allowance in minutes',String(limit));if(v&&Number(v)>0){const n=Math.floor(Number(v));localStorage.setItem('mission-consumption-limit',String(n));setContentLimit(n)}}}>EDIT LIMIT</button></div></section>
    <section className={'xp-consumption-meter '+(consumedMinutes>limit?'over':'')}><div><span>TODAY'S CONSUMPTION</span><strong>{duration(consumedMinutes)}</strong><small>{consumedMinutes>limit?duration(consumedMinutes-limit)+' OVER YOUR LIMIT':duration(Math.max(0,limit-consumedMinutes))+' REMAINING'}</small></div><div className="xp-meter-track"><i style={{width:Math.min(100,consumedMinutes/Math.max(1,limit)*100)+'%'}}/></div><b className="xp-meter-status">{consumedMinutes>limit?'OVER LIMIT':'WITHIN LIMIT'}</b></section>
    <section className="xp-consumption-form"><div className="xp-subhead"><div><span>CONTENT LOG</span><h2>Record screen time</h2></div></div><div className="xp-entry-form"><label>Platform<select value={category} onChange={e=>setCategory(e.target.value)}>{platforms.map(x=><option key={x}>{x}</option>)}</select></label><label>Duration (minutes)<input type="number" min="1" value={durationInput} onChange={e=>setDurationInput(e.target.value)}/></label><label>Start time<input type="time" value={start} onChange={e=>setStart(e.target.value)}/></label><label>Note<input value={note} onChange={e=>setNote(e.target.value)} placeholder="Optional detail"/></label><button onClick={add}><Plus size={15}/> LOG CONSUMPTION</button></div></section>
    <section className="xp-deficit-panel"><div><span>RECOVERY SYSTEM / 1 : 2 RATIO</span><h2>XP deficit</h2><p>Each minute over your content budget creates 2 deficit XP. Each minute of eligible productive activity clears 1 deficit XP.</p></div><div className="xp-deficit-number"><small>OUTSTANDING DEFICIT</small><b className={deficit>0?'over':''}>{deficit} XP</b><span>{deficit===0?'Balanced — no recovery needed':'Earn recovery XP through eligible activities'}</span></div><div className="xp-deficit-math"><span>Excess consumption <b>+{overageAll*2} XP</b></span><span>Recovery activities <b>−{recoveryAll} XP</b></span></div></section>
