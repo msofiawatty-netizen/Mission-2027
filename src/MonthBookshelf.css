@@ -196,3 +196,98 @@
   .year-library-footer{font-size:7px;letter-spacing:.08em}
 }
 @media(prefers-reduced-motion:reduce){.library-cubby{transition:none}}
+
+
+/* Responsive layout refinements: desktop, tablet, compact phones and landscape */
+.year-library-page{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+}
+.year-library-page *,
+.year-library-page *:before,
+.year-library-page *:after{box-sizing:border-box}
+.year-library-heading,
+.library-room,
+.year-library-footer{width:100%;min-width:0}
+.library-grid{width:100%;min-width:0;align-items:stretch}
+.library-cubby{min-width:0}
+.cubby-books{min-width:0;overflow:hidden}
+.library-volume{flex-shrink:1}
+.month-volume{min-width:0;flex-shrink:1}
+.library-heading-copy{min-width:0}
+.library-heading-copy h1{overflow-wrap:anywhere}
+.library-index{min-width:0}
+.opening-book{max-width:calc(100vw - 32px);max-height:calc(100dvh - 110px)}
+.opening-caption{width:calc(100% - 24px);text-align:center;line-height:1.5}
+
+@media (min-width:1500px){
+  .year-library-page{padding-left:max(76px,calc((100vw - 1500px)/2));padding-right:max(76px,calc((100vw - 1500px)/2))}
+  .library-grid{gap:18px}
+  .library-cubby{height:clamp(245px,17vw,290px);padding:15px 16px 16px}
+  .cubby-books{gap:clamp(8px,.9vw,16px)}
+}
+@media (min-width:701px) and (max-width:1100px){
+  .year-library-page{padding:30px clamp(20px,3.2vw,36px)}
+  .year-library-heading{margin-bottom:26px}
+  .library-heading-copy h1{font-size:clamp(48px,7vw,76px)}
+  .library-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .library-cubby{height:clamp(190px,24vw,235px);padding:11px 10px 13px}
+  .cubby-books{gap:clamp(3px,.6vw,8px)}
+  .month-volume{max-width:31%}
+}
+@media (max-width:700px){
+  .year-library-page{padding:23px 14px 26px;min-height:calc(100dvh - 64px)}
+  .year-library-heading{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;margin-bottom:20px;padding-bottom:15px}
+  .library-heading-copy{min-width:0}
+  .library-overline{font-size:8px;letter-spacing:.13em;padding:6px 8px}
+  .library-heading-copy h1{font-size:clamp(37px,9.5vw,58px);line-height:.94;letter-spacing:-.06em;margin:12px 0 7px}
+  .library-heading-copy p{font-size:12px;line-height:1.4;max-width:34ch}
+  .library-index{align-items:flex-end;padding-left:9px;gap:4px}
+  .library-index span,.library-index small{font-size:6px;letter-spacing:.07em;white-space:nowrap}
+  .library-index b{font-size:clamp(21px,6vw,29px);white-space:nowrap}
+  .library-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .library-cubby{height:clamp(155px,42vw,205px);padding:9px 7px 12px}
+  .cubby-header{height:21px;padding-bottom:6px}
+  .cubby-header span{font-size:7px}
+  .cubby-header b{font-size:7px;letter-spacing:.1em}
+  .cubby-books{height:calc(100% - 21px);gap:clamp(1px,.6vw,4px);padding:6px 0 0}
+  .library-volume{max-width:29%;min-width:0}
+  .month-volume{max-width:29%;flex-basis:var(--book-width)}
+  .volume-title{font-size:6px;letter-spacing:.04em}
+  .month-volume .volume-title{font-size:clamp(6px,1.8vw,8px);letter-spacing:.06em}
+  .volume-number{font-size:6px;bottom:11px}
+  .volume-top-gilt{top:5px}
+  .volume-bottom-gilt{bottom:5px}
+  .cubby-shelf-edge{height:6px}
+  .year-library-footer{margin-top:19px;gap:8px;font-size:6px;letter-spacing:.06em;line-height:1.5}
+}
+@media (max-width:380px){
+  .year-library-page{padding-left:10px;padding-right:10px}
+  .year-library-heading{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  .library-heading-copy h1{font-size:36px}
+  .library-heading-copy p{font-size:11px}
+  .library-index{padding-left:7px}
+  .library-index span,.library-index small{font-size:5px}
+  .library-index b{font-size:20px}
+  .library-grid{gap:7px}
+  .library-cubby{height:155px;padding:8px 5px 11px}
+  .cubby-header b{font-size:6px;letter-spacing:.08em}
+  .cubby-books{gap:1px}
+  .month-volume .volume-title{font-size:6px}
+  .year-library-footer{flex-wrap:wrap}
+}
+@media (max-height:650px) and (min-width:701px){
+  .year-library-page{padding-top:20px;padding-bottom:20px}
+  .year-library-heading{margin-bottom:18px;padding-bottom:14px}
+  .library-cubby{height:clamp(155px,21vh,205px)}
+}
+@media (max-height:560px) and (max-width:700px){
+  .book-opening-stage{padding:12px}
+  .opening-book{width:min(78vw,420px);height:min(62dvh,330px)}
+  .opening-caption{bottom:3%;font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .month-volume.is-selected{animation:none;opacity:0}
+  .book-opening-stage,.opening-book,.opening-front-cover,.turning-sheet{animation:none}
+}
