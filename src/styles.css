@@ -4660,3 +4660,7 @@ body,
 .xp-ledger-add-wrap{gap:12px}
 .xp-ledger-add-wrap>span{font:9px 'DM Mono';letter-spacing:.08em;color:#b9a58b}
 @media(max-width:650px){.xp-ledger-edit-row{grid-template-columns:1fr;gap:3px;padding:8px 0}.xp-ledger-edit-row>input,.xp-ledger-amount-cell>input{padding:9px}.xp-ledger-amount-cell{width:100%}.xp-ledger-row.xp-ledger-head{display:none}}
+
+/* Cashbook add control sits in the ledger's upper-right corner. */
+.xp-ledger-paper-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.xp-ledger-paper-head .xp-ledger-plus{flex:0 0 40px;width:40px;height:40px}
