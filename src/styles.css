@@ -3740,3 +3740,62 @@ body,
  .weekly-calendar-panel{padding:20px 14px}.weekly-days{gap:5px;padding-left:0;padding-right:0}.weekly-day{min-height:88px;padding:9px 2px;gap:7px}.weekly-day b{font-size:25px}.weekly-day-name{font-size:8px}
  .weekly-day-detail{grid-template-columns:1fr;gap:10px;padding:15px 5px 0}.weekly-lower-grid{grid-template-columns:1fr;gap:16px}.weekly-target-panel,.weekly-deadlines-panel{transform:none}.weekly-review-panel{grid-template-columns:1fr;gap:12px;padding:22px 18px}.weekly-save-note{grid-column:1;margin-top:-7px}.weekly-xp-strip{flex-wrap:wrap;gap:10px}.weekly-xp-strip small{flex-basis:100%;order:3}.weekly-xp-strip button{margin-left:auto}
 }
+
+
+/* Remove the repeated ornamental divider beneath page titles. */
+.board-header h1:after,
+.journal-heading h1:after,
+.study-heading h1:after,
+.xp-heading h1:after,
+.game-hub-hero h1:after,
+.library-heading-copy h1:after {
+  content:none !important;
+  display:none !important;
+}
+.board-header{border-bottom:0!important;padding-bottom:0!important}
+
+/* Vision board fits the available screen area while keeping a bounded 4:3 board.
+   Zoom is still a view adjustment; the board's underlying proportions stay fixed. */
+.board-page{min-height:calc(100svh - 72px);padding-top:clamp(12px,1.5vh,20px);padding-bottom:12px}
+.board-header{margin-bottom:12px}
+.board-stage-wrap{min-width:0}
+.vision-board-frame{
+  width:min(100%,calc((100svh - 245px)*1.333333));
+  max-width:none;
+  margin:0 auto;
+}
+.vision-board-viewport{
+  width:100%;
+  aspect-ratio:4/3;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+.vision-canvas{
+  width:100%;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:4/3;
+  transform-origin:top left!important;
+}
+@media(max-width:1050px) and (min-width:701px){
+ .vision-board-frame{width:min(100%,calc((100svh - 275px)*1.333333))}
+}
+@media(max-width:700px){
+ .board-page{min-height:calc(100svh - 60px);padding:12px 10px 16px}
+ .board-header{margin-bottom:9px;gap:8px}
+ .board-header h1{font-size:30px}
+ .board-header p{font-size:11px}
+ .board-studio.editing{gap:8px}
+ .board-stage-wrap{padding:7px}
+ .board-stage-toolbar{gap:7px;margin-bottom:7px}
+ .board-stage-toolbar>div:first-child{gap:2px}
+ .board-zoom{padding:3px}
+ .vision-board-frame{width:min(100%,calc((100svh - 365px)*1.333333));margin:0 auto;padding:6px}
+ .vision-board-frame.frame-wood,.vision-board-frame.frame-walnut{padding:8px}
+ .vision-board-frame.frame-black,.vision-board-frame.frame-white,.vision-board-frame.frame-gold{padding:5px}
+ .vision-board-viewport{width:100%;aspect-ratio:4/3}
+ .vision-canvas{width:100%;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:4/3}
+ .board-stage-caption{margin-top:4px;padding:5px 2px 0;font-size:8px}
+}
