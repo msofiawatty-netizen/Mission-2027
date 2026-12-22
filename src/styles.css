@@ -3864,3 +3864,54 @@ body,
   .vision-board-viewport{height:auto;aspect-ratio:4/3;overflow:hidden!important}
   .vision-canvas{height:100%!important;aspect-ratio:4/3}
 }
+
+
+/* Best Year Yet-inspired dashboard language: warm dark surfaces, clear snapshots,
+   and a restrained life-balance motif that complements the existing quest flow. */
+.year-dashboard{width:min(1173px,calc(100% - 48px));margin:28px auto 58px;color:#f5efc6}
+.year-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 30px 28px;background:linear-gradient(112deg,#4d0e12,#351d1a 72%,#291b17);border:1px solid rgba(245,239,198,.12);border-radius:3px;box-shadow:0 18px 40px rgba(10,6,5,.2)}
+.year-eyebrow{display:block;color:#a5bcd6;font:9px 'DM Mono';letter-spacing:.18em}
+.year-hero h1{font:500 clamp(34px,4.5vw,54px)/1.05 'Playfair Display',serif;margin:12px 0 8px;color:#f5efc6}
+.year-hero p{margin:0;color:#c7b6a4;font-size:12px}
+.year-seal{width:104px;height:104px;flex:0 0 104px;border:1px solid rgba(245,239,198,.48);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(7deg);box-shadow:inset 0 0 0 6px rgba(245,239,198,.06)}
+.year-seal b{font:38px Georgia,serif;color:#f5efc6}.year-seal span{font:7px 'DM Mono';letter-spacing:.15em;color:#a5bcd6}
+.year-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.year-stat{min-height:112px;padding:17px 18px;background:linear-gradient(145deg,#30201c,#241714);border:1px solid rgba(245,239,198,.11);border-top:2px solid rgba(165,188,214,.32);display:flex;flex-direction:column;gap:5px}
+.year-stat-feature{background:linear-gradient(135deg,#4d0e12,#38201c);border-top-color:#a5bcd6}
+.year-stat>span{font:8px 'DM Mono';letter-spacing:.15em;color:#a5bcd6}
+.year-stat>b{font:34px Georgia,serif;color:#f5efc6;font-weight:500}
+.year-stat>small{font-size:10px;color:#ad9d8f}
+.year-main-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(250px,.8fr);gap:14px}
+.year-balance-panel,.year-milestones-panel{padding:22px 24px;background:#2d1e1a;border:1px solid rgba(245,239,198,.12);box-shadow:0 12px 28px rgba(10,6,5,.12)}
+.year-panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.year-panel-heading h2,.year-milestones-panel h2{font:500 25px Georgia,serif;margin:8px 0 4px;color:#f5efc6}
+.year-panel-heading p{font:italic 11px Georgia,serif;color:#ad9d8f;margin:0}
+.year-panel-mark{font:8px 'DM Mono';letter-spacing:.12em;color:#9a8575}
+.year-balance-content{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr);align-items:center;gap:18px;margin-top:12px}
+.year-flower{position:relative;width:min(100%,250px);margin:auto}
+.year-flower svg{display:block;width:100%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.16))}
+.year-flower>span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:8px 'DM Mono';letter-spacing:.08em;text-align:center;line-height:1.5;color:#f5efc6}
+.year-area-list{display:flex;flex-direction:column;gap:13px}
+.year-area{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:8px}
+.year-area-dot{width:7px;height:7px;border-radius:50%;background:#a5bcd6;opacity:calc(.55 + var(--area-index)*.06)}
+.year-area>div{display:flex;flex-direction:column;gap:3px}.year-area b{font:12px Georgia,serif;color:#f5efc6}.year-area small{font-size:9px;color:#9d8d80}
+.year-area>strong{font:11px 'DM Mono';color:#d8c6a9}
+.year-area>i{grid-column:2/4;height:4px;background:rgba(245,239,198,.1);overflow:hidden}.year-area>i em{display:block;height:100%;background:#8fa8b8}
+.year-milestones-panel{background:linear-gradient(150deg,#422820,#261815)}
+.year-milestones-panel h2{margin-bottom:18px}
+.year-milestone{display:grid;width:100%;grid-template-columns:54px minmax(0,1fr);gap:5px 10px;align-items:center;padding:13px 0;border:0;border-bottom:1px solid rgba(245,239,198,.14);background:transparent;text-align:left;color:#f5efc6;cursor:pointer}
+.year-milestone>span{grid-row:span 2;font:italic 12px Georgia,serif;color:#a5bcd6}.year-milestone>b{font:13px Georgia,serif;font-weight:500}.year-milestone>small{font:9px 'DM Mono';color:#b69b83}
+.year-text-link{margin-top:18px;padding:0;border:0;background:transparent;color:#a5bcd6;font:8px 'DM Mono';letter-spacing:.12em;cursor:pointer}
+.year-empty{font:italic 12px/1.6 Georgia,serif;color:#ad9d8f}
+.year-bottom-note{display:flex;align-items:center;gap:18px;margin-top:14px;padding:15px 18px;background:rgba(74,46,39,.5);border-left:2px solid #a5bcd6}
+.year-bottom-note>span{font:8px 'DM Mono';letter-spacing:.12em;color:#a5bcd6;white-space:nowrap}.year-bottom-note p{margin:0;font:italic 12px Georgia,serif;color:#c2b2a2}
+@media(max-width:760px){
+ .year-dashboard{width:calc(100% - 28px);margin:18px auto 34px}
+ .year-hero{padding:20px 17px}.year-seal{width:76px;height:76px;flex-basis:76px}.year-seal b{font-size:29px}.year-seal span{font-size:6px}
+ .year-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .year-stat{min-height:96px;padding:13px}.year-stat>b{font-size:29px}
+ .year-main-grid{grid-template-columns:1fr}
+ .year-balance-panel,.year-milestones-panel{padding:18px 16px}
+ .year-balance-content{grid-template-columns:1fr;gap:6px}.year-flower{width:190px}.year-area-list{padding:0 5px 8px}
+ .year-bottom-note{align-items:flex-start;flex-direction:column;gap:7px}
+}
