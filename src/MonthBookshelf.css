@@ -291,3 +291,57 @@
   .month-volume.is-selected{animation:none;opacity:0}
   .book-opening-stage,.opening-book,.opening-front-cover,.turning-sheet{animation:none}
 }
+
+
+/* Laptop Month by Month: keep the complete 12-month library inside the visible area. */
+@media (min-width:701px) {
+  .year-library-page {
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    min-height:0;
+    padding:clamp(12px,2vh,22px) clamp(18px,4vw,64px);
+    overflow:hidden;
+  }
+  .year-library-heading {
+    flex:0 0 auto;
+    margin-bottom:clamp(12px,2vh,20px);
+    padding-bottom:clamp(10px,1.5vh,16px);
+  }
+  .library-room {
+    display:flex;
+    flex:1 1 0;
+    min-height:0;
+    width:100%;
+  }
+  .library-wall-panel {
+    display:flex;
+    flex:1 1 auto;
+    min-height:0;
+    height:100%;
+  }
+  .library-grid {
+    flex:1 1 auto;
+    min-height:0;
+    height:100%;
+    grid-template-rows:repeat(3,minmax(0,1fr));
+    align-content:stretch;
+  }
+  .library-cubby {
+    height:auto;
+    min-height:0;
+  }
+  .cubby-books {
+    min-height:0;
+  }
+  .year-library-footer {
+    flex:0 0 auto;
+    margin-top:clamp(8px,1.4vh,14px);
+    padding-top:8px;
+  }
+}
+@media (min-width:701px) and (max-width:1100px) {
+  .library-grid {
+    grid-template-rows:repeat(4,minmax(0,1fr));
+  }
+}
