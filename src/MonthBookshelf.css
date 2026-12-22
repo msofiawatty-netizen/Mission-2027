@@ -651,3 +651,133 @@
     font-size:6px;
   }
 }
+
+
+/* Each compartment has one consistent book arrangement:
+   alternating upright volumes and horizontal stacks. */
+@media (min-width:701px) {
+  .library-cubby:nth-child(odd) .cubby-books {
+    flex-flow:row nowrap;
+    align-items:flex-end;
+    justify-content:center;
+    gap:4px;
+    padding:8px 3px 3px;
+  }
+  .library-cubby:nth-child(odd) .library-volume {
+    flex:0 1 var(--book-width);
+    width:var(--book-width);
+    height:var(--book-height);
+    max-width:26%;
+    min-width:0;
+  }
+  .library-cubby:nth-child(odd) .library-volume .volume-title {
+    writing-mode:vertical-rl;
+    transform:rotate(180deg);
+    font-size:7px;
+    letter-spacing:.06em;
+  }
+  .library-cubby:nth-child(odd) .month-volume {
+    flex:0 1 var(--book-width);
+    width:var(--book-width);
+    max-width:29%;
+    height:calc(var(--book-height) + 5px);
+  }
+
+  .library-cubby:nth-child(even) .cubby-books {
+    flex-flow:column wrap;
+    align-content:center;
+    align-items:center;
+    justify-content:flex-end;
+    gap:4px 6px;
+    padding:8px 5px 3px;
+  }
+  .library-cubby:nth-child(even) .library-volume {
+    flex:0 0 auto;
+    width:min(72%,190px);
+    max-width:72%;
+    height:17px;
+    min-height:17px;
+    border-radius:2px;
+  }
+  .library-cubby:nth-child(even) .library-volume .volume-title {
+    writing-mode:horizontal-tb;
+    transform:none;
+    font-size:7px;
+    letter-spacing:.04em;
+  }
+  .library-cubby:nth-child(even) .library-volume .volume-rule {
+    top:4px;
+    bottom:4px;
+    left:7px;
+    width:1px;
+  }
+  .library-cubby:nth-child(even) .month-volume {
+    width:min(78%,210px);
+    max-width:78%;
+    height:20px;
+    min-height:20px;
+  }
+  .library-cubby:nth-child(even) .month-volume .volume-title {
+    font-size:8px;
+    letter-spacing:.08em;
+  }
+}
+@media (max-width:700px) {
+  .library-cubby:nth-child(odd) .cubby-books {
+    flex-flow:row nowrap;
+    align-items:flex-end;
+    justify-content:center;
+    gap:2px;
+    padding:6px 2px 3px;
+  }
+  .library-cubby:nth-child(odd) .library-volume {
+    flex:0 1 var(--book-width);
+    width:var(--book-width);
+    height:var(--book-height);
+    max-width:26%;
+  }
+  .library-cubby:nth-child(odd) .library-volume .volume-title {
+    writing-mode:vertical-rl;
+    transform:rotate(180deg);
+    font-size:6px;
+  }
+  .library-cubby:nth-child(odd) .month-volume {
+    flex:0 1 var(--book-width);
+    width:var(--book-width);
+    max-width:29%;
+    height:calc(var(--book-height) + 5px);
+  }
+  .library-cubby:nth-child(even) .cubby-books {
+    flex-flow:column wrap;
+    align-content:center;
+    align-items:center;
+    justify-content:flex-end;
+    gap:3px 4px;
+    padding:6px 3px 3px;
+  }
+  .library-cubby:nth-child(even) .library-volume {
+    flex:0 0 auto;
+    width:min(76%,150px);
+    max-width:76%;
+    height:15px;
+    min-height:15px;
+  }
+  .library-cubby:nth-child(even) .library-volume .volume-title {
+    writing-mode:horizontal-tb;
+    transform:none;
+    font-size:6px;
+  }
+  .library-cubby:nth-child(even) .library-volume .volume-rule {
+    top:3px;
+    bottom:3px;
+    left:6px;
+    width:1px;
+  }
+  .library-cubby:nth-child(even) .month-volume {
+    width:min(80%,160px);
+    max-width:80%;
+    height:18px;
+    min-height:18px;
+  }
+  .library-cubby:nth-child(even) .month-volume .volume-title {font-size:7px}
+}
