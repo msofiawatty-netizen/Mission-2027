@@ -4785,3 +4785,38 @@ body,
 }
 .aspiration-board-toggle:hover{background:#4d0e12}
 @media(max-width:700px){.aspiration-board-toggle{height:36px;padding:0 10px}}
+
+
+/* Aspiration card editor: compact layer and coordinated colour panel */
+.aspiration-editor-panel{
+ position:absolute;z-index:30;right:14px;top:62px;bottom:14px;width:204px;
+ display:flex;flex-direction:column;gap:10px;padding:13px;
+ overflow:auto;background:#231815f2;border:1px solid #a58a6680;
+ box-shadow:0 12px 32px #0007;color:#f5efc6;
+}
+.aspiration-tool-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.aspiration-tool-tabs button{
+ min-height:34px;display:flex;align-items:center;justify-content:center;gap:5px;
+ border:1px solid #806448;background:#4a2e27;color:#f5efc6;
+ font:600 9px 'DM Mono';letter-spacing:.08em;text-transform:uppercase;cursor:pointer
+}
+.aspiration-tool-tabs button.active{background:#4d0e12;border-color:#a5bcd6}
+.aspiration-panel-label{margin:5px 0 0;color:#a5bcd6;font:8px 'DM Mono';letter-spacing:.16em}
+.aspiration-selected-name{margin:-6px 0 0;color:#f5efc6;font:12px 'DM Mono'}
+.aspiration-layer-list{display:flex;flex-direction:column;gap:4px}
+.aspiration-layer-list>div{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 5px;border:1px solid #806448;background:#4a2e27}
+.aspiration-layer-list>div.active{border-color:#a5bcd6;background:#4d0e12}
+.aspiration-layer-name{flex:1;min-width:0;padding:5px 2px;border:0;background:transparent;color:#f5efc6;text-align:left;font:9px 'DM Mono';cursor:pointer}
+.aspiration-layer-controls{display:flex;gap:2px}
+.aspiration-layer-controls button{width:23px;height:24px;border:1px solid #806448;background:#231815;color:#f5efc6;font-size:13px;cursor:pointer}
+.aspiration-layer-controls button:disabled{opacity:.28;cursor:default}
+.aspiration-colour-swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.aspiration-colour-swatches button{width:100%;aspect-ratio:1;border:2px solid #806448;outline:1px solid transparent;cursor:pointer}
+.aspiration-colour-swatches button.active{outline-color:#a5bcd6;border-color:#f5efc6;transform:scale(1.06)}
+.aspiration-colour-swatches button:disabled{opacity:.35;cursor:not-allowed}
+.aspiration-panel-hint{margin:0;color:#d8c5a8;font:9px/1.5 'DM Mono'}
+.aspiration-layer-selected{outline:2px solid #a5bcd6;outline-offset:-3px}
+@media(max-width:700px){
+ .aspiration-editor-panel{top:54px;right:8px;bottom:8px;width:min(184px,48vw);padding:9px;gap:8px}
+ .aspiration-layer-name{font-size:8px}
+}
