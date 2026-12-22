@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { safeSet } from './store';
 
@@ -14,7 +14,8 @@ type Props = {
   weekNumber: number;
   importantEvents: Ev[];
   eventCountdown: (date: string) => string;
-  openEventEditor: (e?: Ev) => void;
+  onSaveEvent: (e: Ev) => void;
+  onDeleteEvent: (id: string) => void;
   targets: Target[];
   saveTargets: (t: Target[]) => void;
   review: string;
@@ -44,21 +45,6 @@ const prompts = [
 
 const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const read = <T,>(k: string, fallback: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; } };
-
-const doodleColors = ['#A5BCD6', '#E3B04B', '#D9694F', '#F5EFC6', '#9DB38A', '#A5BCD6', '#D9694F'];
-function Doodle({ i }: { i: number }) {
-  const c = doodleColors[i % doodleColors.length];
-  const shapes = [
-    <circle key="a" cx="20" cy="20" r="14" fill={c} />,
-    <path key="b" d="M4 28a16 16 0 0 1 32 0z" fill={c} />,
-    <path key="c" d="M20 5 36 34H4z" fill={c} />,
-    <path key="d" d="M3 22q6-14 12 0t12 0t10 0" fill="none" stroke={c} strokeWidth="5" strokeLinecap="round" />,
-    <path key="e" d="M20 2l4 14 14 4-14 4-4 14-4-14L2 20l14-4z" fill={c} />,
-    <circle key="f" cx="20" cy="20" r="12" fill="none" stroke={c} strokeWidth="6" />,
-    <path key="g" d="M20 4v8M20 28v8M4 20h8M28 20h8M9 9l6 6M25 25l6 6M31 9l-6 6M15 25l-6 6" stroke={c} strokeWidth="4" strokeLinecap="round" />,
-  ];
-  return <svg className="wk-doodle" viewBox="0 0 40 40" aria-hidden="true">{shapes[i % shapes.length]}</svg>;
-}
 
 function BossArt({ defeated }: { defeated: boolean }) {
   return (
@@ -95,6 +81,9 @@ export default function WeekView(p: Props) {
   const [bossDraft, setBossDraft] = useState('');
   const [stepDraft, setStepDraft] = useState('');
   const [sent, setSent] = useState(false);
+  const [editing, setEditing] = useState<Ev | null>(null);
+  const datesRef = useRef<HTMLElement | null>(null);
+  const openEditor = (ev?: Ev, date?: string) => { setEditing(ev ? { ...ev } : { id: crypto.randomUUID(), title: '', date: date || '' }); setTimeout(() => datesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30); };
   useEffect(() => { safeSet('mission-week-boss', JSON.stringify(boss)); }, [boss]);
 
   const update = (next: Boss) => {
@@ -132,12 +121,6 @@ export default function WeekView(p: Props) {
     <section className="wk">
       {/* Masthead */}
       <header className="wk-mast">
-        <svg className="wk-confetti" viewBox="0 0 420 110" aria-hidden="true">
-          <path d="M20 70q20-30 40 0t40 0t40 0" fill="none" stroke="#E3B04B" strokeWidth="6" strokeLinecap="round" />
-          <circle cx="350" cy="34" r="16" fill="#D9694F" />
-          <path d="M250 24l13 38h-26z" fill="#A5BCD6" />
-          <circle cx="205" cy="22" r="7" fill="#F5EFC6" />
-        </svg>
         <div className="wk-mast-copy">
           <span className="wk-eyebrow">FIELD NOTES · WEEKLY EDITION</span>
           <h1><span>Week</span> <em>{p.weekNumber}</em></h1>
@@ -195,7 +178,6 @@ export default function WeekView(p: Props) {
         <div className="wk-days">
           {perDay.map((x, i) => (
             <button key={x.k} className={`wk-day ${x.k === todayKey ? 'is-today' : ''} ${x.k === selected ? 'is-sel' : ''} ${x.k > todayKey ? 'is-future' : ''}`} onClick={() => setSelected(x.k)} style={{ '--tilt': `${[-1.6, 1.2, -.8, 1.8, -1.2, .9, -1.8][i]}deg` } as React.CSSProperties}>
-              <Doodle i={i} />
               <span className="wk-day-name">{x.d.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
               <b>{x.d.getDate()}</b>
               <span className="wk-day-dots">{x.cats.slice(0, 4).map(c => <i key={c} style={{ background: catColor[c] || '#b9aaa0' }} title={c} />)}</span>
@@ -207,9 +189,10 @@ export default function WeekView(p: Props) {
         <div className="wk-day-detail">
           <div><span className="wk-eyebrow">{sel.d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span><h3>{selEvents.length ? 'On the calendar' : sel.showed ? 'You showed up.' : 'A little breathing room.'}</h3></div>
           <div className="wk-day-items">
-            {selEvents.map(e => <button key={e.id} onClick={() => p.openEventEditor(e)}><b>{e.title}</b><span>{p.eventCountdown(e.date)}</span></button>)}
+            {selEvents.map(e => <button key={e.id} onClick={() => openEditor(e)}><b>{e.title}</b><span>{p.eventCountdown(e.date)}</span></button>)}
             {sel.cats.map(c => <span key={c} className="wk-chip"><i style={{ background: catColor[c] || '#b9aaa0' }} />{c}</span>)}
             {!selEvents.length && !sel.cats.length && <p>{sel.showed ? `${sel.xp} XP collected.` : 'Nothing saved for this day.'}</p>}
+            <button className="wk-add-date" onClick={() => openEditor(undefined, sel.k)}>+ Add a date</button>
           </div>
         </div>
         <p className="wk-recap">
@@ -220,7 +203,7 @@ export default function WeekView(p: Props) {
       {/* Side quests + dates */}
       <div className="weekly-lower-grid wk-lower">
         <section className="weekly-target-panel">
-          <div className="weekly-panel-heading"><div><span className="weekly-eyebrow">THE SIDE QUESTS</span><h2>Things I’m making time for</h2></div><button className="weekly-add" onClick={() => { const label = window.prompt('Name this weekly target'); if (label?.trim()) p.saveTargets([...p.targets, { id: crypto.randomUUID(), label: label.trim(), goal: 3, done: 0 }]); }}>+ ADD</button></div>
+          <div className="weekly-panel-heading"><div><span className="weekly-eyebrow">THE SIDE QUESTS</span><h2>Weekly tally</h2><p className="wk-explain">Count how many times you did something this week. Tap + LOG PROGRESS each time; the bar fills toward your goal.</p></div><button className="weekly-add" onClick={() => { const label = window.prompt('Name this weekly target'); if (label?.trim()) p.saveTargets([...p.targets, { id: crypto.randomUUID(), label: label.trim(), goal: 3, done: 0 }]); }}>+ ADD</button></div>
           {p.targets.map(t => (
             <div className="weekly-target" key={t.id}>
               <div className="weekly-target-top"><b>{t.label}</b><span>{t.done} / {t.goal}</span></div>
@@ -234,9 +217,18 @@ export default function WeekView(p: Props) {
           ))}
           {!p.targets.length && <p className="weekly-empty">Add a small target to give the week a direction.</p>}
         </section>
-        <section className="weekly-deadlines-panel">
-          <span className="weekly-eyebrow">COMING INTO VIEW</span><h2>A few dates to remember</h2>
-          {weekEvents.length ? weekEvents.map(e => <button className="weekly-deadline" key={e.id} onClick={() => p.openEventEditor(e)}><span>{new Date(e.date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</span><b>{e.title}</b><i>{p.eventCountdown(e.date)}</i></button>) : <p className="weekly-empty">Nothing scheduled this week. Add dates from Today to see them here.</p>}
+        <section className="weekly-deadlines-panel wk-dates" ref={datesRef}>
+          <div className="wk-dates-head"><div><span className="weekly-eyebrow">COMING INTO VIEW</span><h2>Dates this week</h2></div><button className="wk-plus" aria-label="Add a date" onClick={() => openEditor(undefined, sel.k)}><Plus size={16} /></button></div>
+          <p className="wk-dates-sync">Shared with Important Dates on Today. Add one here or there and it shows in both.</p>
+          {editing && (
+            <form className="wk-date-form" onSubmit={e => { e.preventDefault(); if (editing.title.trim() && editing.date) { p.onSaveEvent({ ...editing, title: editing.title.trim() }); setEditing(null); } }}>
+              <label>EVENT NAME<input value={editing.title} onChange={e => setEditing({ ...editing, title: e.target.value })} placeholder="e.g. Board exam" autoFocus /></label>
+              <label>DATE<input type="date" value={editing.date} onChange={e => setEditing({ ...editing, date: e.target.value })} /></label>
+              <div><button type="submit">SAVE</button><button type="button" onClick={() => setEditing(null)}>CANCEL</button>{p.importantEvents.some(x => x.id === editing.id) && <button type="button" className="danger" onClick={() => { if (window.confirm(`Delete “${editing.title}”?`)) { p.onDeleteEvent(editing.id); setEditing(null); } }}>DELETE</button>}</div>
+            </form>
+          )}
+          {weekEvents.length ? weekEvents.map(e => <button className="weekly-deadline" key={e.id} onClick={() => openEditor(e)}><span>{new Date(e.date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</span><b>{e.title}</b><i>{p.eventCountdown(e.date)}</i></button>) : !editing && <p className="weekly-empty">Nothing on the calendar this week.</p>}
+          {p.importantEvents.filter(e => e.date > key(p.weekDays[6])).length > 0 && <div className="weekly-deadline-foot">{p.importantEvents.filter(e => e.date > key(p.weekDays[6])).length} later date(s) on your calendar</div>}
         </section>
       </div>
 

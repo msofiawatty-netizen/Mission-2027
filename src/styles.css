@@ -4247,3 +4247,19 @@ body,
  .app .quest-priority-layout .priorities-paper{flex:1.25 1 0;height:auto;min-height:0;max-height:none}
  .app .quest-priority-layout .reminder-board{flex:1 1 0;height:auto;min-height:0;max-height:none}
 }
+
+/* Week refinements: calmer shapes, shared dates panel */
+.wk-mast{background-image:repeating-radial-gradient(circle at 100% 0,transparent 0 26px,rgba(245,239,198,.07) 26px 28px),repeating-linear-gradient(135deg,rgba(245,239,198,.04) 0 2px,transparent 2px 14px),linear-gradient(120deg,rgba(255,255,255,.05),transparent 55%)}
+.wk-day{min-height:140px}
+.wk-explain{margin:8px 0 0;max-width:420px;font:13px/1.45 'DM Sans',sans-serif;color:#6a5646}
+.wk-dates-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.wk-plus{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(165,188,214,.5);border-radius:50%;background:rgba(165,188,214,.1);color:#A5BCD6}
+.wk-dates-sync{margin:6px 0 14px;font:italic 13px/1.4 'Playfair Display',serif;color:rgba(245,239,198,.6)}
+.wk-date-form{display:grid;gap:10px;margin:0 0 16px;padding:14px;border:1px dashed rgba(165,188,214,.5);background:rgba(0,0,0,.2)}
+.wk-date-form label{display:grid;gap:5px;font:600 10px 'DM Mono',monospace;letter-spacing:.16em;color:#A5BCD6}
+.wk-date-form input{padding:9px 10px;border:0;border-bottom:2px solid #A5BCD6;background:rgba(0,0,0,.25);color:#F5EFC6;font:15px 'DM Sans',sans-serif;color-scheme:dark}
+.wk-date-form div{display:flex;gap:8px;flex-wrap:wrap}
+.wk-date-form button{padding:8px 14px;border:1px solid rgba(245,239,198,.4);border-radius:999px;background:none;color:#F5EFC6;font:700 10px 'DM Mono',monospace;letter-spacing:.14em}
+.wk-date-form button[type=submit]{background:#F5EFC6;color:#4D0E12;border-color:#F5EFC6}
+.wk-date-form .danger{border-color:#D9694F;color:#D9694F}
+.wk-add-date{padding:7px 12px;border:1px dashed rgba(165,188,214,.55);border-radius:999px;background:none;color:#A5BCD6;font:600 12px 'DM Sans',sans-serif}
