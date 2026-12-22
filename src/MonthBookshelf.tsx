@@ -34,7 +34,7 @@ export default function MonthBookshelf({ months, entries, events, saveEntries }:
   const [open, setOpen] = useState<number | null>(null);
   const [u, setU] = useState(1.25);
   useEffect(() => {
-    const f = () => setU(window.innerWidth <= 700 ? 0.62 : Math.max(0.8, Math.min(1.25, (window.innerHeight - 330) / 738)));
+    const f = () => setU(window.innerWidth <= 700 ? 0.62 : Math.max(0.4, Math.min(1.25, (window.innerHeight - 380) / 738)));
     f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f);
   }, []);
   const name = open !== null ? months[open] : '';

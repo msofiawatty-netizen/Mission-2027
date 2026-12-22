@@ -1,5 +1,5 @@
 /* Month by Month: bookcase + open book */
-.app.pg-month .month-page{padding-top:36px;padding-bottom:70px}
+.app.pg-month .month-page{padding-top:124px;padding-bottom:70px}
 .mb-stage{width:min(100%,700px);margin:26px auto 0}
 .mb-case{--u:1.25;padding:18px 18px 22px;border-radius:4px;background:linear-gradient(135deg,#392219,#805438 30%,#321b14 65%,#68442d);box-shadow:0 14px 35px #100a0866}
 .mb-case-top{display:flex;justify-content:center;align-items:center;gap:14px;padding:0 0 12px;color:#c9a65e;font:600 11px 'DM Mono',monospace;letter-spacing:.3em}
@@ -13,17 +13,17 @@
 .mb-month b{writing-mode:vertical-rl;transform:rotate(180deg);font:600 max(8px,calc(var(--u) * 11px))/1 'Playfair Display',serif;letter-spacing:.16em}
 .mb-month em{font:normal 600 max(7px,calc(var(--u) * 9px)) 'DM Mono',monospace;color:#c9a65e}
 .mb-month .band,.mb-filler .band{display:block;width:68%;height:2px;background:#c9a65e;opacity:.85}
-.mb-filler{padding:10% 0}
+.mb-filler{padding:calc(var(--u) * 10px) 0}
 .mb-filler .band{height:1.5px;opacity:.55}
 .mb-mark{position:absolute;top:0;right:18%;width:calc(var(--u) * 7px);height:calc(var(--u) * 22px);background:#D9694F;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
 .mb-obj{width:calc(var(--u) * 46px);height:auto;align-self:flex-end;margin:0 4px}
 .mb-caption{margin:16px 0 0;text-align:center;font:italic 14px 'Playfair Display',serif;color:rgba(245,239,198,.6)}
 
 /* open book */
-.mb-overlay{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at center,rgba(62,38,28,.96),rgba(14,8,6,.97));animation:mbFade .35s both}
+.mb-overlay{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:96px 0 24px;background:radial-gradient(ellipse at center,rgba(62,38,28,.96),rgba(14,8,6,.97));animation:mbFade .35s both}
 .mb-overlay.leaving{animation:mbFadeOut .38s both}
 .mb-close{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(245,239,198,.4);border-radius:50%;background:rgba(0,0,0,.25);color:#F5EFC6;z-index:9}
-.mb-book{transform-style:preserve-3d;position:relative;width:min(960px,94vw);height:min(640px,calc(100vh - 190px));perspective:2600px;transition:transform .9s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 28px 30px rgba(0,0,0,.55))}
+.mb-book{transform-style:preserve-3d;position:relative;width:min(960px,94vw);height:min(640px,calc(100vh - 210px));perspective:2600px;transition:transform .9s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 28px 30px rgba(0,0,0,.55))}
 .mb-book.closed{transform:translateX(-25%)}
 .mb-half{position:absolute;top:0;bottom:0;width:50%;background:#F5EFC6;overflow:hidden}
 .mb-half.l{left:0;border-radius:6px 0 0 6px}
@@ -79,7 +79,7 @@
 .mb-nums span{font:600 9px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#7a5640}
 .mb-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:auto}
 .mb-cal-h{text-align:center;font:600 9px 'DM Mono',monospace;color:#8a5a3e}
-.mb-cal i{display:grid;place-items:center;aspect-ratio:1;border:1px solid rgba(77,14,18,.3);border-radius:50%;font:normal 9px 'DM Mono',monospace;color:rgba(52,35,28,.6)}
+.mb-cal i{display:grid;place-items:center;aspect-ratio:1;height:clamp(22px,4.6vh,40px);justify-self:center;border:1px solid rgba(77,14,18,.3);border-radius:50%;font:normal 9px 'DM Mono',monospace;color:rgba(52,35,28,.6)}
 .mb-cal i.on{background:#D9694F;border-color:#D9694F;color:#F5EFC6}
 .mb-evs,.mb-bars{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .mb-evs li{display:flex;align-items:center;gap:12px;padding-bottom:8px;border-bottom:1px dashed rgba(77,14,18,.3);font:16px 'Playfair Display',serif}
@@ -109,6 +109,8 @@
 .mb-ink:disabled{opacity:.4}
 
 @media(max-width:760px){
+  .app.pg-month .month-page{padding-top:84px}
+  .mb-overlay{padding-top:78px}
  .mb-case{--u:.62;padding:12px 10px 16px}
  .mb-case-top{font-size:9px;letter-spacing:.2em}
  .mb-case-inner{padding:8px 4px 0}
