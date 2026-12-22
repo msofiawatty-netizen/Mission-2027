@@ -3667,3 +3667,76 @@ body,
 .weekly-review-panel{display:grid;grid-template-columns:.8fr 1.2fr;gap:22px;align-items:center;margin-top:18px;padding:22px 24px}.weekly-review-panel p{font-size:12px;color:#806b5c;line-height:1.5;margin:9px 0 0}.weekly-review-panel textarea{width:100%;min-height:100px;resize:vertical;padding:13px 15px;border:1px solid rgba(74,46,39,.2);background:rgba(245,239,198,.26);color:#49352c;font:13px inherit;outline:none}.weekly-review-panel textarea:focus{border-color:#7890a0}.weekly-save-note{grid-column:2;font-size:9px;color:#8a7567;margin-top:-15px}
 .weekly-xp-strip{display:flex;align-items:center;gap:15px;margin-top:18px;padding:16px 20px;background:rgba(74,46,39,.1);border-left:3px solid #7890a0}.weekly-xp-strip>span{font-size:9px;letter-spacing:.14em;font-weight:800;color:#806b5c}.weekly-xp-strip>b{font:24px Georgia,serif;color:#49352c}.weekly-xp-strip small{font-size:10px;color:#8a7567;flex:1}.weekly-xp-strip button{border:0;background:transparent;color:#6c8797;font-size:10px;font-weight:800;letter-spacing:.1em;cursor:pointer}
 @media(max-width:760px){.weekly-briefing{width:calc(100% - 28px);margin:20px auto 35px}.weekly-heading{align-items:center}.weekly-calendar-panel{padding:17px 13px}.weekly-days{gap:5px}.weekly-day{min-height:82px;padding:9px 2px}.weekly-day b{font-size:24px}.weekly-day-name{font-size:9px}.weekly-day-detail{grid-template-columns:1fr;gap:12px}.weekly-lower-grid{grid-template-columns:1fr}.weekly-review-panel{grid-template-columns:1fr;gap:14px}.weekly-save-note{grid-column:1;margin-top:-7px}.weekly-xp-strip{flex-wrap:wrap;gap:10px}.weekly-xp-strip small{flex-basis:100%;order:3}.weekly-xp-strip button{margin-left:auto}}
+
+/* Weekly briefing — editorial mission spread */
+.weekly-briefing{position:relative;width:min(1173px,calc(100% - 48px));margin:28px auto 58px;padding:4px 0 26px;color:#39271f}
+.weekly-heading{position:relative;isolation:isolate;min-height:166px;align-items:center;padding:22px 30px 28px;border:0;border-bottom:1px solid rgba(74,46,39,.24);overflow:hidden}
+.weekly-heading:before{content:"WEEK";position:absolute;z-index:-1;right:8%;top:-34px;font:italic 150px/1 Georgia,serif;letter-spacing:-.1em;color:rgba(74,46,39,.055);transform:rotate(-8deg)}
+.weekly-heading:after{content:"";position:absolute;right:19%;bottom:17px;width:110px;height:1px;background:#9a7965;transform:rotate(-12deg);box-shadow:0 5px 0 rgba(154,121,101,.3)}
+.weekly-eyebrow{font-size:9px;letter-spacing:.22em;color:#96745e}
+.weekly-heading h1{font:italic 500 clamp(38px,5vw,60px)/1.02 Georgia,serif;letter-spacing:-.045em;margin:12px 0 9px;color:#422a22}
+.weekly-heading p{font:12px Georgia,serif;letter-spacing:.04em;color:#856e5e}
+.weekly-stamp{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;width:116px;height:116px;min-width:116px;padding:10px;border:1px solid #96745e;border-radius:50%;background:rgba(245,239,198,.32);transform:rotate(8deg)}
+.weekly-stamp:before{content:"";position:absolute;inset:6px;border:1px dashed rgba(150,116,94,.55);border-radius:50%}
+.weekly-stamp b{font:42px Georgia,serif;color:#633b2d}
+.weekly-stamp span{max-width:75px;text-align:center;font-size:7px;line-height:1.5;letter-spacing:.13em;color:#896d59}
+.weekly-calendar-panel{position:relative;margin-top:28px;padding:25px 26px 22px;border:0;border-radius:3px;background:linear-gradient(115deg,rgba(245,239,198,.58),rgba(245,239,198,.22) 62%,rgba(165,188,214,.09));box-shadow:0 12px 32px rgba(35,24,21,.07);overflow:hidden}
+.weekly-calendar-panel:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#7d4b3b}
+.weekly-calendar-panel:after{content:"";position:absolute;right:-35px;top:-48px;width:170px;height:170px;border:1px solid rgba(120,144,160,.28);border-radius:50%;box-shadow:0 0 0 13px rgba(120,144,160,.035),0 0 0 28px rgba(120,144,160,.025);pointer-events:none}
+.weekly-panel-heading{position:relative;z-index:1}
+.weekly-panel-heading h2,.weekly-deadlines-panel h2,.weekly-review-panel h2{font:italic 500 27px Georgia,serif;color:#432b22}
+.weekly-hint{font:italic 12px Georgia,serif;color:#8a7567}
+.weekly-days{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 0 23px;padding:8px 4px 13px}
+.weekly-days:before{content:"";position:absolute;left:4%;right:4%;top:50%;border-top:1px dashed rgba(125,75,59,.48);transform:translateY(-5px)}
+.weekly-day{position:relative;z-index:1;flex:1;min-width:0;min-height:112px;justify-content:center;gap:8px;padding:12px 5px 14px;border:1px solid rgba(125,75,59,.22);border-radius:3px 3px 13px 3px;background:#eee5ca;color:#6a5143;box-shadow:2px 5px 0 rgba(74,46,39,.08);transform:rotate(var(--tilt,0deg));transition:transform .22s,background .22s,box-shadow .22s}
+.weekly-day:nth-child(odd){--tilt:-1.6deg}.weekly-day:nth-child(even){--tilt:1.4deg}
+.weekly-day:hover{transform:translateY(-5px) rotate(0);box-shadow:3px 9px 13px rgba(35,24,21,.12)}
+.weekly-day-name{font:9px Georgia,serif;letter-spacing:.13em}
+.weekly-day b{font:36px Georgia,serif}
+.weekly-day i{width:6px;height:6px;border-radius:50%;background:transparent}
+.weekly-day i.has-events{background:#9b5c43;box-shadow:0 0 0 3px rgba(155,92,67,.13)}
+.weekly-day.selected{background:#56352b;border-color:#56352b;color:#f5efc6;box-shadow:3px 8px 16px rgba(35,24,21,.2);transform:translateY(-5px) rotate(0)}
+.weekly-day.is-today:after{content:"TODAY";font:8px Georgia,serif;letter-spacing:.13em;color:#7890a0}
+.weekly-day-detail{position:relative;z-index:1;grid-template-columns:.75fr 1.25fr;gap:24px;padding:18px 20px 2px;border-top:1px solid rgba(74,46,39,.18)}
+.weekly-day-detail h3{font:italic 21px Georgia,serif;color:#51362b}
+.weekly-event-list button{padding:11px 14px;border:0;border-left:3px solid #7890a0;background:rgba(255,250,228,.56);color:#49342b;box-shadow:0 2px 7px rgba(35,24,21,.05)}
+.weekly-lower-grid{grid-template-columns:1.12fr .88fr;gap:22px;margin-top:23px}
+.weekly-target-panel{position:relative;padding:25px 25px 22px;border:1px solid rgba(74,46,39,.2);border-radius:2px 16px 2px 2px;background:rgba(245,239,198,.44);box-shadow:0 8px 22px rgba(35,24,21,.055);transform:rotate(-.35deg)}
+.weekly-target-panel:before{content:"";position:absolute;top:-7px;left:42%;width:74px;height:17px;background:rgba(165,188,214,.42);transform:rotate(-3deg)}
+.weekly-target-panel .weekly-panel-heading h2{font-size:25px}
+.weekly-add{padding:8px 11px;border:1px solid rgba(125,75,59,.3);border-radius:30px;color:#78513f;background:rgba(255,250,228,.35)}
+.weekly-target{position:relative;padding:16px 2px 13px;border-bottom:1px dashed rgba(74,46,39,.2)}
+.weekly-target-top{font:13px Georgia,serif;color:#51382d}
+.weekly-target-top span{font:italic 12px Georgia,serif;color:#98745e}
+.weekly-progress{height:7px;border-radius:20px;background:rgba(74,46,39,.1);margin:11px 0 9px}
+.weekly-progress i{border-radius:20px;background:linear-gradient(90deg,#8c5944,#b58a67)}
+.weekly-target-actions button{color:#8a6049}
+.weekly-target-actions button:nth-child(2){padding:5px 10px;border:1px solid rgba(125,75,59,.24);border-radius:20px;background:rgba(255,250,228,.4);font-size:9px}
+.weekly-deadlines-panel{position:relative;padding:26px 25px 23px;border:1px solid rgba(245,239,198,.16);border-radius:15px 2px 2px 2px;background:linear-gradient(145deg,#493027,#2b1d19);color:#f5efc6;box-shadow:0 12px 25px rgba(35,24,21,.14);transform:rotate(.35deg);overflow:hidden}
+.weekly-deadlines-panel:after{content:"";position:absolute;right:-36px;bottom:-42px;width:145px;height:145px;border:1px solid rgba(165,188,214,.24);border-radius:50%;box-shadow:0 0 0 12px rgba(165,188,214,.035),0 0 0 25px rgba(165,188,214,.025)}
+.weekly-deadlines-panel .weekly-eyebrow{color:#a5bcd6}
+.weekly-deadlines-panel h2{color:#f5efc6}
+.weekly-deadline{position:relative;z-index:1;grid-template-columns:66px 1fr;gap:8px;padding:15px 0;border-bottom:1px solid rgba(245,239,198,.16);color:#f5efc6}
+.weekly-deadline span{grid-row:span 2;color:#a5bcd6;font:italic 11px Georgia,serif}
+.weekly-deadline b{font:14px Georgia,serif;color:#f5efc6}
+.weekly-deadline i{grid-column:2;color:#c5a58b;font:italic 10px Georgia,serif}
+.weekly-deadline-foot{position:relative;z-index:1;color:#c5a58b;font:italic 11px Georgia,serif}
+.weekly-empty{color:#bba58f}
+.weekly-review-panel{position:relative;grid-template-columns:.75fr 1.25fr;gap:24px;align-items:center;margin-top:24px;padding:27px 29px 24px;border:1px solid rgba(74,46,39,.18);border-radius:2px;background:linear-gradient(105deg,rgba(245,239,198,.62),rgba(245,239,198,.28));box-shadow:0 8px 20px rgba(35,24,21,.05)}
+.weekly-review-panel:before{content:"";position:absolute;top:-8px;left:13%;width:82px;height:18px;background:rgba(165,188,214,.42);transform:rotate(2deg)}
+.weekly-review-panel h2{font-size:25px}
+.weekly-review-panel p{font:italic 12px/1.65 Georgia,serif;color:#866c5a}
+.weekly-review-panel textarea{min-height:116px;border:0;border-bottom:1px solid rgba(74,46,39,.28);background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,rgba(120,144,160,.19) 28px);color:#49352c;font:italic 14px Georgia,serif;line-height:28px;padding:5px 12px}
+.weekly-review-panel textarea:focus{border-color:#7890a0}
+.weekly-save-note{font:italic 10px Georgia,serif;color:#98745e}
+.weekly-xp-strip{position:relative;display:flex;align-items:center;gap:15px;margin-top:21px;padding:16px 22px;background:#76503d;color:#f5efc6;border:0;border-radius:2px 18px 2px 18px;box-shadow:0 5px 12px rgba(35,24,21,.1)}
+.weekly-xp-strip>span{font-size:8px;letter-spacing:.16em;color:#d8c5a7}
+.weekly-xp-strip>b{font:italic 25px Georgia,serif;color:#f5efc6}
+.weekly-xp-strip small{font:italic 11px Georgia,serif;color:#e0cdb4}
+.weekly-xp-strip button{color:#d3d9dc}
+@media(max-width:760px){
+ .weekly-briefing{width:calc(100% - 28px);margin:20px auto 35px}
+ .weekly-heading{min-height:140px;padding:18px 12px 22px}.weekly-heading:before{font-size:100px;top:-10px;right:0}.weekly-stamp{width:82px;height:82px;min-width:82px}.weekly-stamp b{font-size:29px}.weekly-stamp span{font-size:6px}
+ .weekly-calendar-panel{padding:20px 14px}.weekly-days{gap:5px;padding-left:0;padding-right:0}.weekly-day{min-height:88px;padding:9px 2px;gap:7px}.weekly-day b{font-size:25px}.weekly-day-name{font-size:8px}
+ .weekly-day-detail{grid-template-columns:1fr;gap:10px;padding:15px 5px 0}.weekly-lower-grid{grid-template-columns:1fr;gap:16px}.weekly-target-panel,.weekly-deadlines-panel{transform:none}.weekly-review-panel{grid-template-columns:1fr;gap:12px;padding:22px 18px}.weekly-save-note{grid-column:1;margin-top:-7px}.weekly-xp-strip{flex-wrap:wrap;gap:10px}.weekly-xp-strip small{flex-basis:100%;order:3}.weekly-xp-strip button{margin-left:auto}
+}
