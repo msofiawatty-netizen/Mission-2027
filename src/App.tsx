@@ -61,7 +61,8 @@ function MissionApp(){
  useEffect(()=>{const update=(e:Event)=>{const value=(e as CustomEvent<number>).detail;setXp(Number(value)||20)};window.addEventListener('mission-xp-update',update);return()=>window.removeEventListener('mission-xp-update',update)},[]);
  useEffect(()=>{localStorage.setItem('mission-total-xp',String(xp))},[xp]);
  const [items,setItems]=useState<Item[]>(()=>{try{return JSON.parse(localStorage.getItem('mission-board')||'null')||initial}catch{return initial}});
- const [boardEditing,setBoardEditing]=useState(false);\n const [aspirationId,setAspirationId]=useState<string|null>(null);\n const aspiration=items.find(i=>i.id===aspirationId&&i.kind==='photo');\n const updateAspiration=(patch:Partial<Item>)=>{if(!aspirationId)return;setItems(prev=>prev.map(i=>i.id===aspirationId?{...i,...patch}:i))};
+ const [boardEditing,setBoardEditing]=useState(false);
+ const [aspirationId,setAspirationId]=useState<string|null>(null);\n const aspiration=items.find(i=>i.id===aspirationId&&i.kind==='photo');\n const updateAspiration=(patch:Partial<Item>)=>{if(!aspirationId)return;setItems(prev=>prev.map(i=>i.id===aspirationId?{...i,...patch}:i))};
  const [boardFrame,setBoardFrame]=useState(()=>localStorage.getItem('mission-board-frame')||'wood');
  const [boardPattern,setBoardPattern]=useState(()=>localStorage.getItem('mission-board-pattern')||'dots');
  const [boardColor,setBoardColor]=useState(()=>localStorage.getItem('mission-board-color')||'#F5EFC6');
@@ -163,7 +164,8 @@ function MissionApp(){
  const cardText=view==='today'?(claimed?'Card claimed. The quest is done, so the rest of today is bonus time.':nextEvent?`${nextEvent.title} is ${nextEvent.d===0?'today':nextEvent.d===1?'tomorrow':nextEvent.d+' days away'}. Quest for today: one focused hour, then stop.`:daily[(day-1)%daily.length]):view==='week'?'This week: three focused sessions and one long walk. Small quests add up.':'One language, one 10K, one first app. Pick the next card when you are ready.';
  const {level,inLevel}=levelFor(xp);
  const dateLabel=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const frames:RibbonFrame[]=useMemo(()=>items.filter(i=>i.kind==='photo'&&i.image).map(i=>({title:i.title,c0:'#6b5a4c',c1:'#2a1d18',done:!!i.done,image:i.image})),[items]);\n const filmItems=items.filter(i=>i.kind==='photo'&&i.image);
+ const frames:RibbonFrame[]=useMemo(()=>items.filter(i=>i.kind==='photo'&&i.image).map(i=>({title:i.title,c0:'#6b5a4c',c1:'#2a1d18',done:!!i.done,image:i.image})),[items]);
+ const filmItems=items.filter(i=>i.kind==='photo'&&i.image);
  const frameTitle=frames.length?frames[((filmStep%frames.length)+frames.length)%frames.length].title:'';
  const weekStart=(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d})();
  const weekDays=Array.from({length:7},(_,i)=>{const d=new Date(weekStart);d.setDate(d.getDate()+i);return d});
