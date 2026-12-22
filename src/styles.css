@@ -3915,3 +3915,159 @@ body,
  .year-balance-content{grid-template-columns:1fr;gap:6px}.year-flower{width:190px}.year-area-list{padding:0 5px 8px}
  .year-bottom-note{align-items:flex-start;flex-direction:column;gap:7px}
 }
+
+
+/* Weekly briefing — bring the same Best Year Yet editorial dashboard treatment
+   to the existing week planner, without changing its data or interactions. */
+.weekly-briefing{
+  width:min(1173px,calc(100% - 48px));
+  margin:26px auto 54px;
+  color:#f5efc6;
+  position:relative;
+}
+.weekly-heading{
+  min-height:190px;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  padding:30px 34px;
+  background:linear-gradient(112deg,#4d0e12 0%,#3a211c 62%,#271916 100%);
+  border:1px solid rgba(245,239,198,.13);
+  box-shadow:0 18px 40px rgba(20,10,8,.16);
+}
+.weekly-heading:before{
+  content:"WEEK";
+  position:absolute;
+  z-index:-1;
+  right:115px;
+  bottom:-36px;
+  font:italic 145px/1 Georgia,serif;
+  letter-spacing:-.09em;
+  color:rgba(245,239,198,.055);
+}
+.weekly-heading>div:first-child{position:relative;z-index:1}
+.weekly-heading .weekly-eyebrow{color:#a5bcd6;font:9px 'DM Mono';letter-spacing:.2em}
+.weekly-heading h1{font:500 clamp(38px,5vw,62px)/1 Georgia,serif;letter-spacing:-.045em;color:#f5efc6;margin:14px 0 12px}
+.weekly-heading p{font:11px 'DM Mono';letter-spacing:.04em;color:#c4ae9b;margin:0}
+.weekly-stamp{
+  width:112px;height:112px;min-width:112px;border:1px solid rgba(245,239,198,.55);
+  border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transform:rotate(8deg);box-shadow:inset 0 0 0 7px rgba(245,239,198,.055);
+  background:rgba(35,24,21,.18)
+}
+.weekly-stamp b{font:42px Georgia,serif;color:#f5efc6;font-weight:400}
+.weekly-stamp span{max-width:65px;text-align:center;font:7px/1.4 'DM Mono';letter-spacing:.12em;color:#a5bcd6}
+.weekly-calendar-panel{
+  margin-top:15px;padding:25px 28px 22px;
+  background:linear-gradient(145deg,#30211d,#241714);
+  border:1px solid rgba(245,239,198,.13);
+  box-shadow:0 14px 32px rgba(20,10,8,.13);
+  position:relative;overflow:hidden
+}
+.weekly-calendar-panel:after{
+  content:"";position:absolute;right:-42px;top:-55px;width:190px;height:190px;border:1px solid rgba(165,188,214,.12);
+  border-radius:50%;box-shadow:0 0 0 15px rgba(165,188,214,.025),0 0 0 32px rgba(165,188,214,.02);pointer-events:none
+}
+.weekly-panel-heading{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:20px}
+.weekly-panel-heading .weekly-eyebrow{font:8px 'DM Mono';letter-spacing:.17em;color:#a5bcd6}
+.weekly-panel-heading h2{font:500 26px Georgia,serif;color:#f5efc6;margin:7px 0 0}
+.weekly-hint{font:italic 11px Georgia,serif;color:#a99380}
+.weekly-days{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+.weekly-day{
+  min-height:116px;padding:13px 8px 11px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;
+  border:1px solid rgba(245,239,198,.13);border-radius:2px 2px 13px 2px;
+  background:linear-gradient(155deg,#3b2923,#2a1c18);color:#d9c9b6;cursor:pointer;
+  transition:transform .2s ease,background .2s ease,border-color .2s ease
+}
+.weekly-day:nth-child(2n){transform:translateY(5px)}
+.weekly-day:hover{transform:translateY(-3px);border-color:rgba(165,188,214,.55)}
+.weekly-day.selected{background:linear-gradient(160deg,#5a1820,#3d2020);border-color:#a5bcd6;box-shadow:0 7px 18px rgba(0,0,0,.18)}
+.weekly-day.is-today:not(.selected){border-color:rgba(165,188,214,.55)}
+.weekly-day-name{font:8px 'DM Mono';letter-spacing:.12em;text-transform:uppercase;color:#a5bcd6}
+.weekly-day b{font:36px Georgia,serif;font-weight:400;color:#f5efc6}
+.weekly-day i{width:5px;height:5px;border-radius:50%;background:rgba(245,239,198,.18)}
+.weekly-day i.has-events{background:#a5bcd6;box-shadow:0 0 0 3px rgba(165,188,214,.12)}
+.weekly-day-detail{
+  position:relative;z-index:1;display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr);
+  gap:22px;align-items:center;margin-top:25px;padding:18px 20px;
+  background:rgba(245,239,198,.055);border-left:2px solid #a5bcd6
+}
+.weekly-day-detail .weekly-eyebrow{font:8px 'DM Mono';letter-spacing:.13em;color:#a5bcd6}
+.weekly-day-detail h3{font:italic 19px Georgia,serif;color:#f5efc6;margin:8px 0 0}
+.weekly-event-list button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:8px 0;border:0;border-bottom:1px solid rgba(245,239,198,.12);background:transparent;color:#f5efc6;text-align:left}
+.weekly-event-list button b{font:12px Georgia,serif;font-weight:400}.weekly-event-list button span,.weekly-event-list p{font:9px 'DM Mono';color:#a5bcd6}
+.weekly-lower-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,.85fr);gap:15px;margin-top:17px;align-items:stretch}
+.weekly-target-panel{
+  padding:25px 26px 22px;background:linear-gradient(145deg,#f2e8d4,#e5d7c0);
+  color:#38231e;border:1px solid rgba(74,46,39,.18);border-radius:2px 17px 2px 2px;
+  box-shadow:0 12px 28px rgba(20,10,8,.09);transform:rotate(-.25deg)
+}
+.weekly-target-panel:before{background:rgba(165,188,214,.6);height:19px;top:-8px}
+.weekly-target-panel .weekly-eyebrow{color:#805844}
+.weekly-target-panel .weekly-panel-heading h2{font:500 25px Georgia,serif;color:#39251f}
+.weekly-add{border:1px solid rgba(77,14,18,.25)!important;color:#4d0e12!important;background:rgba(255,255,255,.24)!important}
+.weekly-target{padding:15px 1px 13px;border-bottom:1px dashed rgba(74,46,39,.23)}
+.weekly-target-top{color:#3b2922}.weekly-target-top b{font:14px Georgia,serif}.weekly-target-top span{color:#815a46}
+.weekly-progress{height:6px;border-radius:0;background:rgba(74,46,39,.12)}
+.weekly-progress i{background:linear-gradient(90deg,#4d0e12,#a66b58);border-radius:0}
+.weekly-target-actions button{color:#76513f}
+.weekly-target-actions button:nth-child(2){border:1px solid rgba(77,14,18,.22);background:rgba(255,255,255,.25);border-radius:20px;padding:5px 11px}
+.weekly-deadlines-panel{
+  padding:26px 25px 22px;background:linear-gradient(150deg,#4a2e27,#251815);
+  color:#f5efc6;border:1px solid rgba(245,239,198,.13);border-radius:15px 2px 2px 2px;
+  box-shadow:0 12px 28px rgba(20,10,8,.16);transform:rotate(.25deg);position:relative;overflow:hidden
+}
+.weekly-deadlines-panel:after{content:"DATES";position:absolute;right:-9px;bottom:-22px;font:italic 75px Georgia,serif;color:rgba(245,239,198,.04);pointer-events:none}
+.weekly-deadlines-panel .weekly-eyebrow{color:#a5bcd6;font:8px 'DM Mono';letter-spacing:.16em}
+.weekly-deadlines-panel h2{font:500 25px Georgia,serif;color:#f5efc6;margin:9px 0 18px}
+.weekly-deadline{position:relative;z-index:1;display:grid;grid-template-columns:66px minmax(0,1fr);gap:5px 9px;padding:13px 0;border-bottom:1px solid rgba(245,239,198,.13);color:#f5efc6}
+.weekly-deadline span{grid-row:span 2;font:italic 12px Georgia,serif;color:#a5bcd6}
+.weekly-deadline b{font:13px Georgia,serif;font-weight:400}
+.weekly-deadline i{font:8px 'DM Mono';color:#b49a84}
+.weekly-deadline-foot{position:relative;z-index:1;margin-top:17px;font:8px 'DM Mono';letter-spacing:.06em;color:#a5bcd6}
+.weekly-review-panel{
+  margin-top:16px;padding:23px 27px;display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.2fr);
+  gap:22px;align-items:center;background:linear-gradient(110deg,#eee3ce,#e6d8c3);
+  border:1px solid rgba(74,46,39,.17);box-shadow:0 10px 24px rgba(20,10,8,.07);position:relative
+}
+.weekly-review-panel:before{content:"A NOTE TO SELF";position:absolute;right:18px;top:10px;font:7px 'DM Mono';letter-spacing:.16em;color:rgba(77,14,18,.4)}
+.weekly-review-panel .weekly-eyebrow{color:#805844;font:8px 'DM Mono';letter-spacing:.16em}
+.weekly-review-panel h2{font:italic 25px Georgia,serif;color:#39251f;margin:7px 0}
+.weekly-review-panel p{font:11px Georgia,serif;color:#7a5a48;margin:0}
+.weekly-review-panel textarea{min-height:95px;padding:13px 14px;background:repeating-linear-gradient(transparent 0 24px,rgba(74,46,39,.13) 25px 26px),rgba(255,252,241,.35);border:0;border-bottom:1px solid rgba(74,46,39,.35);color:#38231e;font:12px Georgia,serif;resize:vertical}
+.weekly-save-note{font:8px 'DM Mono';color:#80624e}
+.weekly-xp-strip{
+  margin-top:15px;padding:16px 20px;display:flex;align-items:center;gap:18px;
+  background:linear-gradient(100deg,#4d0e12,#2c1b18);border:1px solid rgba(245,239,198,.12);
+  color:#f5efc6;box-shadow:0 9px 22px rgba(20,10,8,.12)
+}
+.weekly-xp-strip>span{font:8px 'DM Mono';letter-spacing:.14em;color:#a5bcd6}
+.weekly-xp-strip>b{font:20px Georgia,serif;font-weight:400}
+.weekly-xp-strip>small{font:9px Georgia,serif;color:#b9a491;flex:1}
+.weekly-xp-strip>button{border:1px solid rgba(165,188,214,.4);padding:8px 12px;background:rgba(165,188,214,.1);color:#c8d7e3;font:8px 'DM Mono';letter-spacing:.08em}
+@media(max-width:760px){
+ .weekly-briefing{width:calc(100% - 28px);margin:17px auto 34px}
+ .weekly-heading{min-height:142px;padding:20px 17px}
+ .weekly-heading:before{font-size:90px;right:45px;bottom:-22px}
+ .weekly-stamp{width:78px;height:78px;min-width:78px}
+ .weekly-stamp b{font-size:29px}.weekly-stamp span{font-size:6px}
+ .weekly-calendar-panel{padding:19px 13px}
+ .weekly-panel-heading h2{font-size:22px}
+ .weekly-days{gap:5px}
+ .weekly-day{min-height:85px;padding:9px 2px}
+ .weekly-day b{font-size:25px}
+ .weekly-day-name{font-size:7px}
+ .weekly-day:nth-child(2n){transform:none}
+ .weekly-day-detail{grid-template-columns:1fr;gap:10px;padding:14px 12px;margin-top:18px}
+ .weekly-lower-grid{grid-template-columns:1fr;gap:14px}
+ .weekly-target-panel,.weekly-deadlines-panel{transform:none;padding:21px 17px}
+ .weekly-review-panel{grid-template-columns:1fr;gap:12px;padding:20px 16px}
+ .weekly-review-panel:before{display:none}
+ .weekly-xp-strip{flex-wrap:wrap;gap:10px;padding:15px}
+ .weekly-xp-strip>small{flex-basis:100%;order:3}
+ .weekly-xp-strip>button{margin-left:auto}
+}
