@@ -4240,3 +4240,10 @@ body,
 .wk-defeated{bottom:10px}
 .wk-lower .weekly-deadlines-panel{align-self:start}
 @media(max-width:900px){.wk-today-tag{font-size:8px;padding:2px 5px;letter-spacing:.08em}.wk-day b{font-size:36px}}
+
+/* Keep both side panels inside the quest card + claim button height (desktop) */
+@media(min-width:1231px){
+ .app .quest-priority-layout .homepage-side-stack{overflow:visible}
+ .app .quest-priority-layout .priorities-paper{flex:1.25 1 0;height:auto;min-height:0;max-height:none}
+ .app .quest-priority-layout .reminder-board{flex:1 1 0;height:auto;min-height:0;max-height:none}
+}
