@@ -4582,3 +4582,63 @@ body,
 .xp-quick-add{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:11px 16px;background:#f5efc6;color:#231815;border:0;font:10px 'DM Mono';letter-spacing:.08em;cursor:pointer;white-space:nowrap}
 @media(max-width:850px){.xp-quick-entry{grid-template-columns:1fr 1fr}.xp-quick-add{grid-column:1/-1}}
 @media(max-width:560px){.xp-quick-entry{grid-template-columns:1fr}.xp-quick-add{grid-column:auto}.xp-quick-meta{grid-template-columns:1fr 1fr}}
+
+
+/* XP workspace art direction: layered surfaces, deliberate depth, unified type rhythm */
+.xp-page{position:relative;isolation:isolate;overflow:hidden}
+.xp-page:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:390px;pointer-events:none;background:radial-gradient(ellipse at 18% 5%,rgba(165,188,214,.11),transparent 34%),radial-gradient(ellipse at 88% 18%,rgba(153,77,56,.16),transparent 31%);mask-image:linear-gradient(#000,transparent)}
+.xp-heading{position:relative;padding:8px 0 20px;border-bottom:1px solid rgba(197,167,122,.22)}
+.xp-heading h1{letter-spacing:-.035em;text-shadow:0 4px 18px #0008}
+.xp-heading p{font:italic 15px 'Playfair Display';letter-spacing:.01em;color:#d5c5ae}
+.xp-level-stamp{box-shadow:0 10px 24px #09050466,inset 0 0 0 5px #f5efc60a,inset 0 0 24px #0005;position:relative}
+.xp-level-stamp:after{content:"";position:absolute;inset:7px;border:1px dashed #c5a77a66;border-radius:50%}
+.xp-section-nav{gap:13px}
+.xp-section-nav button{position:relative;min-height:76px;border-radius:3px;box-shadow:0 7px 15px #08050440,inset 0 1px #ffffff0b;transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+.xp-section-nav button:hover{transform:translateY(-3px);box-shadow:0 12px 22px #08050466}
+.xp-section-nav button.active{box-shadow:0 10px 24px #08050470,inset 0 1px #ffffff19,inset 0 -3px #a5bcd6}
+.xp-section-nav button.active:after{content:"";position:absolute;right:13px;top:13px;width:6px;height:6px;border-radius:50%;background:#a5bcd6;box-shadow:0 0 12px #a5bcd6}
+.xp-expense-layout,.xp-productivity-layout,.xp-consumption-layout{position:relative}
+.xp-ledger-cover,.xp-productivity-hero,.xp-consumption-hero{border-radius:3px;box-shadow:0 18px 35px #08050466,inset 0 1px #ffffff18;overflow:hidden}
+.xp-ledger-cover:before,.xp-productivity-hero:before,.xp-consumption-hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#f5efc609 52%,transparent 72%);opacity:.8}
+.xp-ledger-cover>div:first-child{position:relative}
+.xp-ledger-cover h2,.xp-productivity-hero h2,.xp-consumption-hero h2{letter-spacing:-.025em;text-shadow:0 3px 12px #17080655}
+.xp-ledger-balance{position:relative}
+.xp-ledger-balance strong{letter-spacing:-.045em;text-shadow:0 3px 15px #0006}
+.xp-ledger-paper{position:relative;margin:20px 0 0 10px;border-radius:2px;box-shadow:0 18px 32px #08050470,4px 5px 0 #b9a77e,7px 9px 0 #6d5544;background-color:#eee5c7;background-image:linear-gradient(90deg,transparent 0 42px,#b65c4b2b 42px 43px,transparent 43px),repeating-linear-gradient(0deg,transparent 0 34px,#7c69431a 34px 35px)}
+.xp-ledger-paper:before{content:"";position:absolute;top:-8px;left:48%;width:96px;height:19px;background:#a5bcd6b8;transform:rotate(-2deg);box-shadow:0 2px 4px #0003}
+.xp-ledger-paper-head{padding-left:22px}
+.xp-ledger-table{padding-left:22px}
+.xp-ledger-totals{margin-left:22px}
+.xp-ledger-entry,.xp-timeline-panel,.xp-productivity-form,.xp-activity-list,.xp-consumption-form,.xp-consumption-list,.xp-consumption-meter,.xp-deficit-panel{position:relative;border-radius:3px;box-shadow:0 12px 26px #08050452,inset 0 1px #ffffff0b}
+.xp-ledger-entry{margin-top:25px;padding:25px 28px;background:linear-gradient(145deg,#392720,#281b17 72%);border-color:#806448}
+.xp-ledger-entry:before,.xp-timeline-panel:before,.xp-productivity-form:before,.xp-activity-list:before,.xp-consumption-form:before,.xp-consumption-list:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;background:linear-gradient(#a5bcd6,#a5bcd600)}
+.xp-ledger-entry-title h2,.xp-subhead h2{font-size:27px;letter-spacing:-.02em}
+.xp-quick-entry{gap:25px}
+.xp-quick-amount>div:first-of-type{background:#18100e;border-radius:3px;box-shadow:inset 0 3px 9px #0008,0 1px #ffffff12;border-color:#8a6a50}
+.xp-quick-amount input{font-size:31px}
+.xp-amount-shortcuts button,.xp-spend-toggle button,.xp-quick-details input,.xp-quick-details select{border-radius:2px;transition:background .18s,border-color .18s,transform .18s}
+.xp-amount-shortcuts button:hover{transform:translateY(-2px)}
+.xp-quick-add{border-radius:2px;box-shadow:0 5px 0 #b8aa7d,0 9px 15px #0005;transition:transform .18s,box-shadow .18s}
+.xp-quick-add:hover{transform:translateY(-2px);box-shadow:0 7px 0 #b8aa7d,0 13px 18px #0006}
+.xp-productivity-hero{background:linear-gradient(115deg,#4d0e12 0%,#5b2523 58%,#30211c 100%)}
+.xp-consumption-hero{background:linear-gradient(115deg,#4d0e12 0%,#51201e 55%,#291a17 100%)}
+.xp-timeline-panel,.xp-productivity-form,.xp-activity-list,.xp-consumption-form,.xp-consumption-list{background:linear-gradient(145deg,#392720,#281b17 75%);border-color:#725440}
+.xp-timeline-track{border-radius:2px;box-shadow:inset 0 4px 10px #0009}
+.xp-time-block{border-radius:2px;box-shadow:0 2px 7px #0005}
+.xp-consumption-meter{background:linear-gradient(120deg,#38251f,#281b17)}
+.xp-deficit-panel{background:linear-gradient(120deg,#3a2520,#271a16);border-color:#725440}
+.xp-deficit-number{padding:13px 18px;background:#1e1411;border:1px solid #634638;border-radius:2px;box-shadow:inset 0 3px 10px #0006}
+.xp-deficit-number b{letter-spacing:-.04em}
+.xp-footnote{padding-top:16px;border-top:1px solid #80644833}
+.xp-ledger-row>strong button{cursor:pointer;transition:opacity .15s,transform .15s}
+.xp-ledger-row>strong button:hover{opacity:1;transform:scale(1.15)}
+@media(max-width:760px){
+ .xp-section-nav{gap:7px}
+ .xp-section-nav button{min-height:70px}
+ .xp-ledger-paper{margin-left:3px;box-shadow:0 12px 22px #08050470,2px 3px 0 #b9a77e,4px 6px 0 #6d5544}
+ .xp-ledger-paper-head,.xp-ledger-table{padding-left:10px}
+ .xp-ledger-totals{margin-left:10px}
+ .xp-ledger-entry{padding:20px 16px}
+ .xp-quick-entry{gap:17px}
+}
+@media(prefers-reduced-motion:reduce){.xp-section-nav button,.xp-amount-shortcuts button,.xp-quick-add{transition:none}}
