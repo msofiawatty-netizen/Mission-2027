@@ -4775,3 +4775,13 @@ body,
  .aspiration-card-actions{left:12px;right:12px;top:10px}
  .aspiration-card-actions .aspiration-close{width:36px;height:36px;flex-basis:36px}
 }
+
+
+.aspiration-board-toggle{
+ height:38px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;
+ border:1px solid #f5efc688;background:#4a2e27;color:#f5efc6;
+ font:600 11px 'DM Mono';letter-spacing:.07em;text-transform:uppercase;cursor:pointer;
+ box-shadow:0 3px 10px #0003;
+}
+.aspiration-board-toggle:hover{background:#4d0e12}
+@media(max-width:700px){.aspiration-board-toggle{height:36px;padding:0 10px}}
