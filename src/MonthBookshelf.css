@@ -351,3 +351,44 @@
   .library-cubby {height:clamp(112px,18vh,140px)}
   .library-grid {gap:8px}
 }
+
+
+/* Laptop bookshelf: square month cubbies, with the complete grid centred in the room. */
+@media (min-width:701px) {
+  .year-library-page {
+    align-items:stretch;
+  }
+  .library-room {
+    flex:1 1 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:0;
+  }
+  .library-wall-panel {
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .library-crown,
+  .library-upper-trim,
+  .library-base {
+    flex:0 0 auto;
+  }
+  .library-grid {
+    width:min(100%, 860px, calc((100dvh - 190px) * 1.25));
+    margin:0 auto;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-template-rows:none;
+    gap:10px;
+    align-content:center;
+  }
+  .library-cubby {
+    width:100%;
+    height:auto;
+    aspect-ratio:1 / 1;
+    min-height:0;
+  }
+}
