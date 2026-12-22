@@ -3799,3 +3799,68 @@ body,
  .vision-canvas{width:100%;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:4/3}
  .board-stage-caption{margin-top:4px;padding:5px 2px 0;font-size:8px}
 }
+
+
+/* Vision board: keep the whole workspace on screen without page or canvas scrolling. */
+.board-page{
+  height:calc(100dvh - 82px);
+  min-height:0!important;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.board-studio,
+.board-studio.editing{
+  flex:1 1 auto;
+  min-height:0;
+  overflow:hidden;
+}
+.board-stage-wrap{
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.vision-board-frame{
+  width:min(100%,calc((100dvh - 300px)*1.333333));
+  max-width:100%;
+  flex:0 1 auto;
+  min-height:0;
+}
+.vision-board-viewport{
+  width:100%;
+  height:auto;
+  aspect-ratio:4/3;
+  overflow:hidden!important;
+  scrollbar-width:none;
+}
+.vision-canvas{
+  width:100%;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:4/3;
+  overflow:hidden;
+}
+.board-stage-caption{flex:0 0 auto}
+@media(max-width:1050px) and (min-width:701px){
+  .board-page{height:calc(100dvh - 72px)}
+  .vision-board-frame{width:min(100%,calc((100dvh - 320px)*1.333333))}
+}
+@media(max-width:700px){
+  .board-page{
+    height:calc(100dvh - 60px);
+    min-height:0!important;
+    padding:10px 10px 8px;
+  }
+  .board-header{flex:0 0 auto}
+  .board-studio,.board-studio.editing{flex:1 1 auto;min-height:0;overflow:hidden}
+  .board-stage-wrap{min-height:0;overflow:hidden}
+  .vision-board-frame{
+    width:min(100%,calc((100dvh - 270px)*1.333333));
+    max-width:100%;
+    flex:0 1 auto;
+  }
+  .vision-board-viewport{height:auto;aspect-ratio:4/3;overflow:hidden!important}
+  .vision-canvas{height:100%!important;aspect-ratio:4/3}
+}
