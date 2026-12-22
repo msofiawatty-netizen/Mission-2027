@@ -4377,3 +4377,33 @@ body,
     max-height:calc(100dvh - 88px);
   }
 }
+
+/* Nerd Alert: marks and academic growth */
+.study-mark-intro{margin:0 0 20px;color:rgba(245,239,198,.68);font:14px/1.5 'DM Sans',sans-serif;max-width:720px}
+.study-mark-count{font:10px 'DM Mono',monospace;color:#A5BCD6}
+.study-mark-form{display:grid;grid-template-columns:1.2fr 1.4fr 1fr .8fr .7fr auto;gap:10px;align-items:end;padding:16px;margin-bottom:24px;background:rgba(0,0,0,.2);border:1px solid rgba(245,239,198,.14)}
+.study-mark-form label{display:grid;gap:6px;font:10px 'DM Mono',monospace;letter-spacing:.08em;color:#A5BCD6}
+.study-mark-form input,.study-mark-form select{width:100%;min-width:0;padding:10px;border:1px solid rgba(245,239,198,.2);background:#231815;color:#F5EFC6;color-scheme:dark}
+.study-mark-form button{padding:11px 16px;border:0;background:#F5EFC6;color:#4D0E12;font:700 11px 'DM Mono',monospace;white-space:nowrap}
+.study-growth-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.study-growth-card{min-width:0;padding:18px;background:#2f1f1a;border:1px solid rgba(245,239,198,.12)}
+.study-growth-title{display:flex;align-items:center;gap:9px;font:15px 'Playfair Display',serif}
+.study-growth-title i{width:9px;height:9px;border-radius:50%}
+.study-growth-card>strong{display:block;margin:17px 0 0;font:700 38px/1 'Playfair Display',serif}
+.study-growth-card>strong small{font-size:18px}
+.study-growth-caption,.study-growth-card>small{display:block;margin-top:5px;color:rgba(245,239,198,.58);font:10px 'DM Mono',monospace}
+.study-growth-track{height:5px;margin:14px 0 10px;background:#49352e}
+.study-growth-track i{display:block;height:100%}
+.study-growth-card p{margin:8px 0;color:rgba(245,239,198,.7);font-size:12px}
+.study-growth-card .positive{color:#9DB38A}
+.study-growth-card .negative{color:#D9694F}
+.study-mark-history{margin-top:28px}
+.study-mark-history h4{margin:0 0 10px;font:italic 600 22px 'Playfair Display',serif}
+.study-mark-row{display:flex;align-items:center;gap:16px;padding:12px 4px;border-bottom:1px solid rgba(245,239,198,.12)}
+.study-mark-row>div{flex:1;min-width:0}
+.study-mark-row b,.study-mark-row small{display:block}
+.study-mark-row small{margin-top:4px;color:rgba(245,239,198,.55);font:10px 'DM Mono',monospace}
+.study-mark-row>strong{font:700 15px 'DM Mono',monospace}
+.study-mark-row>strong small{display:inline;font-size:10px;color:#A5BCD6}
+@media(max-width:900px){.study-mark-form{grid-template-columns:repeat(2,minmax(0,1fr))}.study-growth-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.study-mark-form,.study-growth-grid{grid-template-columns:1fr}.study-mark-row{gap:8px}.study-mark-row>strong{font-size:12px}}
