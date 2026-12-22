@@ -4736,3 +4736,24 @@ body,
 .aspiration-home-toggle{height:38px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;border:1px solid #f5efc688;background:#231815;color:#f5efc6;font:600 11px 'DM Mono';letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 10px #0003}
 .aspiration-home-toggle:hover{background:#4d0e12}
 @media(max-width:700px){.aspiration-home-toggle{height:36px;padding:0 10px}}
+
+
+/* Quest Card repair: coherent writing surface and non-overlapping controls. */
+.aspiration-card-actions{right:16px;top:14px;gap:8px;z-index:12}
+.aspiration-card-actions .aspiration-close{position:static;inset:auto;flex:0 0 38px;width:38px;height:38px}
+.aspiration-writing{background:#4a2e27}
+.aspiration-text-stage{inset:0;touch-action:pan-y}
+.aspiration-bg-piece{top:0;bottom:0;height:100%;max-width:100%}
+.aspiration-bg-brown{background:#4a2e27}
+.aspiration-bg-cream{background:#f5efc6}
+.aspiration-title{color:#f5efc6;font-weight:500}
+.aspiration-body-piece textarea{color:#f5efc6}
+.aspiration-title::placeholder,.aspiration-writing textarea::placeholder{color:#d8c5a8;opacity:.78}
+.aspiration-title-piece,.aspiration-body-piece{padding-right:4px}
+.aspiration-text-move{right:8px;top:7px}
+.aspiration-bg-move{right:34px;top:7px}
+@media(max-width:700px){
+ .aspiration-card-actions{right:12px;top:10px;gap:6px}
+ .aspiration-card-actions .aspiration-close{width:36px;height:36px;flex-basis:36px}
+ .aspiration-text-stage{inset:0}
+}
