@@ -15,7 +15,7 @@ type Data={subjects:Subject[];tasks:Task[];exams:Exam[];slots:Slot[];sessions:Se
 const boardExams:Exam[]=[{id:'cbse-2027-physics',title:'CBSE Board Examination',subject:'physics',date:'2027-02-16',notes:''},{id:'cbse-2027-pe',title:'CBSE Board Examination',subject:'pe',date:'2027-02-18',notes:''},{id:'cbse-2027-chemistry',title:'CBSE Board Examination',subject:'chemistry',date:'2027-02-27',notes:''},{id:'cbse-2027-english',title:'CBSE Board Examination',subject:'english',date:'2027-03-05',notes:''},{id:'cbse-2027-mathematics',title:'CBSE Board Examination',subject:'math',date:'2027-03-09',notes:''}];\nconst empty:Data={subjects:initialSubjects,tasks:[],exams:boardExams,slots:[],sessions:[]};
 export default function StudyRoom(){
  const [data,setData]=useState<Data>(()=>{try{return {...empty,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{return empty}});
- const [tab,setTab]=useState<'overview'|'subjects'|'tasks'|'exams'|'timetable'|'sessions'>('overview');
+ const [tab,setTab]=useState<'overview'|'subjects'|'marks'|'tasks'|'exams'|'timetable'|'sessions'>('overview');
  const [subjectName,setSubjectName]=useState('');const [subjectTarget,setSubjectTarget]=useState('5');
  const [taskTitle,setTaskTitle]=useState('');const [taskSubject,setTaskSubject]=useState('');const [taskDue,setTaskDue]=useState(today());
  const [examTitle,setExamTitle]=useState('');const [examSubject,setExamSubject]=useState('');const [examDate,setExamDate]=useState('');
