@@ -4664,3 +4664,42 @@ body,
 /* Cashbook add control sits in the ledger's upper-right corner. */
 .xp-ledger-paper-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .xp-ledger-paper-head .xp-ledger-plus{flex:0 0 40px;width:40px;height:40px}
+
+
+/* Content consumption: a tactile attention ledger with inline session rows. */
+.xp-consumption-hero{position:relative;min-height:205px;background:linear-gradient(112deg,#4d0e12 0%,#622723 48%,#2b1b17 100%);box-shadow:0 20px 38px #08050470,inset 0 1px #ffffff20}
+.xp-consumption-hero:after{content:"ATTENTION / 2027";position:absolute;right:28px;top:17px;font:8px 'DM Mono';letter-spacing:.2em;color:#f5efc64d;writing-mode:vertical-rl}
+.xp-consumption-limit{position:relative;background:linear-gradient(145deg,#2a1916aa,#170f0d66);border:1px solid #c6a18a44;border-left:3px solid #a5bcd6;padding:19px 22px;box-shadow:0 8px 20px #160a0a55}
+.xp-consumption-limit b{font-size:34px;color:#f5efc6}
+.xp-consumption-limit button{transition:background .2s,color .2s,border-color .2s}
+.xp-consumption-limit button:hover{background:#f5efc6;color:#4d0e12;border-color:#f5efc6}
+.xp-consumption-meter{padding:23px 27px;background:linear-gradient(115deg,#34231d,#251814);border-left:4px solid #a5bcd6;box-shadow:0 13px 26px #08050455,inset 0 1px #ffffff0c}
+.xp-consumption-meter.over{border-left-color:#e05a55}
+.xp-meter-track{height:13px;border-radius:2px;background:repeating-linear-gradient(135deg,#19110f 0 5px,#211713 5px 10px);box-shadow:inset 0 3px 7px #0009}
+.xp-meter-track i{transition:width .3s ease;background:linear-gradient(90deg,#a5bcd6,#d8d5bc)}
+.xp-consumption-meter.over .xp-meter-track i{background:linear-gradient(90deg,#a83232,#f06a62)}
+.xp-consumption-list{padding:22px 25px 17px;background:linear-gradient(145deg,#3b2921,#281b17 78%);border:1px solid #806448;box-shadow:0 15px 30px #08050466,inset 0 1px #ffffff12}
+.xp-consumption-list .xp-subhead{padding-bottom:13px;border-bottom:1px solid #a58a6944}
+.xp-consumption-plus{width:40px;height:40px;flex:0 0 40px}
+.xp-consumption-plus:hover{transform:rotate(90deg) scale(1.05)}
+.xp-consumption-table-head,.xp-consumption-edit-row{display:grid;grid-template-columns:105px 145px minmax(160px,1fr) 115px 34px;gap:12px;align-items:center}
+.xp-consumption-table-head{padding:15px 8px 9px;font:8px 'DM Mono';letter-spacing:.14em;color:#a5bcd6}
+.xp-consumption-edit-row{padding:8px;border-bottom:1px solid #8b6b423d;transition:background .18s}
+.xp-consumption-edit-row:hover{background:#f5efc609}
+.xp-consumption-edit-row input,.xp-consumption-edit-row select{min-width:0;width:100%;padding:9px 10px;color:#f5efc6;background:#211613;border:1px solid #634638;border-radius:2px;font:11px 'DM Sans';outline:none}
+.xp-consumption-edit-row input[type=time],.xp-consumption-edit-row input[type=number]{font-family:'DM Mono';font-size:10px}
+.xp-consumption-edit-row input:focus,.xp-consumption-edit-row select:focus{border-color:#a5bcd6;box-shadow:0 0 0 2px #a5bcd622}
+.xp-consumption-edit-row>button{width:32px;height:32px;display:grid;place-items:center;background:transparent;border:1px solid transparent;color:#b99a87;border-radius:2px}
+.xp-consumption-edit-row>button:hover{color:#f07870;background:#a8323222;border-color:#a8323266}
+.xp-consumption-list .xp-ledger-empty{padding:25px 8px;color:#c1ad97}
+.xp-deficit-panel{background:linear-gradient(120deg,#3c2922,#251713);border-top:2px solid #a5bcd6}
+.xp-deficit-number{background:linear-gradient(145deg,#211512,#170f0d);box-shadow:inset 0 4px 12px #0008,0 4px 12px #0003}
+@media(max-width:760px){
+ .xp-consumption-hero:after{display:none}
+ .xp-consumption-list{padding:17px 13px}
+ .xp-consumption-table-head{display:none}
+ .xp-consumption-edit-row{grid-template-columns:1fr 1fr 32px;gap:7px;padding:10px 0}
+ .xp-consumption-edit-row input:nth-of-type(2){grid-column:1/3;grid-row:2}
+ .xp-consumption-edit-row input[type=number]{grid-column:1/3;grid-row:3}
+ .xp-consumption-edit-row>button{grid-column:3;grid-row:1}
+}
