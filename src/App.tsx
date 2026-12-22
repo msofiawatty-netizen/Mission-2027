@@ -81,6 +81,18 @@ function MissionApp(){
  const [eventEditor,setEventEditor]=useState<string|null>(null);
  const [eventDraft,setEventDraft]=useState<ImportantEvent>({id:'',title:'',date:''});
  const saveImportantEvents=(next:ImportantEvent[])=>{setImportantEvents(next);localStorage.setItem('mission-important-events',JSON.stringify(next))};
+ useEffect(()=>{
+  const defaults:ImportantEvent[]=[
+   {id:'cbse-2027-physics',title:'Physics — CBSE Class XII',date:'2027-02-16'},
+   {id:'cbse-2027-pe',title:'Physical Education — CBSE Class XII',date:'2027-02-18'},
+   {id:'cbse-2027-chemistry',title:'Chemistry — CBSE Class XII',date:'2027-02-27'},
+   {id:'cbse-2027-english-core',title:'English Core — CBSE Class XII',date:'2027-03-05'},
+   {id:'cbse-2027-mathematics',title:'Mathematics — CBSE Class XII',date:'2027-03-09'}
+  ];
+  const current:ImportantEvent[]=(()=>{try{return JSON.parse(localStorage.getItem('mission-important-events')||'[]')}catch{return []}})();
+  const additions=defaults.filter(d=>!current.some(e=>e.id===d.id||(e.title===d.title&&e.date===d.date)));
+  if(additions.length)saveImportantEvents([...current,...additions]);
+ },[]);
  const openEventEditor=(event?:ImportantEvent)=>{const draft=event?{...event}:{id:crypto.randomUUID(),title:'',date:''};setEventDraft(draft);setEventEditor(draft.id)};
  const saveEvent=()=>{if(!eventDraft.title.trim()||!eventDraft.date)return;const next=importantEvents.some(e=>e.id===eventDraft.id)?importantEvents.map(e=>e.id===eventDraft.id?eventDraft:e):[...importantEvents,eventDraft];saveImportantEvents(next);setEventEditor(null)};
  const deleteEvent=(id:string)=>{saveImportantEvents(importantEvents.filter(e=>e.id!==id));if(eventEditor===id)setEventEditor(null)};
