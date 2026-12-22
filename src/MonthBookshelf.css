@@ -830,3 +830,83 @@
     margin-top:0;
   }
 }
+
+
+/* Month by Month uses the same editorial title + framed studio structure as Vision Board. */
+.month-library-header {
+  width:100%;
+  box-sizing:border-box;
+}
+.month-select-instruction {
+  display:inline-flex;
+  align-items:center;
+  min-height:36px;
+  padding:0 13px;
+  border:1px solid #594036;
+  background:#2b1d18;
+  color:#a5bcd6;
+  font:9px 'DM Mono',monospace;
+  letter-spacing:.13em;
+  white-space:nowrap;
+}
+.month-library-studio {
+  width:100%;
+  min-width:0;
+}
+.month-library-stage {
+  min-width:0;
+  padding:12px;
+}
+.month-library-frame {
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  background:#211612;
+  border:1px solid #765b48;
+}
+.month-library-content {
+  width:100%;
+  max-width:none;
+  min-height:0;
+  height:100%;
+  box-sizing:border-box;
+  padding:clamp(12px,1.8vw,24px) clamp(12px,2vw,26px) 18px;
+  background:radial-gradient(ellipse at 50% 12%,#59402d 0%,#302019 35%,#1b120f 78%,#120c0a 100%);
+}
+.month-library-tag {
+  position:relative;
+  z-index:1;
+  margin:0 0 clamp(8px,1.2vh,14px);
+  text-align:left;
+  color:#a5bcd6;
+  font:9px 'DM Mono',monospace;
+  letter-spacing:.16em;
+}
+.month-library-content .library-room {
+  max-width:none;
+  width:100%;
+  padding:0 clamp(4px,1vw,14px);
+}
+.month-library-content .library-wall-panel {
+  width:100%;
+  max-width:none;
+}
+@media (min-width:701px) {
+  .month-library-stage {height:calc(100dvh - 190px);min-height:420px;box-sizing:border-box}
+  .month-library-frame {height:100%}
+  .month-library-content {display:flex;flex-direction:column}
+  .month-library-content .library-room {flex:1 1 auto;min-height:0;align-items:center;padding-top:0}
+  .month-library-content .library-wall-panel {flex:0 0 auto}
+  .month-library-content .library-grid {grid-template-rows:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:700px) {
+  .month-library-header {align-items:flex-start}
+  .month-library-header .board-actions {margin:3px 0 0}
+  .month-select-instruction {font-size:7px;padding:0 8px;min-height:30px}
+  .month-library-stage {padding:8px}
+  .month-library-content {height:auto;min-height:0;padding:12px 9px 16px}
+  .month-library-content .library-room {padding:8px 0 0}
+  .month-library-content .library-wall-panel {width:100%}
+}
