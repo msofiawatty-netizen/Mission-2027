@@ -293,55 +293,61 @@
 }
 
 
-/* Laptop Month by Month: keep the complete 12-month library inside the visible area. */
+/* Laptop Month by Month: compact the original bookshelf layout to fit the viewport. */
 @media (min-width:701px) {
   .year-library-page {
     display:flex;
     flex-direction:column;
     height:100%;
     min-height:0;
-    padding:clamp(12px,2vh,22px) clamp(18px,4vw,64px);
+    padding:clamp(10px,1.8vh,18px) clamp(18px,4vw,64px);
     overflow:hidden;
   }
   .year-library-heading {
     flex:0 0 auto;
-    margin-bottom:clamp(12px,2vh,20px);
-    padding-bottom:clamp(10px,1.5vh,16px);
+    margin-bottom:clamp(10px,1.5vh,16px);
+    padding-bottom:clamp(9px,1.2vh,13px);
   }
+  .library-heading-copy h1 {
+    font-size:36px;
+    line-height:1;
+    margin:8px 0 5px;
+    letter-spacing:-.045em;
+  }
+  .library-heading-copy p {font-size:13px;line-height:1.35}
+  .library-overline {padding:5px 8px;font-size:8px}
+  .library-index b {font-size:30px}
   .library-room {
-    display:flex;
-    flex:1 1 0;
+    display:block;
+    flex:0 0 auto;
     min-height:0;
     width:100%;
   }
-  .library-wall-panel {
-    display:flex;
-    flex:1 1 auto;
-    min-height:0;
-    height:100%;
-  }
+  .library-wall-panel {display:block;height:auto}
   .library-grid {
-    flex:1 1 auto;
-    min-height:0;
-    height:100%;
-    grid-template-rows:repeat(3,minmax(0,1fr));
-    align-content:stretch;
-  }
-  .library-cubby {
+    display:grid;
     height:auto;
     min-height:0;
+    grid-template-rows:none;
+    gap:10px;
   }
-  .cubby-books {
+  .library-cubby {
+    height:clamp(125px,21vh,178px);
     min-height:0;
+    padding:9px 10px 11px;
   }
+  .cubby-books {height:calc(100% - 23px);min-height:0}
   .year-library-footer {
     flex:0 0 auto;
-    margin-top:clamp(8px,1.4vh,14px);
+    margin-top:clamp(8px,1.2vh,12px);
     padding-top:8px;
   }
 }
 @media (min-width:701px) and (max-width:1100px) {
-  .library-grid {
-    grid-template-rows:repeat(4,minmax(0,1fr));
-  }
+  .library-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .library-cubby {height:clamp(112px,17vh,145px);padding:8px 9px 10px}
+}
+@media (min-width:1101px) and (max-height:760px) {
+  .library-cubby {height:clamp(112px,18vh,140px)}
+  .library-grid {gap:8px}
 }
