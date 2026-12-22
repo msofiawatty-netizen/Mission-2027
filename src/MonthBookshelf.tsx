@@ -39,7 +39,6 @@ export default function MonthBookshelf({ months, onMonth }: Props) {
   return <>
     <header className="board-header month-library-header">
       <div><h1>Month by Month</h1><p>Your year, gathered one month at a time.</p></div>
-      <div className="board-actions"><span className="month-select-instruction">SELECT A VOLUME</span></div>
     </header>
     <section className="board-studio month-library-studio">
       <div className="board-stage-wrap month-library-stage">
@@ -47,6 +46,7 @@ export default function MonthBookshelf({ months, onMonth }: Props) {
           <div className="vision-board-viewport month-library-viewport">
             <main className="year-library-page month-library-content">
               <div className="library-atmosphere" aria-hidden="true"><i/><i/><i/></div>
+              <div className="month-library-tag">2027 · MONTHLY ARCHIVE</div>
               <section className="library-room" aria-label="Twelve month books on a library shelf">
       <div className="library-wall-panel">
         <div className="library-crown"><span>✦</span><b>THE YEAR LIBRARY</b><span>✦</span></div>
