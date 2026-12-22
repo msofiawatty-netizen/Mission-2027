@@ -807,3 +807,26 @@
     grid-template-rows:repeat(4,minmax(0,1fr));
   }
 }
+
+
+/* Separate the cabinet from the Month by Month heading. */
+@media (min-width:701px) {
+  .year-library-heading {
+    position:relative;
+    z-index:2;
+    flex-shrink:0;
+    margin-bottom:0;
+  }
+  .library-room {
+    position:relative;
+    z-index:1;
+    flex:1 1 0;
+    min-height:0;
+    align-items:flex-start;
+    padding-top:clamp(22px,3vh,36px);
+  }
+  .library-wall-panel {
+    flex-shrink:0;
+    margin-top:0;
+  }
+}
