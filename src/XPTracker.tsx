@@ -49,7 +49,7 @@ export default function XPTracker(){
  const dailyConsumption=entries.filter(e=>e.section==='consumption').reduce<Record<string,number>>((acc,e)=>{acc[e.date]=(acc[e.date]||0)+e.amount;return acc},{});
  const overageAll=Object.values(dailyConsumption).reduce((n,total)=>n+Math.max(0,total-limit),0);
  const recoveryAll=entries.filter(e=>e.section==='productivity'&&!['Rest','Meals','Sleep','Other'].includes(e.category)).reduce((n,e)=>n+e.amount,0);
- const deficit=Math.max(0,overageAll-recoveryAll);
+ const deficit=Math.max(0,overageAll*2-recoveryAll);
  const add=()=>{
   if(section==='expenses'){
    const value=Number(amount);if(!Number.isFinite(value)||value===0)return;
