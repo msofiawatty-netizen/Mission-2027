@@ -4333,3 +4333,30 @@ body,
  .yr-flower-body svg{max-width:240px;margin:0 auto}
 }
 @media(prefers-reduced-motion:reduce){.yr-dot,.yr-ring-fg{transition:none}}
+
+
+/* Laptop vision-board page: lock the app shell to the viewport, not just the board. */
+@media (min-width:701px) {
+  html:has(.app.pg-board),
+  body:has(.app.pg-board) {
+    height:100%;
+    overflow:hidden;
+  }
+  .app.pg-board {
+    height:100dvh;
+    min-height:0;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  .app.pg-board > .topbar {
+    flex:0 0 72px;
+  }
+  .app.pg-board > .board-page {
+    flex:1 1 0;
+    height:auto;
+    min-height:0!important;
+    max-height:calc(100dvh - 72px);
+    overflow:hidden;
+  }
+}
