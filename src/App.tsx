@@ -70,7 +70,7 @@ function MissionApp(){
  const [aspirationEditing,setAspirationEditing]=useState(false);
  const [aspirationTool,setAspirationTool]=useState<'select'|'layers'>('select');
  const [aspirationLayersOpen,setAspirationLayersOpen]=useState(true);
- const aspirationPalette=[{name:'Java',color:'#231815'},{name:'Walnut',color:'#4A2E27'},{name:'Burgundy',color:'#4D0E12'},{name:'Parchment',color:'#F5EFC6'},{name:'Cerulean',color:'#A5BCD6'}];
+ const aspirationPalette=[{name:'Java',color:'#231815'},{name:'Walnut',color:'#4A2E27'},{name:'Sceptre Red',color:'#4D0E12'},{name:'Parchment',color:'#F5EFC6'},{name:'Cerulean',color:'#A5BCD6'},{name:'Muted Clay',color:'#B58B70'},{name:'Muted Sage',color:'#89917A'},{name:'Antique Sand',color:'#D6C6A5'}];
  const aspirationLayerRows=[{id:'photo',label:'Photo',z:aspiration?.layerPhoto??1},{id:'brown',label:'Brown background',z:aspiration?.layerBrown??0},{id:'cream',label:'Cream background',z:aspiration?.layerCream??1},{id:'title',label:'Title',z:aspiration?.layerTitle??3},{id:'body',label:'Description',z:aspiration?.layerBody??4}] as const;
  const sortedAspirationLayers=[...aspirationLayerRows].sort((a,b)=>b.z-a.z);
  const reorderAspirationLayer=(id:string,direction:-1|1)=>{const ordered=[...sortedAspirationLayers];const index=ordered.findIndex(row=>row.id===id);const target=index+direction;if(index<0||target<0||target>=ordered.length)return;[ordered[index],ordered[target]]=[ordered[target],ordered[index]];const patch:Partial<Item>={};ordered.forEach((row,i)=>{(patch as any)['layer'+row.id[0].toUpperCase()+row.id.slice(1)]=ordered.length-i});updateAspiration(patch)};
