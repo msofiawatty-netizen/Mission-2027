@@ -1,4 +1,4 @@
-import {useMemo,useState} from 'react';
+import {useState} from 'react';
 import {Check,Clock3,Coins,Monitor,Plus,Trash2,Wallet} from 'lucide-react';
 import {readTotalXp} from './levels';
 import {safeSet} from './store';
@@ -46,10 +46,9 @@ export default function XPTracker(){
  const productiveMinutes=activity.filter(e=>!['Rest','Meals','Sleep','Other'].includes(e.category)).reduce((n,e)=>n+e.amount,0);
  const consumedMinutes=consumption.reduce((n,e)=>n+e.amount,0);
  const limit=contentLimit;
- const todayDeficit=Math.max(0,consumedMinutes-limit)*2;
- const previousRecovery=entries.filter(e=>e.section==='productivity'&&e.category!=='Other').reduce((n,e)=>n+e.amount,0);
- const overageAll=entries.filter(e=>e.section==='consumption').reduce((n,e)=>n+Math.max(0,e.amount-(e.date===today()?limit:limit)),0)*2;
- const recoveryAll=entries.filter(e=>e.section==='productivity'&&e.category!=='Other').reduce((n,e)=>n+e.amount,0);
+ const dailyConsumption=entries.filter(e=>e.section==='consumption').reduce<Record<string,number>>((acc,e)=>{acc[e.date]=(acc[e.date]||0)+e.amount;return acc},{});
+ const overageAll=Object.values(dailyConsumption).reduce((n,total)=>n+Math.max(0,total-limit),0);
+ const recoveryAll=entries.filter(e=>e.section==='productivity'&&!['Rest','Meals','Sleep','Other'].includes(e.category)).reduce((n,e)=>n+e.amount,0);
  const deficit=Math.max(0,overageAll-recoveryAll);
  const add=()=>{
   if(section==='expenses'){
