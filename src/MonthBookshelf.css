@@ -860,11 +860,32 @@
 .month-library-frame {
   width:100%;
   max-width:none;
+  height:100%;
+  min-height:0;
+  box-sizing:border-box;
   margin:0;
-  padding:0;
+  padding:8px;
   overflow:hidden;
   background:#211612;
   border:1px solid #765b48;
+}
+.month-library-viewport {
+  width:100%;
+  height:100%;
+  min-height:0;
+  aspect-ratio:auto;
+  display:flex;
+  overflow:hidden;
+  background:#211612;
+  border:1px solid #765b48;
+  box-shadow:inset 0 0 0 4px #ffffff08;
+}
+.month-library-caption {
+  padding:9px 3px 1px;
+  color:#a99a8d;
+  text-align:center;
+  font:9px 'DM Mono',monospace;
+  letter-spacing:.04em;
 }
 .month-library-content {
   width:100%;
@@ -896,6 +917,7 @@
 @media (min-width:701px) {
   .month-library-stage {height:calc(100dvh - 190px);min-height:420px;box-sizing:border-box}
   .month-library-frame {height:100%}
+  .month-library-viewport {height:100%}
   .month-library-content {display:flex;flex-direction:column}
   .month-library-content .library-room {flex:1 1 auto;min-height:0;align-items:center;padding-top:0}
   .month-library-content .library-wall-panel {flex:0 0 auto}
@@ -905,7 +927,9 @@
   .month-library-header {align-items:flex-start}
   .month-library-header .board-actions {margin:3px 0 0}
   .month-select-instruction {font-size:7px;padding:0 8px;min-height:30px}
-  .month-library-stage {padding:8px}
+  .month-library-stage {height:auto;min-height:0;padding:8px}
+  .month-library-frame {height:auto}
+  .month-library-viewport {height:auto;min-height:0}
   .month-library-content {height:auto;min-height:0;padding:12px 9px 16px}
   .month-library-content .library-room {padding:8px 0 0}
   .month-library-content .library-wall-panel {width:100%}
