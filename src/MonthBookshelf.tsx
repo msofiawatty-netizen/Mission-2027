@@ -36,18 +36,18 @@ export default function MonthBookshelf({ months, onMonth }: Props) {
       onMonth(index);
     }, 2550);
   };
-  return <main className="year-library-page">
-    <div className="library-atmosphere" aria-hidden="true"><i/><i/><i/></div>
-    <header className="year-library-heading">
-      <div className="library-heading-spacer" aria-hidden="true"/>
-      <div className="library-heading-copy">
-        <span className="library-overline">A PRIVATE COLLECTION · 2027</span>
-        <h1>The Year Library</h1>
-        <p>Twelve chapters. Countless little things worth keeping.</p>
-      </div>
-      <div className="library-index"><span>THE COLLECTION</span><b>01—12</b><small>SELECT A VOLUME</small></div>
+  return <>
+    <header className="board-header month-library-header">
+      <div><h1>Month by Month</h1><p>Your year, gathered one month at a time.</p></div>
+      <div className="board-actions"><span className="month-select-instruction">SELECT A VOLUME</span></div>
     </header>
-    <section className="library-room" aria-label="Twelve month books on a library shelf">
+    <section className="board-studio month-library-studio">
+      <div className="board-stage-wrap month-library-stage">
+        <div className="vision-board-frame month-library-frame">
+          <main className="year-library-page month-library-content">
+            <div className="library-atmosphere" aria-hidden="true"><i/><i/><i/></div>
+            <div className="library-overline month-library-tag">2027 · THE YEAR ARCHIVE</div>
+            <section className="library-room" aria-label="Twelve month books on a library shelf">
       <div className="library-wall-panel">
         <div className="library-crown"><span>✦</span><b>THE YEAR LIBRARY</b><span>✦</span></div>
         <div className="library-upper-trim"/>
@@ -71,9 +71,12 @@ export default function MonthBookshelf({ months, onMonth }: Props) {
         </div>
         <div className="library-base"><span>THE ARCHIVE OF A YEAR IN PROGRESS</span><i>✦</i><span>TWELVE VOLUMES · ONE STORY</span></div>
       </div>
-      <div className="library-floor-reflection"/>
+            <div className="library-floor-reflection"/>
+            </section>
+          </main>
+        </div>
+      </div>
     </section>
-    <footer className="year-library-footer"><span>HOVER TO INSPECT · SELECT A MONTH TO OPEN ITS VOLUME</span><span>VOL. I — XII</span></footer>
     {opening !== null && <div className="book-opening-stage" aria-hidden="true">
       <div className="book-opening-glow"/>
       <div className="opening-book">
@@ -92,5 +95,5 @@ export default function MonthBookshelf({ months, onMonth }: Props) {
       </div>
       <p className="opening-caption">OPENING VOLUME {String(opening+1).padStart(2,'0')}</p>
     </div>}
-  </main>;
+  </>;
 }
