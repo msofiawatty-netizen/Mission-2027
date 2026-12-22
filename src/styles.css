@@ -4732,3 +4732,7 @@ body,
 .aspiration-photo-wrap:not(.is-editing) .aspiration-photo{pointer-events:none}
 .aspiration-title:read-only,.aspiration-body-piece textarea:read-only{cursor:default}
 @media(max-width:700px){.aspiration-card-actions{right:58px;top:10px}.aspiration-edit-toggle{height:36px}}
+
+.aspiration-home-toggle{height:38px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;border:1px solid #f5efc688;background:#231815;color:#f5efc6;font:600 11px 'DM Mono';letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 10px #0003}
+.aspiration-home-toggle:hover{background:#4d0e12}
+@media(max-width:700px){.aspiration-home-toggle{height:36px;padding:0 10px}}
