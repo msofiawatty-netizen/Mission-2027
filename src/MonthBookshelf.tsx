@@ -55,7 +55,6 @@ export default function MonthBookshelf({ months, onMonth }: Props) {
           {months.map((month, index) => {
             const books = shelfBooks[index] || shelfBooks[0];
             return <section className={`library-cubby cubby-${index + 1}`} key={month}>
-              <div className="cubby-header"><span>{String(index + 1).padStart(2,'0')}</span><b>{month.toUpperCase()}</b><span>✧</span></div>
               <div className="cubby-books">
                 {books.map((book, j) => book.kind === 'month' ?
                   <button key={book.title} className={`library-volume month-volume ${opening === index ? 'is-selected' : ''}`} style={{'--book-colour':book.colour,'--book-width':book.width*2.2+'px','--book-height':book.height*1.35+'px','--book-order':j} as React.CSSProperties} onClick={() => selectBook(index)} aria-label={`Open ${month}`}>
