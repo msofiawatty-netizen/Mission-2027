@@ -28,7 +28,8 @@ export default function XPTracker(){
  const [expenseSign,setExpenseSign]=useState<'spent'|'earned'>('spent');
  const [showTransfer,setShowTransfer]=useState(false);
  const [transferAmount,setTransferAmount]=useState('');
- const [xp,setXp]=useState(readTotalXp());\n const [contentLimit,setContentLimit]=useState(()=>Number(localStorage.getItem('mission-consumption-limit')||120));
+ const [xp,setXp]=useState(readTotalXp());
+ const [contentLimit,setContentLimit]=useState(()=>Number(localStorage.getItem('mission-consumption-limit')||120));
  const saveEntries=(next:Entry[])=>{setEntries(next);safeSet(STORE,JSON.stringify(next))};
  const saveTransfers=(next:Transfer[])=>{setTransfers(next);safeSet(TRANSFERS,JSON.stringify(next))};
  const cycle=cycleStart(today());
