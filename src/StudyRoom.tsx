@@ -6,12 +6,13 @@ type Task={id:string;title:string;subject:string;due:string;done:boolean};
 type Exam={id:string;title:string;subject:string;date:string;notes:string};
 type Slot={id:string;day:string;time:string;subject:string;topic:string};
 type Session={id:string;subject:string;date:string;minutes:number;note:string};
+type Mark={id:string;subject:string;exam:string;date:string;score:number;outOf:number};
 const key='mission-nerd-alert-v1';
 const colors=['#a66a4e','#668b83','#7185a8','#b18a4e','#96769c','#9b7652'];
 const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random());
 const today=()=>new Date().toISOString().slice(0,10);
 const initialSubjects:Subject[]=[{id:'physics',name:'Physics',color:colors[1],target:6},{id:'chemistry',name:'Chemistry',color:colors[2],target:6},{id:'math',name:'Mathematics',color:colors[0],target:8},{id:'english',name:'English Core',color:colors[3],target:3},{id:'pe',name:'Physical Education',color:colors[4],target:3}];
-type Data={subjects:Subject[];tasks:Task[];exams:Exam[];slots:Slot[];sessions:Session[]};
+type Data={subjects:Subject[];tasks:Task[];exams:Exam[];slots:Slot[];sessions:Session[];marks:Mark[]};
 const boardExams:Exam[]=[{id:'cbse-2027-physics',title:'CBSE Board Examination',subject:'physics',date:'2027-02-16',notes:''},{id:'cbse-2027-pe',title:'CBSE Board Examination',subject:'pe',date:'2027-02-18',notes:''},{id:'cbse-2027-chemistry',title:'CBSE Board Examination',subject:'chemistry',date:'2027-02-27',notes:''},{id:'cbse-2027-english',title:'CBSE Board Examination',subject:'english',date:'2027-03-05',notes:''},{id:'cbse-2027-mathematics',title:'CBSE Board Examination',subject:'math',date:'2027-03-09',notes:''}];\nconst empty:Data={subjects:initialSubjects,tasks:[],exams:boardExams,slots:[],sessions:[]};
 export default function StudyRoom(){
  const [data,setData]=useState<Data>(()=>{try{return {...empty,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{return empty}});
@@ -21,8 +22,9 @@ export default function StudyRoom(){
  const [examTitle,setExamTitle]=useState('');const [examSubject,setExamSubject]=useState('');const [examDate,setExamDate]=useState('');
  const [slotDay,setSlotDay]=useState('Monday');const [slotTime,setSlotTime]=useState('16:00');const [slotSubject,setSlotSubject]=useState('');const [slotTopic,setSlotTopic]=useState('');
  const [sessionSubject,setSessionSubject]=useState('');const [sessionMinutes,setSessionMinutes]=useState('45');const [sessionNote,setSessionNote]=useState('');
+ const [markSubject,setMarkSubject]=useState('');const [markExam,setMarkExam]=useState('');const [markDate,setMarkDate]=useState(today());const [markScore,setMarkScore]=useState('');const [markOutOf,setMarkOutOf]=useState('100');
  const [showSubjectForm,setShowSubjectForm]=useState(false);const [showTaskForm,setShowTaskForm]=useState(false);const [showExamForm,setShowExamForm]=useState(false);const [showSlotForm,setShowSlotForm]=useState(false);
- useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{}},[data]);\n useEffect(()=>{setData(d=>{const subjects=[...d.subjects];for(const s of initialSubjects){const found=subjects.findIndex(x=>x.id===s.id||((s.id==='english')&&x.id==='english'));if(found<0)subjects.push(s);else if(s.id==='english')subjects[found]={...subjects[found],name:'English Core'};}const exams=[...d.exams];for(const e of boardExams)if(!exams.some(x=>x.id===e.id))exams.push(e);return {...d,subjects,exams};});},[]);
+ useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{}},[data]);\n useEffect(()=>{setData(d=>{const subjects=[...d.subjects];for(const s of initialSubjects){const found=subjects.findIndex(x=>x.id===s.id||((s.id==='english')&&x.id==='english'));if(found<0)subjects.push(s);else if(s.id==='english')subjects[found]={...subjects[found],name:'English Core'};}const exams=[...d.exams];for(const e of boardExams)if(!exams.some(x=>x.id===e.id))exams.push(e);return {...d,subjects,exams,marks:d.marks||[]};});},[]);
  useEffect(()=>{if(!taskSubject&&data.subjects[0])setTaskSubject(data.subjects[0].id);if(!examSubject&&data.subjects[0])setExamSubject(data.subjects[0].id);if(!slotSubject&&data.subjects[0])setSlotSubject(data.subjects[0].id);if(!sessionSubject&&data.subjects[0])setSessionSubject(data.subjects[0].id)},[data.subjects,taskSubject,examSubject,slotSubject,sessionSubject]);
  const subjectNameFor=(id:string)=>data.subjects.find(s=>s.id===id)?.name||'Unassigned';
  const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
@@ -35,8 +37,9 @@ export default function StudyRoom(){
  const addExam=()=>{if(!examTitle.trim()||!examDate)return;setData(d=>({...d,exams:[...d.exams,{id:uid(),title:examTitle.trim(),subject:examSubject,date:examDate,notes:''}]}));setExamTitle('');setExamDate('');setShowExamForm(false)};
  const addSlot=()=>{if(!slotTopic.trim())return;setData(d=>({...d,slots:[...d.slots,{id:uid(),day:slotDay,time:slotTime,subject:slotSubject,topic:slotTopic.trim()}]}));setSlotTopic('');setShowSlotForm(false)};
  const addSession=()=>{const minutes=Math.max(1,Number(sessionMinutes)||0);if(!sessionSubject||!minutes)return;setData(d=>({...d,sessions:[...d.sessions,{id:uid(),subject:sessionSubject,date:today(),minutes,note:sessionNote.trim()}]}));setSessionNote('')};
+ const addMark=()=>{const score=Number(markScore),outOf=Number(markOutOf);if(!markSubject||!markExam.trim()||!markDate||!Number.isFinite(score)||!Number.isFinite(outOf)||outOf<=0||score<0||score>outOf)return;setData(d=>({...d,marks:[...(d.marks||[]),{id:uid(),subject:markSubject,exam:markExam.trim(),date:markDate,score,outOf}]}));setMarkExam('');setMarkScore('')};
  const remove=(field:keyof Data,id:string)=>setData(d=>({...d,[field]:(d[field] as {id:string}[]).filter(x=>x.id!==id)}));
- const tabs=[['overview','Overview'],['subjects','Subjects'],['tasks','Assignments'],['exams','Exams'],['timetable','Timetable'],['sessions','Study log']] as const;
+ const tabs=[['overview','Overview'],['subjects','Subjects'],['marks','Marks & Growth'],['tasks','Assignments'],['exams','Exams'],['timetable','Timetable'],['sessions','Study log']] as const;
  return <section className="study-shell">
   <header className="study-heading"><div><span>NERD ALERT! · CLASS XII · PCM + ENGLISH + PHYSICAL EDUCATION</span><h1>Academic Overview</h1></div><p>Plan the work. Track the learning.</p></header>
   <nav className="study-tabs" aria-label="Study planner sections">{tabs.map(([id,label])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}>{label}</button>)}</nav>
