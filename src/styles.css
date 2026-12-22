@@ -4642,3 +4642,8 @@ body,
  .xp-quick-entry{gap:17px}
 }
 @media(prefers-reduced-motion:reduce){.xp-section-nav button,.xp-amount-shortcuts button,.xp-quick-add{transition:none}}
+
+.xp-ledger-add-wrap{display:flex;justify-content:center;align-items:center;padding:14px 0 2px}
+.xp-ledger-plus{width:46px;height:46px;display:grid;place-items:center;border:1px solid #a58a69;background:#f5efc6;color:#4d0e12;border-radius:50%;cursor:pointer;box-shadow:0 5px 14px #08050444;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.xp-ledger-plus:hover{transform:translateY(-2px);box-shadow:0 8px 18px #08050455;background:#fff8d9}
+.xp-ledger-plus:focus-visible{outline:2px solid #a5bcd6;outline-offset:4px}
