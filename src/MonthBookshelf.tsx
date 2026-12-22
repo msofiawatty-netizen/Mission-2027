@@ -43,11 +43,11 @@ export default function MonthBookshelf({ months, onMonth }: Props) {
     </header>
     <section className="board-studio month-library-studio">
       <div className="board-stage-wrap month-library-stage">
-        <div className="vision-board-frame month-library-frame">
-          <main className="year-library-page month-library-content">
-            <div className="library-atmosphere" aria-hidden="true"><i/><i/><i/></div>
-            <div className="library-overline month-library-tag">2027 · THE YEAR ARCHIVE</div>
-            <section className="library-room" aria-label="Twelve month books on a library shelf">
+        <div className="vision-board-frame frame-none month-library-frame">
+          <div className="vision-board-viewport month-library-viewport">
+            <main className="year-library-page month-library-content">
+              <div className="library-atmosphere" aria-hidden="true"><i/><i/><i/></div>
+              <section className="library-room" aria-label="Twelve month books on a library shelf">
       <div className="library-wall-panel">
         <div className="library-crown"><span>✦</span><b>THE YEAR LIBRARY</b><span>✦</span></div>
         <div className="library-upper-trim"/>
@@ -71,9 +71,11 @@ export default function MonthBookshelf({ months, onMonth }: Props) {
         </div>
         <div className="library-base"><span>THE ARCHIVE OF A YEAR IN PROGRESS</span><i>✦</i><span>TWELVE VOLUMES · ONE STORY</span></div>
       </div>
-            <div className="library-floor-reflection"/>
-            </section>
-          </main>
+              <div className="library-floor-reflection"/>
+              </section>
+            </main>
+          </div>
+          <div className="board-stage-caption month-library-caption">SELECT A VOLUME TO OPEN ITS MONTHLY ARCHIVE</div>
         </div>
       </div>
     </section>
