@@ -1,0 +1,261 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Plus, X } from 'lucide-react';
+import { safeSet } from './store';
+
+type Step = { id: string; text: string; done: boolean };
+type Boss = { week: string; name: string; steps: Step[]; rewarded: boolean };
+type Target = { id: string; label: string; goal: number; done: number };
+type Ev = { id: string; title: string; date: string };
+type Entry = { date: string; kind: string; category: string; amount: number };
+
+type Props = {
+  weekStart: Date;
+  weekDays: Date[];
+  weekNumber: number;
+  importantEvents: Ev[];
+  eventCountdown: (date: string) => string;
+  openEventEditor: (e?: Ev) => void;
+  targets: Target[];
+  saveTargets: (t: Target[]) => void;
+  review: string;
+  setReview: (v: string) => void;
+  onAward: (n: number) => void;
+  onSendToJournal: (text: string) => void;
+  goToday: () => void;
+};
+
+const BOSS_XP = 25;
+const xpRate: Record<string, number> = { Study: 10, Reading: 5, 'Skill practice': 8, Movement: 5, 'Creative time': 6, Rest: 2, 'Screen time': 0, Other: 2 };
+const catColor: Record<string, string> = { Study: '#A5BCD6', Reading: '#E3B04B', 'Skill practice': '#D9694F', Movement: '#9DB38A', 'Creative time': '#F5EFC6', Rest: '#c9a7b0', Other: '#b9aaa0' };
+const prompts = [
+  'What did this week teach you that last week didn’t?',
+  'What did you handle better than you expected?',
+  'What drained you, and what filled you back up?',
+  'What would you tell Monday-you?',
+  'What small thing are you quietly proud of?',
+  'What did you keep avoiding, and what is it asking of you?',
+  'What deserves more of your time next week?',
+  'What surprised you this week?',
+  'What would make next week feel lighter?',
+  'What did you almost miss that you are glad you noticed?',
+  'What did you do just for fun?',
+  'Who or what made this week easier?',
+];
+
+const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const read = <T,>(k: string, fallback: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; } };
+
+const doodleColors = ['#A5BCD6', '#E3B04B', '#D9694F', '#F5EFC6', '#9DB38A', '#A5BCD6', '#D9694F'];
+function Doodle({ i }: { i: number }) {
+  const c = doodleColors[i % doodleColors.length];
+  const shapes = [
+    <circle key="a" cx="20" cy="20" r="14" fill={c} />,
+    <path key="b" d="M4 28a16 16 0 0 1 32 0z" fill={c} />,
+    <path key="c" d="M20 5 36 34H4z" fill={c} />,
+    <path key="d" d="M3 22q6-14 12 0t12 0t10 0" fill="none" stroke={c} strokeWidth="5" strokeLinecap="round" />,
+    <path key="e" d="M20 2l4 14 14 4-14 4-4 14-4-14L2 20l14-4z" fill={c} />,
+    <circle key="f" cx="20" cy="20" r="12" fill="none" stroke={c} strokeWidth="6" />,
+    <path key="g" d="M20 4v8M20 28v8M4 20h8M28 20h8M9 9l6 6M25 25l6 6M31 9l-6 6M15 25l-6 6" stroke={c} strokeWidth="4" strokeLinecap="round" />,
+  ];
+  return <svg className="wk-doodle" viewBox="0 0 40 40" aria-hidden="true">{shapes[i % shapes.length]}</svg>;
+}
+
+function BossArt({ defeated }: { defeated: boolean }) {
+  return (
+    <svg className={`wk-boss-art ${defeated ? 'is-down' : ''}`} viewBox="0 0 160 160" aria-hidden="true">
+      <g>
+        <path d="M38 66 26 20l34 24z" fill="#231815" />
+        <path d="M122 66 134 20 100 44z" fill="#231815" />
+        <path d="M30 104C30 64 52 44 80 44s50 20 50 60v36l-17-11-16 12-17-12-16 12-17-12z" fill="#F5EFC6" />
+        <circle cx="48" cy="108" r="7" fill="#D9694F" opacity=".55" />
+        <circle cx="112" cy="108" r="7" fill="#D9694F" opacity=".55" />
+        {defeated ? (
+          <g stroke="#4D0E12" strokeWidth="5" strokeLinecap="round"><path d="M54 80l16 16M70 80 54 96M90 80l16 16M106 80 90 96" /><path d="M64 120q16 -10 32 0" fill="none" /></g>
+        ) : (
+          <g>
+            <circle cx="62" cy="90" r="9" fill="#4D0E12" /><circle cx="98" cy="90" r="9" fill="#4D0E12" />
+            <circle cx="65" cy="87" r="3" fill="#F5EFC6" /><circle cx="101" cy="87" r="3" fill="#F5EFC6" />
+            <path d="M48 72l24 8M112 72l-24 8" stroke="#4D0E12" strokeWidth="5" strokeLinecap="round" />
+            <path d="M60 118l7-9 7 9 7-9 7 9 7-9 7 9" fill="none" stroke="#4D0E12" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        )}
+      </g>
+    </svg>
+  );
+}
+
+export default function WeekView(p: Props) {
+  const weekKey = key(p.weekStart);
+  const todayKey = key(new Date());
+  const [selected, setSelected] = useState(todayKey >= weekKey && todayKey <= key(p.weekDays[6]) ? todayKey : weekKey);
+  const [boss, setBoss] = useState<Boss>(() => {
+    const b = read<Boss | null>('mission-week-boss', null);
+    return b && b.week === weekKey ? b : { week: weekKey, name: '', steps: [], rewarded: false };
+  });
+  const [bossDraft, setBossDraft] = useState('');
+  const [stepDraft, setStepDraft] = useState('');
+  const [sent, setSent] = useState(false);
+  useEffect(() => { safeSet('mission-week-boss', JSON.stringify(boss)); }, [boss]);
+
+  const update = (next: Boss) => {
+    const all = next.steps.length > 0 && next.steps.every(s => s.done);
+    if (all && !next.rewarded) { next = { ...next, rewarded: true }; p.onAward(BOSS_XP); }
+    setBoss(next);
+  };
+
+  const claimLog = read<Record<string, boolean>>('mission-claim-log', {});
+  const entries = read<Entry[]>('mission-xp-expenses-v1', []).filter(e => e.kind === 'time');
+  const perDay = useMemo(() => p.weekDays.map(d => {
+    const k = key(d);
+    const es = entries.filter(e => e.date === k);
+    const cats = Array.from(new Set(es.map(e => e.category))).filter(c => c !== 'Screen time');
+    const xp = (claimLog[k] ? 10 : 0) + es.reduce((n, e) => n + Math.floor(e.amount / 30) * (xpRate[e.category] || 2), 0);
+    return { k, d, claimed: !!claimLog[k], cats, xp, showed: !!claimLog[k] || es.length > 0 };
+  }), [p.weekDays, claimLog, entries]);
+  const weekXp = perDay.reduce((n, x) => n + x.xp, 0) + (boss.rewarded ? BOSS_XP : 0);
+  const showed = perDay.filter(x => x.showed).length;
+  const minsByCat: Record<string, number> = {};
+  entries.filter(e => e.date >= weekKey && e.date <= key(p.weekDays[6]) && e.category !== 'Screen time').forEach(e => { minsByCat[e.category] = (minsByCat[e.category] || 0) + e.amount; });
+  const topCat = Object.entries(minsByCat).sort((a, b) => b[1] - a[1])[0]?.[0];
+
+  const total = boss.steps.length;
+  const left = boss.steps.filter(s => !s.done).length;
+  const defeated = total > 0 && left === 0;
+  const range = `${p.weekStart.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} — ${p.weekDays[6].toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  const prompt = prompts[p.weekNumber % prompts.length];
+  const isSunday = new Date().getDay() === 0;
+  const sel = perDay.find(x => x.k === selected) || perDay[0];
+  const selEvents = p.importantEvents.filter(e => e.date === sel.k);
+  const weekEvents = p.importantEvents.filter(e => e.date >= weekKey && e.date <= key(p.weekDays[6])).sort((a, b) => a.date.localeCompare(b.date));
+
+  return (
+    <section className="wk">
+      {/* Masthead */}
+      <header className="wk-mast">
+        <svg className="wk-confetti" viewBox="0 0 420 110" aria-hidden="true">
+          <path d="M20 70q20-30 40 0t40 0t40 0" fill="none" stroke="#E3B04B" strokeWidth="6" strokeLinecap="round" />
+          <circle cx="350" cy="34" r="16" fill="#D9694F" />
+          <path d="M250 24l13 38h-26z" fill="#A5BCD6" />
+          <circle cx="205" cy="22" r="7" fill="#F5EFC6" />
+        </svg>
+        <div className="wk-mast-copy">
+          <span className="wk-eyebrow">FIELD NOTES · WEEKLY EDITION</span>
+          <h1><span>Week</span> <em>{p.weekNumber}</em></h1>
+          <p>{range}</p>
+        </div>
+        <div className="wk-burst" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 4l9 14 15-8 4 17 17 2-5 16 15 9-12 12 8 15-17 4 0 17-16-5-9 14-9-14-16 5 0-17-17-4 8-15L8 58l15-9-5-16 17-2 4-17 15 8z" /></svg><b>No.</b><strong>{p.weekNumber}</strong></div>
+        <dl className="wk-stats">
+          <div><dt>XP this week</dt><dd>{weekXp}</dd></div>
+          <div><dt>Days showed up</dt><dd>{showed}<small>/7</small></dd></div>
+          <div><dt>Boss HP</dt><dd>{total ? `${left}/${total}` : '—'}</dd></div>
+        </dl>
+      </header>
+
+      {/* Boss */}
+      <section className={`wk-boss ${defeated ? 'is-defeated' : ''}`}>
+        <div className="wk-boss-main">
+          <span className="wk-eyebrow">BOSS OF THE WEEK</span>
+          {!boss.name ? (
+            <form className="wk-summon" onSubmit={e => { e.preventDefault(); if (bossDraft.trim()) { setBoss({ ...boss, name: bossDraft.trim() }); setBossDraft(''); } }}>
+              <h2>Who is the boss this week?</h2>
+              <p>One goal that would make this week a win. Name it, then break it into attacks.</p>
+              <div><input value={bossDraft} onChange={e => setBossDraft(e.target.value)} placeholder="e.g. Finish Physics mock test" maxLength={60} /><button type="submit">SUMMON</button></div>
+            </form>
+          ) : (
+            <>
+              <h2 className="wk-boss-name">{boss.name}</h2>
+              <div className="wk-hp" role="img" aria-label={`${left} of ${total} attacks left`}>
+                <span>HP</span>
+                <div>{(total ? boss.steps : [{ id: 'x', text: '', done: false }]).map(s => <i key={s.id} className={s.done ? 'gone' : ''} />)}</div>
+              </div>
+              <ul className="wk-attacks">
+                {boss.steps.map(s => (
+                  <li key={s.id} className={s.done ? 'done' : ''}>
+                    <label><input type="checkbox" checked={s.done} onChange={() => update({ ...boss, steps: boss.steps.map(x => x.id === s.id ? { ...x, done: !x.done } : x) })} /><span>{s.text}</span></label>
+                    <button aria-label={`Remove ${s.text}`} onClick={() => setBoss({ ...boss, steps: boss.steps.filter(x => x.id !== s.id) })}><X size={13} /></button>
+                  </li>
+                ))}
+              </ul>
+              <form className="wk-add-attack" onSubmit={e => { e.preventDefault(); if (stepDraft.trim()) { setBoss({ ...boss, steps: [...boss.steps, { id: crypto.randomUUID(), text: stepDraft.trim(), done: false }] }); setStepDraft(''); } }}>
+                <Plus size={15} /><input value={stepDraft} onChange={e => setStepDraft(e.target.value)} placeholder="Add an attack (a small step)" maxLength={70} />
+              </form>
+              <button className="wk-rename" onClick={() => { const n = window.prompt('Rename the boss', boss.name); if (n?.trim()) setBoss({ ...boss, name: n.trim() }); }}>rename</button>
+            </>
+          )}
+        </div>
+        <div className="wk-boss-side">
+          <BossArt defeated={defeated} />
+          {defeated && <div className="wk-defeated"><b>DEFEATED</b><span>+{BOSS_XP} XP</span></div>}
+        </div>
+      </section>
+
+      {/* Days */}
+      <section className="wk-days-wrap" aria-label="This week day by day">
+        <div className="wk-section-head"><span className="wk-eyebrow">SEVEN LITTLE CHAPTERS</span><span className="wk-hint">Stamp = you showed up. Blank is fine.</span></div>
+        <div className="wk-days">
+          {perDay.map((x, i) => (
+            <button key={x.k} className={`wk-day ${x.k === todayKey ? 'is-today' : ''} ${x.k === selected ? 'is-sel' : ''} ${x.k > todayKey ? 'is-future' : ''}`} onClick={() => setSelected(x.k)} style={{ '--tilt': `${[-1.6, 1.2, -.8, 1.8, -1.2, .9, -1.8][i]}deg` } as React.CSSProperties}>
+              <Doodle i={i} />
+              <span className="wk-day-name">{x.d.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
+              <b>{x.d.getDate()}</b>
+              <span className="wk-day-dots">{x.cats.slice(0, 4).map(c => <i key={c} style={{ background: catColor[c] || '#b9aaa0' }} title={c} />)}</span>
+              {x.showed && <span className="wk-seal" aria-label="Showed up"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+              {x.k === todayKey && <em className="wk-today-tag">TODAY</em>}
+            </button>
+          ))}
+        </div>
+        <div className="wk-day-detail">
+          <div><span className="wk-eyebrow">{sel.d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span><h3>{selEvents.length ? 'On the calendar' : sel.showed ? 'You showed up.' : 'A little breathing room.'}</h3></div>
+          <div className="wk-day-items">
+            {selEvents.map(e => <button key={e.id} onClick={() => p.openEventEditor(e)}><b>{e.title}</b><span>{p.eventCountdown(e.date)}</span></button>)}
+            {sel.cats.map(c => <span key={c} className="wk-chip"><i style={{ background: catColor[c] || '#b9aaa0' }} />{c}</span>)}
+            {!selEvents.length && !sel.cats.length && <p>{sel.showed ? `${sel.xp} XP collected.` : 'Nothing saved for this day.'}</p>}
+          </div>
+        </div>
+        <p className="wk-recap">
+          {showed === 0 ? 'A blank page is a fine start.' : `${showed} ${showed === 1 ? 'day' : 'days'} showed up`} · {weekXp} XP{topCat ? ` · most time on ${topCat}` : ''}
+        </p>
+      </section>
+
+      {/* Side quests + dates */}
+      <div className="weekly-lower-grid wk-lower">
+        <section className="weekly-target-panel">
+          <div className="weekly-panel-heading"><div><span className="weekly-eyebrow">THE SIDE QUESTS</span><h2>Things I’m making time for</h2></div><button className="weekly-add" onClick={() => { const label = window.prompt('Name this weekly target'); if (label?.trim()) p.saveTargets([...p.targets, { id: crypto.randomUUID(), label: label.trim(), goal: 3, done: 0 }]); }}>+ ADD</button></div>
+          {p.targets.map(t => (
+            <div className="weekly-target" key={t.id}>
+              <div className="weekly-target-top"><b>{t.label}</b><span>{t.done} / {t.goal}</span></div>
+              <div className="weekly-progress"><i style={{ width: `${Math.min(100, t.goal ? t.done / t.goal * 100 : 0)}%` }} /></div>
+              <div className="weekly-target-actions">
+                <button onClick={() => p.saveTargets(p.targets.map(x => x.id === t.id ? { ...x, done: Math.max(0, x.done - 1) } : x))}>−</button>
+                <button onClick={() => p.saveTargets(p.targets.map(x => x.id === t.id ? { ...x, done: Math.min(x.goal, x.done + 1) } : x))}>+ LOG PROGRESS</button>
+                <button aria-label={`Remove ${t.label}`} onClick={() => p.saveTargets(p.targets.filter(x => x.id !== t.id))}>×</button>
+              </div>
+            </div>
+          ))}
+          {!p.targets.length && <p className="weekly-empty">Add a small target to give the week a direction.</p>}
+        </section>
+        <section className="weekly-deadlines-panel">
+          <span className="weekly-eyebrow">COMING INTO VIEW</span><h2>A few dates to remember</h2>
+          {weekEvents.length ? weekEvents.map(e => <button className="weekly-deadline" key={e.id} onClick={() => p.openEventEditor(e)}><span>{new Date(e.date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</span><b>{e.title}</b><i>{p.eventCountdown(e.date)}</i></button>) : <p className="weekly-empty">Nothing scheduled this week. Add dates from Today to see them here.</p>}
+        </section>
+      </div>
+
+      {/* Reflection */}
+      <section className="wk-reflect">
+        <div className="wk-reflect-q">
+          <span className="wk-eyebrow">{isSunday ? 'SUNDAY EDITION · WRITE IT TONIGHT' : 'A NOTE TO FUTURE ME'}</span>
+          <h2>{prompt}</h2>
+        </div>
+        <div className="wk-reflect-a">
+          <textarea value={p.review} onChange={e => { p.setReview(e.target.value); setSent(false); }} placeholder="A win, a lesson, something you want to do differently…" />
+          <div className="wk-reflect-foot">
+            <span>Saved on this device as you write.</span>
+            <button disabled={!p.review.trim() || sent} onClick={() => { p.onSendToJournal(`WEEK ${p.weekNumber} · ${range}\n${prompt}\n\n${p.review.trim()}`); setSent(true); }}>{sent ? 'SENT TO DEAR ME ✓' : 'SEND TO DEAR ME'}</button>
+          </div>
+        </div>
+      </section>
+
+      <div className="weekly-xp-strip wk-strip"><span>SIDE QUESTS DONE</span><b>{p.targets.filter(t => t.goal > 0 && t.done >= t.goal).length} / {p.targets.length}</b><button onClick={p.goToday}>BACK TO TODAY →</button></div>
+    </section>
+  );
+}
