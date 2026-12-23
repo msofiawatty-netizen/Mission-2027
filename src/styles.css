@@ -5141,3 +5141,32 @@ body,
 .aspiration-sticker-float{position:absolute;z-index:40;left:0;top:0;transform:translate(-50%,calc(-100% - 14px));display:flex;flex-wrap:nowrap;gap:2px;padding:4px;border-radius:999px;background:#231815;box-shadow:0 3px 10px rgba(0,0,0,.48);border:1px solid rgba(245,239,198,.28)}
 .aspiration-sticker-float button{flex:0 0 30px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:#F5EFC6}
 .aspiration-sticker-float button:hover{background:rgba(245,239,198,.18)}
+
+
+/* Aspiration editor: independent photo, one solid page colour, and freeform shapes. */
+.aspiration-card{position:relative}
+.aspiration-photo-object{position:absolute;display:block;overflow:hidden;touch-action:none;cursor:grab;box-sizing:border-box;border:5px solid #231815;box-shadow:5px 7px 0 rgba(35,24,21,.28)}
+.aspiration-photo-object:active{cursor:grabbing}
+.aspiration-photo-object .aspiration-photo{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none}
+.aspiration-photo-object .aspiration-photo-hint{position:absolute;left:6px;top:6px;padding:4px 6px;background:#231815dd;color:#F5EFC6;font:8px 'DM Mono',monospace;letter-spacing:.08em;pointer-events:none}
+.aspiration-photo-object .aspiration-photo-resize{position:absolute;right:0;bottom:0;width:28px;height:28px;border:2px solid #F5EFC6;background:#4D0E12;cursor:nwse-resize;touch-action:none}
+.aspiration-photo-object .aspiration-photo-reset{position:absolute;right:5px;top:5px;width:27px;height:27px;display:grid;place-items:center;border:1px solid #F5EFC6;background:#231815;color:#F5EFC6}
+.aspiration-writing{z-index:1}
+.aspiration-text-stage{background:#F5EFC6!important;background-image:none!important}
+.aspiration-text-stage:before{display:none!important}
+.aspiration-shape-piece{position:absolute;z-index:5;touch-action:none;cursor:move;box-sizing:border-box}
+.aspiration-shape-piece.selected{outline:1px dashed #231815;outline-offset:4px}
+.aspiration-shape-circle{border-radius:50%}
+.aspiration-shape-triangle{background:transparent!important;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:18px solid currentColor;border-top:0}
+.aspiration-shape-line{height:0!important;border-top:3px solid currentColor}
+.aspiration-shape-resize{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border:1px solid #F5EFC6;background:#4D0E12;cursor:nwse-resize}
+.aspiration-background-select{width:100%;display:flex;align-items:center;gap:9px;padding:8px;border:1px solid #806448;background:#4A2E27;color:#F5EFC6;text-align:left;font:10px 'DM Mono',monospace}
+.aspiration-background-select span{width:22px;height:22px;border:1px solid #F5EFC6;flex:none}
+.aspiration-shape-tray{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.aspiration-shape-tray button{height:38px;display:grid;place-items:center;border:1px solid #806448;background:#4A2E27}
+.shape-icon{display:block;width:17px;height:17px;background:#F5EFC6}
+.shape-icon-circle{border-radius:50%}
+.shape-icon-triangle{width:0;height:0;background:transparent;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:18px solid #F5EFC6}
+.shape-icon-line{width:22px;height:3px}
+.aspiration-shape-actions{display:flex;flex-wrap:wrap;gap:5px}
+.aspiration-shape-actions button{display:flex;align-items:center;gap:4px;padding:6px;border:1px solid #806448;background:#4A2E27;color:#F5EFC6;font:9px 'DM Mono',monospace}
