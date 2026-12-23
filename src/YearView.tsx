@@ -10,13 +10,16 @@ type Props = {
   eventCountdown: (date: string) => string; onSaveEvent: (e: Ev) => void;
   onDeleteEvent: (id: string) => void; goToday: () => void;
 };
-type ViewKey = 'mood'|'sleep'|'study'|'workouts'|'skills'|'languages'|'lifestyle';
+type ViewKey = 'mood'|'energy'|'stress'|'sleep'|'hydration'|'study'|'workouts'|'skills'|'languages'|'lifestyle';
 const YEAR = 2027;
 const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const shortMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const views: {id:ViewKey;label:string;description:string}[] = [
  {id:'mood',label:'Mood',description:'Mood records from Digital Wellbeing'},
+ {id:'energy',label:'Energy',description:'Mental energy check-ins from Digital Wellbeing'},
+ {id:'stress',label:'Stress',description:'Stress check-ins from Digital Wellbeing'},
  {id:'sleep',label:'Sleep',description:'Sleep records from Digital Wellbeing'},
+ {id:'hydration',label:'Hydration',description:'Water records from Digital Wellbeing'},
  {id:'study',label:'Study',description:'Study sessions from Nerd Alert!'},
  {id:'workouts',label:'Workouts',description:'Completed activity records from Get Stronger'},
  {id:'skills',label:'Skills',description:'Practice records from Skilled Up'},
@@ -82,8 +85,8 @@ export default function YearView(p:Props) {
  const selDate=new Date(selected+'T00:00:00');
  const selEvents=p.importantEvents.filter(e=>e.date===selected);
  const monthTotal=Array.from({length:12},(_,m)=>Array.from({length:daysInMonth(m)},(_,i)=>data.dates.has(key(new Date(YEAR,m,i+1)))).filter(Boolean).length);
- const legendLabel=view==='mood'?'Recorded mood':view==='sleep'?'Sleep recorded':view==='study'?'Study session logged':view==='workouts'?'Completed activity':view==='skills'?'Practice logged':view==='languages'?'Language practice logged':'Discovery recorded';
- const viewColor=view==='mood'?palette.blue:view==='sleep'?palette.soil:view==='study'?palette.red:view==='workouts'?palette.blue:view==='skills'?palette.soil:view==='languages'?palette.red:palette.cream;
+ const legendLabel=view==='mood'?'Mood recorded':view==='energy'?'Energy recorded':view==='stress'?'Stress recorded':view==='hydration'?'Hydration recorded':view==='sleep'?'Sleep recorded':view==='study'?'Study session logged':view==='workouts'?'Completed activity':view==='skills'?'Practice logged':view==='languages'?'Language practice logged':'Discovery recorded';
+ const viewColor=view==='mood'?palette.blue:view==='energy'?palette.cream:view==='stress'?palette.red:view==='hydration'?palette.blue:view==='sleep'?palette.soil:view==='study'?palette.red:view==='workouts'?palette.blue:view==='skills'?palette.soil:view==='languages'?palette.red:palette.cream;
  const addFeeling=()=>{const value=feelingDraft.trim();if(!value)return;setFeelings(v=>[...v,value]);setFeelingDraft('');};
  return <section className="yr">
   <header className="yr-mast">
