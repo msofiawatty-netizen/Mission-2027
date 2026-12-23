@@ -5051,3 +5051,16 @@ body,
  .app .yr-mast .yr-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0}
  .app .yr-mast .yr-stats div:nth-child(3){padding-left:0;border-left:0}
 }
+
+/* narrow, content-sized mastheads */
+.app .wk-mast,.app .yr-mast{width:fit-content;max-width:100%;min-width:min(100%,380px)}
+.app .wk-mast .wk-stats,.app .yr-mast .yr-stats{display:flex;gap:0;flex-wrap:wrap}
+.app .wk-mast .wk-stats div,.app .yr-mast .yr-stats div{padding:0 18px}
+.app .wk-mast .wk-stats div:first-child,.app .yr-mast .yr-stats div:first-child{padding-left:0}
+.app .yr-mast .yr-stats .yr-lvl{white-space:nowrap}
+@media(max-width:700px){
+ .app .wk-mast,.app .yr-mast{width:100%}
+ .app .wk-mast .wk-stats div,.app .yr-mast .yr-stats div{padding:0 10px}
+ .app .yr-mast .yr-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){.app .yr-mast .yr-stats{row-gap:14px}}
