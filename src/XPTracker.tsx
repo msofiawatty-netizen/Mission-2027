@@ -86,6 +86,7 @@ export default function XPTracker(){
  const saveSavings=(next:SavingItem[])=>{setSavingsItems(next);safeSet(SAVINGS,JSON.stringify(next))};
  const saveWishlist=(next:WishItem[])=>{setWishItems(next);safeSet(WISHLIST,JSON.stringify(next))};
  const saveGoals=(next:GoalItem[])=>{setGoalItems(next);safeSet(GOALS,JSON.stringify(next))};
+ const updateEntry=(id:string,patch:Partial<Entry>)=>{saveEntries(entries.map(item=>item.id===id?{...item,...patch}:item));if(patch.amount!==undefined||patch.date){saveIncome(incomeItems.map(i=>i.entryId===id?{...i,...(patch.amount!==undefined?{amount:patch.amount}:{}),...(patch.date?{date:patch.date}:{})}:i))}};
  const allowanceFor=(key:string)=>allow.by[key]??allow.def;
  const cycle=cycleStart(today());
  const allowance=allowanceFor(cycle);
@@ -177,9 +178,9 @@ export default function XPTracker(){
    <section className="xp-ledger-paper"><div className="xp-ledger-paper-head"><div><span>THE MONTH'S RECORD</span><h2>{cycleLabel(cycle)}</h2></div><button className="xp-ledger-plus" type="button" aria-label="Add blank transaction row" title="Add blank row" onClick={()=>saveEntries([...entries,{id:crypto.randomUUID(),date:today(),section:'expenses',category:'Other',amount:0,note:''}])}><Plus size={22}/></button></div>
     <div className="xp-ledger-table"><div className="xp-ledger-row xp-ledger-head"><span>DATE</span><span>TRANSACTION</span><span>AMOUNT / RUNNING BALANCE</span></div><div className="xp-ledger-row xp-ledger-allowance"><span>26</span><b>Monthly allowance</b><strong>+{money(allowance)}</strong></div>
     {currentCycle.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).map((e,i,arr)=>{const running=allowance+arr.slice(0,i+1).reduce((n,x)=>n+x.amount,0)-alreadyTransferred;return <div className="xp-ledger-row xp-ledger-edit-row" key={e.id}>
-     <input aria-label="Transaction date" type="date" value={e.date} onChange={event=>saveEntries(entries.map(item=>item.id===e.id?{...item,date:event.target.value}:item))}/>
-     <input aria-label="Transaction description" type="text" value={e.note} placeholder="Click to describe transaction" onChange={event=>saveEntries(entries.map(item=>item.id===e.id?{...item,note:event.target.value}:item))}/>
-     <div className="xp-ledger-amount-cell"><input aria-label="Signed amount; negative for spent, positive for earned" type="number" step="1" value={e.amount===0?'':e.amount} placeholder="− spent / + earned" onChange={event=>saveEntries(entries.map(item=>item.id===e.id?{...item,amount:event.target.value===''?0:Number(event.target.value)}:item))}/><small className="xp-running-balance">{money(running)}</small><button className="xp-ledger-delete" type="button" title="Delete row" aria-label="Delete transaction" onClick={()=>remove(e.id)}><Trash2 size={15}/></button></div>
+     <input aria-label="Transaction date" type="date" value={e.date} onChange={event=>updateEntry(e.id,{date:event.target.value})}/>
+     <input aria-label="Transaction description" type="text" value={e.note} placeholder="Click to describe transaction" onChange={event=>updateEntry(e.id,{note:event.target.value})}/>
+     <div className="xp-ledger-amount-cell"><input aria-label="Signed amount; negative for spent, positive for earned" type="number" step="1" value={e.amount===0?'':e.amount} placeholder="− spent / + earned" onChange={event=>updateEntry(e.id,{amount:event.target.value===''?0:Number(event.target.value)})}/><small className="xp-running-balance">{money(running)}</small><button className="xp-ledger-delete" type="button" title="Delete row" aria-label="Delete transaction" onClick={()=>remove(e.id)}><Trash2 size={15}/></button></div>
     </div>})}
     {!currentCycle.length&&<p className="xp-ledger-empty">Your transactions will be written here. Pick a chip above to start.</p>}</div>
     <div className="xp-ledger-totals"><div><small>TOTAL EARNED</small><b className="credit">+{money(income)}</b></div><div><small>TOTAL SPENT</small><b className="debit">−{money(spent)}</b></div><div><small>REMAINING</small><b>{money(balance)}</b></div></div>
