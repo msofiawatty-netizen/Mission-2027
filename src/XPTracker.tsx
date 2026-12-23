@@ -180,7 +180,7 @@ export default function XPTracker(){
      <input aria-label="Transaction date" type="date" value={e.date} onChange={event=>saveEntries(entries.map(item=>item.id===e.id?{...item,date:event.target.value}:item))}/>
      <input aria-label="Transaction description" type="text" value={e.note} placeholder="Click to describe transaction" onChange={event=>saveEntries(entries.map(item=>item.id===e.id?{...item,note:event.target.value}:item))}/>
      <div className="xp-ledger-amount-cell"><input aria-label="Signed amount; negative for spent, positive for earned" type="number" step="1" value={e.amount===0?'':e.amount} placeholder="− spent / + earned" onChange={event=>saveEntries(entries.map(item=>item.id===e.id?{...item,amount:event.target.value===''?0:Number(event.target.value)}:item))}/><small className="xp-running-balance">{money(running)}</small><button className="xp-ledger-delete" type="button" title="Delete row" aria-label="Delete transaction" onClick={()=>remove(e.id)}><Trash2 size={15}/></button></div>
-    </div>)}
+    </div>})}
     {!currentCycle.length&&<p className="xp-ledger-empty">Your transactions will be written here. Pick a chip above to start.</p>}</div>
     <div className="xp-ledger-totals"><div><small>TOTAL EARNED</small><b className="credit">+{money(income)}</b></div><div><small>TOTAL SPENT</small><b className="debit">−{money(spent)}</b></div><div><small>REMAINING</small><b>{money(balance)}</b></div></div>
    </section>
