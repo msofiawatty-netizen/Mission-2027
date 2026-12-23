@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { Pencil, Plus, X } from 'lucide-react';
 import { safeSet } from './store';
 
 type Step = { id: string; text: string; done: boolean };
@@ -115,6 +115,7 @@ export default function WeekView(p: Props) {
   const isSunday = new Date().getDay() === 0;
   const sel = perDay.find(x => x.k === selected) || perDay[0];
   const selEvents = p.importantEvents.filter(e => e.date === sel.k);
+  const later = p.importantEvents.filter(e => e.date > key(p.weekDays[6])).sort((a, b) => a.date.localeCompare(b.date));
   const weekEvents = p.importantEvents.filter(e => e.date >= weekKey && e.date <= key(p.weekDays[6])).sort((a, b) => a.date.localeCompare(b.date));
 
   return (
@@ -146,7 +147,7 @@ export default function WeekView(p: Props) {
             </form>
           ) : (
             <>
-              <h2 className="wk-boss-name">{boss.name}</h2>
+              <div className="wk-boss-namebar"><input className="wk-boss-name" aria-label="Boss name (click to edit)" value={boss.name} maxLength={60} onChange={e => setBoss({ ...boss, name: e.target.value })} onBlur={() => { if (!boss.name.trim()) setBoss({ ...boss, name: 'Unnamed boss' }); }} /><Pencil size={15} aria-hidden="true" /></div>
               <div className="wk-hp" role="img" aria-label={`${left} of ${total} attacks left`}>
                 <span>HP</span>
                 <div>{(total ? boss.steps : [{ id: 'x', text: '', done: false }]).map(s => <i key={s.id} className={s.done ? 'gone' : ''} />)}</div>
@@ -154,7 +155,8 @@ export default function WeekView(p: Props) {
               <ul className="wk-attacks">
                 {boss.steps.map(s => (
                   <li key={s.id} className={s.done ? 'done' : ''}>
-                    <label><input type="checkbox" checked={s.done} onChange={() => update({ ...boss, steps: boss.steps.map(x => x.id === s.id ? { ...x, done: !x.done } : x) })} /><span>{s.text}</span></label>
+                    <input type="checkbox" aria-label={`Done: ${s.text}`} checked={s.done} onChange={() => update({ ...boss, steps: boss.steps.map(x => x.id === s.id ? { ...x, done: !x.done } : x) })} />
+                    <input className="wk-attack-text" aria-label="Attack (click to edit)" value={s.text} maxLength={70} onChange={e => setBoss({ ...boss, steps: boss.steps.map(x => x.id === s.id ? { ...x, text: e.target.value } : x) })} onBlur={() => { if (!s.text.trim()) setBoss({ ...boss, steps: boss.steps.filter(x => x.id !== s.id) }); }} />
                     <button aria-label={`Remove ${s.text}`} onClick={() => setBoss({ ...boss, steps: boss.steps.filter(x => x.id !== s.id) })}><X size={13} /></button>
                   </li>
                 ))}
@@ -162,7 +164,7 @@ export default function WeekView(p: Props) {
               <form className="wk-add-attack" onSubmit={e => { e.preventDefault(); if (stepDraft.trim()) { setBoss({ ...boss, steps: [...boss.steps, { id: crypto.randomUUID(), text: stepDraft.trim(), done: false }] }); setStepDraft(''); } }}>
                 <Plus size={15} /><input value={stepDraft} onChange={e => setStepDraft(e.target.value)} placeholder="Add an attack (a small step)" maxLength={70} />
               </form>
-              <button className="wk-rename" onClick={() => { const n = window.prompt('Rename the boss', boss.name); if (n?.trim()) setBoss({ ...boss, name: n.trim() }); }}>rename</button>
+              <div className="wk-boss-tools"><span>Tap the name or any attack to edit it.</span><button className="wk-rename" onClick={() => setBoss({ ...boss, name: '', steps: [] })}>retire this boss</button></div>
             </>
           )}
         </div>
@@ -217,18 +219,18 @@ export default function WeekView(p: Props) {
           ))}
           {!p.targets.length && <p className="weekly-empty">Add a small target to give the week a direction.</p>}
         </section>
-        <section className="weekly-deadlines-panel wk-dates" ref={datesRef}>
-          <div className="wk-dates-head"><div><span className="weekly-eyebrow">COMING INTO VIEW</span><h2>Dates this week</h2></div><button className="wk-plus" aria-label="Add a date" onClick={() => openEditor(undefined, sel.k)}><Plus size={16} /></button></div>
-          <p className="wk-dates-sync">Shared with Important Dates on Today. Add one here or there and it shows in both.</p>
+        <section className="wk-dates" ref={datesRef}>
+          <div className="wk-dates-head"><div><span className="wk-dates-eyebrow">COMING INTO VIEW</span><h2>Dates this week</h2></div><button className="wk-plus" aria-label="Add a date" onClick={() => openEditor(undefined, sel.k)}><Plus size={16} /></button></div>
+          <p className="wk-dates-sync">Shared with Important Dates on Today, so add one here or there.</p>
           {editing && (
             <form className="wk-date-form" onSubmit={e => { e.preventDefault(); if (editing.title.trim() && editing.date) { p.onSaveEvent({ ...editing, title: editing.title.trim() }); setEditing(null); } }}>
               <label>EVENT NAME<input value={editing.title} onChange={e => setEditing({ ...editing, title: e.target.value })} placeholder="e.g. Board exam" autoFocus /></label>
               <label>DATE<input type="date" value={editing.date} onChange={e => setEditing({ ...editing, date: e.target.value })} /></label>
-              <div><button type="submit">SAVE</button><button type="button" onClick={() => setEditing(null)}>CANCEL</button>{p.importantEvents.some(x => x.id === editing.id) && <button type="button" className="danger" onClick={() => { if (window.confirm(`Delete “${editing.title}”?`)) { p.onDeleteEvent(editing.id); setEditing(null); } }}>DELETE</button>}</div>
+              <div><button type="submit">SAVE</button><button type="button" onClick={() => setEditing(null)}>CANCEL</button>{p.importantEvents.some(x => x.id === editing.id) && <button type="button" className="danger" onClick={() => { p.onDeleteEvent(editing.id); setEditing(null); }}>DELETE</button>}</div>
             </form>
           )}
-          {weekEvents.length ? weekEvents.map(e => <button className="weekly-deadline" key={e.id} onClick={() => openEditor(e)}><span>{new Date(e.date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</span><b>{e.title}</b><i>{p.eventCountdown(e.date)}</i></button>) : !editing && <p className="weekly-empty">Nothing on the calendar this week.</p>}
-          {p.importantEvents.filter(e => e.date > key(p.weekDays[6])).length > 0 && <div className="weekly-deadline-foot">{p.importantEvents.filter(e => e.date > key(p.weekDays[6])).length} later date(s) on your calendar</div>}
+          {weekEvents.length ? <ul className="wk-date-list">{weekEvents.map(e => { const d = new Date(e.date + 'T00:00:00'); return <li key={e.id}><button className="wk-date-row" onClick={() => openEditor(e)} aria-label={`Edit ${e.title}`}><span className="wk-date-tile"><small>{d.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</small><b>{d.getDate()}</b></span><span className="wk-date-body"><b>{e.title}</b><em>{d.toLocaleDateString('en-IN', { weekday: 'long' })}</em></span><i>{p.eventCountdown(e.date).replace(/^1 days/i, '1 day')}</i></button></li>; })}</ul> : !editing && <p className="wk-dates-empty">Nothing on the calendar this week. A clear week is a gift.</p>}
+          {later.length > 0 && <div className="wk-later"><span>ON THE HORIZON</span>{later.slice(0, 3).map(e => <button key={e.id} onClick={() => openEditor(e)}><i>{new Date(e.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</i><b>{e.title}</b><em>{p.eventCountdown(e.date).replace(/^1 days/i, '1 day')}</em></button>)}{later.length > 3 && <small>+{later.length - 3} more on your calendar</small>}</div>}
         </section>
       </div>
 
