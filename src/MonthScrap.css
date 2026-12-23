@@ -86,3 +86,12 @@
 /* note page */
 .sb-notepg h3{margin:4px 0 6px;font:700 30px/1.12 'Caveat',cursive;color:var(--ink)}
 @media(max-width:760px){.sb-canvas{inset:0 0 64px 0}.sb-tray button{width:34px;height:34px}.sb-moments{gap:22px 12px}}
+
+
+/* Expanded sticker library: keep the full tray usable without covering the canvas. */
+.sb-tray{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#b99a6b transparent}
+.sb-tray button{flex:0 0 38px}
+.sb-tray i{flex:0 0 1px}
+.sb-tray::-webkit-scrollbar{height:4px}
+.sb-tray::-webkit-scrollbar-thumb{background:#b99a6b;border-radius:9px}
+@media(max-width:760px){.sb-tray{max-width:calc(100% - 12px);padding:4px 6px}.sb-tray button{flex-basis:34px}}
