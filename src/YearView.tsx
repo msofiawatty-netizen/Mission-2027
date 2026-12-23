@@ -39,7 +39,8 @@ const segmentPath = (cx:number,cy:number,r1:number,r2:number,start:number,end:nu
 function readYearData(view:ViewKey) {
  const dates = new Set<string>();
  const totals:Record<string,number> = {};
- const add=(date:string,amount=1)=>{if(!date||!date.startsWith(String(YEAR)))return;dates.add(date);totals[date]=(totals[date]||0)+amount;};
+ const colors:Record<string,string> = {};
+ const add=(date:string,amount=1,color?:string)=>{if(!date||!date.startsWith(String(YEAR)))return;dates.add(date);totals[date]=(totals[date]||0)+amount;if(color)colors[date]=color;};
  if(view==='study') {
   const study=read<{sessions?:{date:string;minutes:number}[]}>('mission-nerd-alert-v1',{});
   (study.sessions||[]).forEach(s=>add(s.date,s.minutes||0));
@@ -52,15 +53,19 @@ function readYearData(view:ViewKey) {
   });
  } else {
   const wellbeing=read<{date:string;mood?:string;energy?:string;stress?:string;sleep?:string;water?:number}[]>('mission-digital-wellbeing-2027',[]);
+  const moodColor:Record<string,string>={Great:palette.blue,Good:palette.cream,Okay:palette.soil,Low:palette.red,Difficult:palette.brown};
+  const energyColor:Record<string,string>={High:palette.blue,Steady:palette.cream,Low:palette.soil};
+  const stressColor:Record<string,string>={Low:palette.blue,Steady:palette.cream,High:palette.red};
+  const sleepColor:Record<string,string>={Rested:palette.blue,Okay:palette.cream,Tired:palette.soil,Poor:palette.red};
   wellbeing.forEach(r=>{
-   if(view==='mood'&&r.mood)add(r.date);
-   if(view==='energy'&&r.energy)add(r.date);
-   if(view==='stress'&&r.stress)add(r.date);
-   if(view==='sleep'&&r.sleep)add(r.date);
+   if(view==='mood'&&r.mood)add(r.date,1,moodColor[r.mood]||palette.soil);
+   if(view==='energy'&&r.energy)add(r.date,1,energyColor[r.energy]||palette.soil);
+   if(view==='stress'&&r.stress)add(r.date,1,stressColor[r.stress]||palette.soil);
+   if(view==='sleep'&&r.sleep)add(r.date,1,sleepColor[r.sleep]||palette.soil);
    if(view==='hydration'&&(r.water||0)>0)add(r.date,r.water||0);
   });
  }
- return {dates,totals};
+ return {dates,totals,colors};
 }
 export default function YearView(p:Props) {
  const now=new Date(), todayKey=key(now), start=new Date(YEAR,0,1), end=new Date(YEAR+1,0,1);
@@ -88,6 +93,8 @@ export default function YearView(p:Props) {
  const monthTotal=Array.from({length:12},(_,m)=>Array.from({length:daysInMonth(m)},(_,i)=>data.dates.has(key(new Date(YEAR,m,i+1)))).filter(Boolean).length);
  const legendLabel=view==='mood'?'Mood recorded':view==='energy'?'Energy recorded':view==='stress'?'Stress recorded':view==='hydration'?'Hydration recorded':view==='sleep'?'Sleep recorded':view==='study'?'Study session logged':view==='workouts'?'Completed activity':view==='skills'?'Practice logged':view==='languages'?'Language practice logged':'Discovery recorded';
  const viewColor=view==='mood'?palette.blue:view==='energy'?palette.cream:view==='stress'?palette.red:view==='hydration'?palette.blue:view==='sleep'?palette.soil:view==='study'?palette.red:view==='workouts'?palette.blue:view==='skills'?palette.soil:view==='languages'?palette.red:palette.cream;
+ const categoryLegend:Record<string,{label:string;color:string}[]>={mood:[{label:'Great',color:palette.blue},{label:'Good',color:palette.cream},{label:'Okay',color:palette.soil},{label:'Low',color:palette.red},{label:'Difficult',color:palette.brown}],energy:[{label:'High',color:palette.blue},{label:'Steady',color:palette.cream},{label:'Low',color:palette.soil}],stress:[{label:'Low',color:palette.blue},{label:'Steady',color:palette.cream},{label:'High',color:palette.red}],sleep:[{label:'Rested',color:palette.blue},{label:'Okay',color:palette.cream},{label:'Tired',color:palette.soil},{label:'Poor',color:palette.red}]};
+ const legendItems=categoryLegend[view]||[{label:legendLabel,color:viewColor}];
  const addFeeling=()=>{const value=feelingDraft.trim();if(!value)return;setFeelings(v=>[...v,value]);setFeelingDraft('');};
  return <section className="yr">
   <header className="yr-mast">
@@ -122,7 +129,7 @@ export default function YearView(p:Props) {
         {Array.from({length:n},(_,i)=>{
          const gap=.012, a0=-Math.PI/2+(i/n)*Math.PI*2+gap, a1=-Math.PI/2+((i+1)/n)*Math.PI*2-gap;
          const date=key(new Date(YEAR,m,i+1)), active=data.dates.has(date);
-         return <path key={date} d={segmentPath(170,170,inner,outer,a0,a1)} fill={active?viewColor:'rgba(74,46,39,.12)'} stroke="rgba(74,46,39,.32)" strokeWidth=".45" className={date===selected?'yr-segment-selected':''} onClick={()=>setSelected(date)} role="button" tabIndex={0} aria-label={`${months[m]} ${i+1}: ${active?legendLabel:'No record'}`} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(date)}}}/>;
+         return <path key={date} d={segmentPath(170,170,inner,outer,a0,a1)} fill={active?(data.colors[date]||viewColor):'rgba(74,46,39,.12)'} stroke="rgba(74,46,39,.32)" strokeWidth=".45" className={date===selected?'yr-segment-selected':''} onClick={()=>setSelected(date)} role="button" tabIndex={0} aria-label={`${months[m]} ${i+1}: ${active?legendLabel:'No record'}`} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(date)}}}/>;
         })}
        </g>;
       })}
@@ -133,7 +140,7 @@ export default function YearView(p:Props) {
     </div>
     <aside className="yr-glance-index">
      <span className="wk-eyebrow">COLOUR INDEX</span>
-     <div className="yr-index-row"><i style={{background:viewColor}}/><span>{legendLabel}</span></div>
+     {legendItems.map(item=><div className="yr-index-row" key={item.label}><i style={{background:item.color}}/><span>{item.label}</span></div>)}
      <div className="yr-index-row"><i className="yr-index-empty"/><span>No record</span></div>
      <div className="yr-index-note"><b>{count}</b><span>days with records</span></div>
      <div className="yr-index-note"><b>{totalAmount?view==='study'?Math.round(totalAmount/60)+'h '+totalAmount%60+'m':totalAmount:'—'}</b><span>{view==='study'?'study time':view==='workouts'?'activity records':view==='skills'?'practice records':view==='languages'?'language records':view==='lifestyle'?'discoveries':'recorded entries'}</span></div>
