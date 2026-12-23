@@ -4991,3 +4991,29 @@ body,
 .yr-ring b{font-size:44px}
 .app .yr-dates{align-self:stretch}
 .yr-dates .wk-date-list{max-height:430px;overflow:auto;padding-right:4px}
+
+/* Compact header: slimmer top bar and a single-row level/XP/tabs strip */
+.app .topbar .brand{transform:scale(.8);transform-origin:left center}
+.app .topbar{height:62px;min-height:62px}
+.app .home-navrow{margin-top:0}
+.app .home-navrow .header-date{margin:0 0 3px;font-size:10px}
+.app .home-navrow .header-xp-track small{white-space:nowrap}
+@media(min-width:701px){
+ .app .home-navrow{display:grid;grid-template-columns:auto minmax(140px,1fr) auto;align-items:center;gap:0 32px;padding-top:12px;padding-bottom:12px}
+ .app .home-navrow .header-topline{display:contents}
+ .app .home-navrow .header-left{grid-column:1;grid-row:1}
+ .app .home-navrow .header-xp-track{grid-column:2;grid-row:1;width:auto;flex:none}
+ .app .home-navrow .header-tabs{grid-column:3;grid-row:1;flex:none;width:300px;align-self:center}
+}
+@media(max-width:700px){
+ .app .topbar{height:54px;min-height:54px}
+ .app .topbar .brand{transform:scale(.74)}
+ .app .topbar>.sync{left:auto;right:58px;transform:translateY(-50%);font-size:0!important;max-width:none}
+ .app .home-navrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:10px 14px 0}
+ .app .home-navrow .header-topline{display:contents}
+ .app .home-navrow .header-left{grid-column:1;grid-row:1;min-width:0}
+ .app .home-navrow .header-tabs{grid-column:2;grid-row:1;flex:none;width:156px;align-self:center}
+ .app .home-navrow .header-tabs button{padding:7px 4px;font-size:10px}
+ .app .home-navrow .header-xp-track{grid-column:1/-1;grid-row:2;width:auto;flex:none}
+}
+.app .home-navrow .header-level>div,.app .home-navrow .header-level strong{overflow:visible;text-overflow:clip;max-width:none;white-space:nowrap}
