@@ -5654,7 +5654,7 @@ body,
     will-change: transform;
   }
   .app .quest-priority-layout.is-revealed .quest-wrap {
-    transform: translateX(-18px);
+    transform: translateX(0);
   }
   .app .quest-priority-layout .quest {
     width: 100% !important;
