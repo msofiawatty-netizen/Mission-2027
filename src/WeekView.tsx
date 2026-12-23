@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pencil, Plus, X } from 'lucide-react';
+import WaxSeal from './WaxSeal';
 import { safeSet } from './store';
 
 type Step = { id: string; text: string; done: boolean };
@@ -127,7 +128,7 @@ export default function WeekView(p: Props) {
           <h1><span>Week</span> <em>{p.weekNumber}</em></h1>
           <p>{range}</p>
         </div>
-        <div className="wk-burst" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 4l9 14 15-8 4 17 17 2-5 16 15 9-12 12 8 15-17 4 0 17-16-5-9 14-9-14-16 5 0-17-17-4 8-15L8 58l15-9-5-16 17-2 4-17 15 8z" /></svg><b>No.</b><strong>{p.weekNumber}</strong></div>
+        {showed >= 7 ? <div className="wk-burst wk-burst-seal"><WaxSeal kind="seven" gold size={104} tilt={-8} label="All seven days showed up" /></div> : <div className="wk-burst" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 4l9 14 15-8 4 17 17 2-5 16 15 9-12 12 8 15-17 4 0 17-16-5-9 14-9-14-16 5 0-17-17-4 8-15L8 58l15-9-5-16 17-2 4-17 15 8z" /></svg><b>No.</b><strong>{p.weekNumber}</strong></div>}
         <dl className="wk-stats">
           <div><dt>XP this week</dt><dd>{weekXp}</dd></div>
           <div><dt>Days showed up</dt><dd>{showed}<small>/7</small></dd></div>
@@ -170,7 +171,7 @@ export default function WeekView(p: Props) {
         </div>
         <div className="wk-boss-side">
           <BossArt defeated={defeated} />
-          {defeated && <div className="wk-defeated"><b>DEFEATED</b><span>+{BOSS_XP} XP</span></div>}
+          {defeated && <div className="wk-defeated"><WaxSeal kind="crown" gold size={96} tilt={-8} label="Boss defeated" /><span>DEFEATED · +{BOSS_XP} XP</span></div>}
         </div>
       </section>
 
@@ -183,7 +184,7 @@ export default function WeekView(p: Props) {
               <span className="wk-day-name">{x.d.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
               <b>{x.d.getDate()}</b>
               <span className="wk-day-dots">{x.cats.slice(0, 4).map(c => <i key={c} style={{ background: catColor[c] || '#b9aaa0' }} title={c} />)}</span>
-              {x.showed && <span className="wk-seal" aria-label="Showed up"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+              {x.showed && <span className="wk-seal"><WaxSeal kind="leaf" size={62} tilt={[-9, 7, -5, 11, -8, 6, -12][i]} delay={i * 90} label="Showed up" /></span>}
               {x.k === todayKey && <em className="wk-today-tag">TODAY</em>}
             </button>
           ))}

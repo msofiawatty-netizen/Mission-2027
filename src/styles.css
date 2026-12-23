@@ -4960,3 +4960,16 @@ body,
 @media(max-width:700px){.app .wk-dates{padding:28px 16px 20px}.wk-date-row{grid-template-columns:54px 1fr;gap:12px}.wk-date-row>i{grid-column:2;justify-self:start;margin:0}.wk-date-tile{width:54px}}
 .wk-boss-main{min-width:0}.wk-boss-namebar,.wk-boss-tools,.wk-attacks,.wk-add-attack{max-width:100%}
 @media(max-width:700px){.wk-boss-namebar .wk-boss-name{font-size:26px}.wk-add-attack input{min-width:0}}
+
+/* Wax seals (Week) */
+.wx-seal{display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));transform:rotate(var(--r,0deg));animation:wxStamp .6s var(--d,0ms) cubic-bezier(.2,1.3,.4,1) both}
+@keyframes wxStamp{0%{opacity:0;transform:rotate(calc(var(--r,0deg) - 14deg)) scale(1.9)}55%{opacity:1;transform:rotate(var(--r,0deg)) scale(.9)}78%{transform:rotate(var(--r,0deg)) scale(1.05)}100%{transform:rotate(var(--r,0deg)) scale(1)}}
+@media(prefers-reduced-motion:reduce){.wx-seal{animation:none}}
+.app .wk-day .wk-seal{top:4px;right:2px;width:62px;height:62px;border-radius:0;background:none;box-shadow:none;transform:none;color:inherit}
+.app .wk-day .wk-seal .wx-seal{width:62px;height:62px;position:static}
+.app .wk-defeated{display:grid;justify-items:center;gap:6px;padding:0;border:0;background:none;transform:none;color:#E3B04B;right:-8px;bottom:-6px;top:auto;left:auto;z-index:2}
+.app .wk-defeated span{font:700 10px 'DM Mono',monospace;letter-spacing:.2em;color:#E3B04B}
+.app .wk-burst.wk-burst-seal{transform:none;display:grid;place-items:center}
+.app .wk-burst.wk-burst-seal .wx-seal{position:static;width:104px;height:104px}
+@media(max-width:700px){.app .wk-day .wk-seal{top:auto;bottom:6px;right:4px}.app .wk-day .wk-seal,.app .wk-day .wk-seal .wx-seal{width:46px;height:46px}.app .wk-burst.wk-burst-seal .wx-seal{width:80px;height:80px}}
+@media(max-width:700px){.app .wk-day.is-today .wk-seal{bottom:30px}}
