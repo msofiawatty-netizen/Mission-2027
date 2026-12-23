@@ -150,6 +150,8 @@ export default function XPTracker(){
  const monthActivity=allActivity.filter(e=>e.date?.startsWith(reportMonth));
  const monthWellbeing=wellbeingRecords.filter(e=>e.date?.startsWith(reportMonth));
  const totalMinutes=(list:{minutes:number}[])=>list.reduce((n,e)=>n+(e.minutes||0),0);
+ const monthBySource=Object.entries(monthActivity.reduce<Record<string,number>>((a,e)=>{a[e.source]=(a[e.source]||0)+(e.minutes||0);return a},{})).sort((a,b)=>b[1]-a[1]);
+ const monthByDay=Object.entries(monthActivity.reduce<Record<string,number>>((a,e)=>{a[e.date]=(a[e.date]||0)+(e.minutes||0);return a},{})).sort((a,b)=>b[0].localeCompare(a[0]));
 
  const nav=[{id:'expenses' as const,label:'Expenses',sub:'THE LEDGER',icon:Wallet},{id:'productivity' as const,label:'Productivity',sub:'THE SHAPE OF TODAY',icon:Clock3},{id:'consumption' as const,label:'Consumption',sub:'CONTENT & BALANCE',icon:Monitor},{id:'reports' as const,label:'Reports',sub:'THE BIG PICTURE',icon:BarChart3}];
  return <main className={'xp-page xp2 xp-'+section}>
@@ -210,6 +212,7 @@ export default function XPTracker(){
   </div>}
   {section==='reports'&&<div className="xp-productivity-layout">
    <section className="xp-productivity-hero"><div><span>REPORTS & HISTORY · {new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</span><h2>The shape of your time.</h2><p>Collected from your existing pages. Nothing to log twice.</p></div><div className="xp-productivity-total"><small>THIS MONTH · LOGGED TIME</small><b>{duration(totalMinutes(monthActivity))}</b><span>{monthActivity.length} recorded sessions</span></div></section>
+   <section className="xp-timeline-panel"><div className="xp-subhead"><div><span>MONTHLY BREAKDOWN</span><h2>Where your time went</h2></div></div><div className="xp-report-stats">{monthBySource.map(([source,mins])=><div key={source}><small>{source.toUpperCase()}</small><b>{duration(mins)}</b></div>)}</div><div className="xp-subhead"><div><span>DAILY HISTORY</span><h2>Logged time by day</h2></div></div>{monthByDay.map(([date,mins])=><div className="xp-activity-row" key={date}><span>{date}</span><b>{new Date(date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short'})}</b><small>All recorded activity</small><strong>{duration(mins)}</strong></div>)}{!monthByDay.length&&<p className="xp-ledger-empty">Daily totals will appear as you log activities.</p>}</section>
    <section className="xp-timeline-panel"><div className="xp-subhead"><div><span>THIS WEEK</span><h2>Your week in activity</h2></div><b>{duration(totalMinutes(weekActivity))}</b></div>
     <div className="xp-report-stats"><div><small>LOGGED TIME</small><b>{duration(totalMinutes(weekActivity))}</b></div><div><small>SESSIONS</small><b>{weekActivity.length}</b></div><div><small>ACTIVE DAYS</small><b>{new Set(weekActivity.map(e=>e.date)).size}</b></div></div>
     {weekActivity.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=><div className="xp-activity-row" key={e.source+e.id}><span>{e.date}</span><b>{e.label}</b><small>{e.source}</small><strong>{duration(e.minutes)}</strong></div>)}
