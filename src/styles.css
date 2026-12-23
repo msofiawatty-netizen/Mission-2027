@@ -5190,3 +5190,9 @@ body,
  .aspiration-overlay{padding:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);align-items:stretch;}
  .aspiration-card{width:100%;height:100%;max-width:none;max-height:100dvh;border:0;grid-template-columns:1fr;grid-template-rows:minmax(0,1.05fr) minmax(0,.95fr);}
 }
+
+
+/* Keep the detached postcard photo fully clear; no tint, veil, or blend layer. */
+.aspiration-photo-object{opacity:1!important;filter:none!important;mix-blend-mode:normal!important;isolation:isolate;z-index:2!important;}
+.aspiration-photo-object::before,.aspiration-photo-object::after{content:none!important;display:none!important;}
+.aspiration-photo-object .aspiration-photo{opacity:1!important;filter:none!important;mix-blend-mode:normal!important;}
