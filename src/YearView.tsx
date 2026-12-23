@@ -86,11 +86,11 @@ export default function YearView(p: Props) {
           <h1>{YEAR}</h1>
           <p>A year in the making.</p>
         </div>
-        <div className="yr-ring" role="img" aria-label={`${pct} percent of ${YEAR} passed`}>
+        <div className="yr-ring" role="img" aria-label={before ? `${daysToStart} days until ${YEAR} begins` : `${pct} percent of ${YEAR} passed`}>
           <svg viewBox="0 0 130 130"><circle cx="65" cy="65" r={R} className="yr-ring-bg" /><circle cx="65" cy="65" r={R} className="yr-ring-fg" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} transform="rotate(-90 65 65)" /></svg>
-          <div><b>{pct}%</b><span>{before ? 'NOT YET' : after ? 'LIVED' : 'LIVED'}</span></div>
+          <div><b>{before ? daysToStart : pct + '%'}</b><span>{before ? (daysToStart === 1 ? 'DAY TO GO' : 'DAYS TO GO') : 'LIVED'}</span></div>
         </div>
-        <p className="yr-ring-cap">{before ? <>Begins 1 Jan {YEAR}.<br />{daysToStart} {daysToStart === 1 ? 'day' : 'days'} to go.</> : after ? <>All {totalDays} days<br />are in the books.</> : <>Day {dayNo} of {totalDays}.<br />{totalDays - dayNo} days left.</>}</p>
+        <p className="yr-ring-cap">{before ? <>Day one is 1 Jan {YEAR}.<br />Plenty of time to get ready.</> : after ? <>All {totalDays} days<br />are in the books.</> : <>Day {dayNo} of {totalDays}.<br />{totalDays - dayNo} days left.</>}</p>
         <dl className="wk-stats yr-stats">
           <div><dt>Total XP</dt><dd>{p.xp.toLocaleString('en-IN')}</dd></div>
           <div><dt>Level {p.level}</dt><dd className="yr-lvl">{p.levels[p.level - 1]}</dd></div>
@@ -100,7 +100,8 @@ export default function YearView(p: Props) {
       </header>
 
       <section className="yr-cal" aria-label="Every day of the year">
-        <div className="wk-section-head"><span className="wk-eyebrow">EVERY DAY OF {YEAR}</span><span className="wk-hint">Filled = you showed up. Ringed = a date on your calendar. Tap a day.</span></div>
+        <div className="wk-section-head"><span className="wk-eyebrow">EVERY DAY OF {YEAR}</span><span className="wk-hint">Tap any day.</span></div>
+        <ul className="yr-legend" aria-label="How to read the calendar"><li><i className="yr-dot on" />You showed up</li><li><i className="yr-dot ev" />A date on your calendar</li><li><i className="yr-dot today" />Today</li><li><i className="yr-dot" />Not logged, and that's fine</li></ul>
         <div className="yr-months">
           {months.map((name, m) => {
             const lead = (new Date(YEAR, m, 1).getDay() + 6) % 7;
@@ -110,6 +111,7 @@ export default function YearView(p: Props) {
               <div className="yr-month" key={name}>
                 <h3>{name}<small>{count || ''}</small></h3>
                 <div className="yr-grid">
+                  {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <b key={'h' + i} className="yr-wd" aria-hidden="true">{d}</b>)}
                   {Array.from({ length: lead }, (_, i) => <i key={'b' + i} className="yr-blank" />)}
                   {Array.from({ length: n }, (_, i) => {
                     const k = key(new Date(YEAR, m, i + 1));
@@ -149,17 +151,17 @@ export default function YearView(p: Props) {
           </div>
         </section>
 
-        <section className="weekly-deadlines-panel wk-dates yr-dates" ref={datesRef}>
-          <div className="wk-dates-head"><div><span className="weekly-eyebrow">ON THE HORIZON</span><h2>Dates worth remembering</h2></div><button className="wk-plus" aria-label="Add a date" onClick={() => openEditor()}><Plus size={16} /></button></div>
+        <section className="wk-dates yr-dates" ref={datesRef}>
+          <div className="wk-dates-head"><div><span className="wk-dates-eyebrow">ON THE HORIZON</span><h2>Dates worth remembering</h2></div><button className="wk-plus" aria-label="Add a date" onClick={() => openEditor()}><Plus size={16} /></button></div>
           <p className="wk-dates-sync">Shared with Important Dates on Today and the Week view.</p>
           {editing && (
             <form className="wk-date-form" onSubmit={e => { e.preventDefault(); if (editing.title.trim() && editing.date) { p.onSaveEvent({ ...editing, title: editing.title.trim() }); setEditing(null); } }}>
               <label>EVENT NAME<input value={editing.title} onChange={e => setEditing({ ...editing, title: e.target.value })} placeholder="e.g. Board exam" autoFocus /></label>
               <label>DATE<input type="date" value={editing.date} onChange={e => setEditing({ ...editing, date: e.target.value })} /></label>
-              <div><button type="submit">SAVE</button><button type="button" onClick={() => setEditing(null)}>CANCEL</button>{p.importantEvents.some(x => x.id === editing.id) && <button type="button" className="danger" onClick={() => { if (window.confirm(`Delete “${editing.title}”?`)) { p.onDeleteEvent(editing.id); setEditing(null); } }}>DELETE</button>}</div>
+              <div><button type="submit">SAVE</button><button type="button" onClick={() => setEditing(null)}>CANCEL</button>{p.importantEvents.some(x => x.id === editing.id) && <button type="button" className="danger" onClick={() => { p.onDeleteEvent(editing.id); setEditing(null); }}>DELETE</button>}</div>
             </form>
           )}
-          {upcoming.length ? upcoming.map(e => <button className="weekly-deadline" key={e.id} onClick={() => openEditor(e)}><span>{new Date(e.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span><b>{e.title}</b><i>{p.eventCountdown(e.date)}</i></button>) : !editing && <p className="weekly-empty">Nothing coming up yet. Tap + to add a date.</p>}
+          {upcoming.length ? <ul className="wk-date-list">{upcoming.map(e => { const d = new Date(e.date + 'T00:00:00'); return <li key={e.id}><button className="wk-date-row" onClick={() => openEditor(e)} aria-label={`Edit ${e.title}`}><span className="wk-date-tile"><small>{d.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</small><b>{d.getDate()}</b></span><span className="wk-date-body"><b>{e.title}</b><em>{d.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric' })}</em></span><i>{p.eventCountdown(e.date).replace(/^1 days/i, '1 day')}</i></button></li>; })}</ul> : !editing && <p className="wk-dates-empty">Nothing coming up yet. Tap + to add a date.</p>}
         </section>
       </div>
 

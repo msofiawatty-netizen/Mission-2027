@@ -4973,3 +4973,21 @@ body,
 .app .wk-burst.wk-burst-seal .wx-seal{position:static;width:104px;height:104px}
 @media(max-width:700px){.app .wk-day .wk-seal{top:auto;bottom:6px;right:4px}.app .wk-day .wk-seal,.app .wk-day .wk-seal .wx-seal{width:46px;height:46px}.app .wk-burst.wk-burst-seal .wx-seal{width:80px;height:80px}}
 @media(max-width:700px){.app .wk-day.is-today .wk-seal{bottom:30px}}
+
+/* Year: clearer calendar (wax-seal dots, diamond for dates, legend) and shared dates card */
+.yr-legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 18px;padding:0;list-style:none;font:11px 'DM Sans',sans-serif;color:rgba(245,239,198,.8)}
+.yr-legend li{display:flex;align-items:center;gap:8px}
+.yr-legend .yr-dot{display:inline-block;width:18px;height:18px;flex:none;pointer-events:none;transform:none!important}
+.yr-grid .yr-wd{text-align:center;font:600 8px 'DM Mono',monospace;letter-spacing:.06em;color:rgba(245,239,198,.4);padding-bottom:2px}
+.yr-dot{position:relative}
+.yr-dot.on{background:radial-gradient(circle at 34% 30%,#c0484e,#7a161d 62%,#3f0a0f);border-color:#3f0a0f;box-shadow:0 1px 2px rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.18)}
+.yr-dot.on:after{content:"";position:absolute;inset:26%;border-radius:50%;border:1px solid rgba(255,200,190,.4)}
+.yr-dot.ev{box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.yr-dot.ev:before{content:"";position:absolute;left:50%;top:50%;width:46%;height:46%;background:#A5BCD6;border:1.5px solid #231815;transform:translate(-50%,-50%) rotate(45deg);z-index:2}
+.yr-dot.on.ev{box-shadow:0 1px 2px rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.18)}
+.yr-dot.today{background:#F5EFC6;border-color:#F5EFC6;box-shadow:0 0 0 2px #2f1f1a,0 0 0 4px #D9694F}
+.yr-dot.today:after{display:none}
+.yr-dot.sel{outline:2px solid #F5EFC6;outline-offset:3px}
+.yr-ring b{font-size:44px}
+.app .yr-dates{align-self:stretch}
+.yr-dates .wk-date-list{max-height:430px;overflow:auto;padding-right:4px}
