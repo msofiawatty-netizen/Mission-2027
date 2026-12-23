@@ -5227,7 +5227,7 @@ body,
  .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-card{
   grid-column:1;
   justify-self:end;
-  width:min(100%,1080px,calc((100dvh - 40px)*1.55),calc((100vw - 360px)/1.55));
+  width:min(100%,1080px,calc((100dvh - 40px)*1.55));
   height:min(88dvh,690px,calc((100vw - 360px)/1.55));
   max-width:100%;
  }
