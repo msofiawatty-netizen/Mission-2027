@@ -5553,3 +5553,10 @@ body,
 /* Productivity habits — compact weekly grid, palette-matched. */
 .xp-habits-panel{padding:22px;border:1px solid var(--line);background:rgba(245,239,198,.035);margin-top:18px}.xp-habit-add{display:flex;gap:8px;margin:14px 0}.xp-habit-add input{flex:1;min-width:0;padding:10px 12px;background:rgba(245,239,198,.07);border:1px solid var(--line);color:var(--cream)}.xp-habit-add button{display:flex;align-items:center;gap:6px;padding:0 14px;border:1px solid var(--red);background:var(--red);color:var(--cream);font:10px 'DM Mono';letter-spacing:.08em}.xp-habit-add button:disabled{opacity:.45}.xp-habits-grid{display:grid;gap:7px}.xp-habit-week,.xp-habit-row{display:grid;grid-template-columns:minmax(110px,1fr) repeat(7,30px) 24px;gap:6px;align-items:center}.xp-habit-week{color:var(--blue);font:10px 'DM Mono';text-align:center}.xp-habit-week span:first-child{text-align:left}.xp-habit-row{padding:7px 0;border-top:1px solid var(--line)}.xp-habit-row>b{font:14px 'Playfair Display';font-weight:500}.xp-habit-row>button:not(.xp-habit-delete){width:28px;height:28px;border:1px solid rgba(165,188,214,.4);border-radius:3px;background:transparent;color:var(--cream)}.xp-habit-row>button.done{background:var(--blue)!important;color:var(--brown)!important;border-color:var(--blue)!important}.xp-habit-delete{border:0;background:none;color:#b89b8a}
 @media(max-width:540px){.xp-habits-panel{padding:14px}.xp-habit-week,.xp-habit-row{grid-template-columns:minmax(82px,1fr) repeat(7,24px) 20px;gap:3px}.xp-habit-row>button:not(.xp-habit-delete){width:23px;height:25px}}
+
+
+.xp-report-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 12px}
+.xp-report-stats>div{background:rgba(245,239,198,.48);border:1px solid rgba(74,46,39,.16);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.xp-report-stats small{font-size:10px;letter-spacing:.12em;color:#4A2E27}
+.xp-report-stats b{font-family:Georgia,serif;font-size:22px;color:#231815}
+@media(max-width:620px){.xp-report-stats{grid-template-columns:1fr 1fr}.xp-report-stats>div:last-child:nth-child(odd){grid-column:1/-1}}
