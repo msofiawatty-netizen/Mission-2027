@@ -50,14 +50,15 @@ function readYearData(view:ViewKey) {
    const completed=view==='workouts' ? (!e.status||e.status==='Completed') : view==='lifestyle' ? ['Finished','Keep this','In progress'].includes(e.status||'') : true;
    if(completed)add(e.date,e.minutes||1);
   });
- } else if(view==='mood') {
-  const mood=read<{date?:string;entries?:{date:string}[]}>('mission-wellbeing-mood-v1',{});
-  (mood.entries||[]).forEach(e=>add(e.date));
-  if(mood.date)add(mood.date);
- } else if(view==='sleep') {
-  const sleep=read<{date?:string;entries?:{date:string;minutes?:number}[]}>('mission-wellbeing-sleep-v1',{});
-  (sleep.entries||[]).forEach(e=>add(e.date,e.minutes||1));
-  if(sleep.date)add(sleep.date);
+ } else {
+  const wellbeing=read<{date:string;mood?:string;energy?:string;stress?:string;sleep?:string;water?:number}[]>('mission-digital-wellbeing-2027',[]);
+  wellbeing.forEach(r=>{
+   if(view==='mood'&&r.mood)add(r.date);
+   if(view==='energy'&&r.energy)add(r.date);
+   if(view==='stress'&&r.stress)add(r.date);
+   if(view==='sleep'&&r.sleep)add(r.date);
+   if(view==='hydration'&&(r.water||0)>0)add(r.date,r.water||0);
+  });
  }
  return {dates,totals};
 }
