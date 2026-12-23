@@ -5615,3 +5615,9 @@ body,
 .dw-period-legend span{display:flex;align-items:center;gap:7px}
 .dw-period-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;background:#4D0E12}
 .dw-period-legend i.checkin-key{background:#A5BCD6}
+
+
+.xp-habit-reminder{width:88px;min-width:0;border:1px solid rgba(74,46,39,.2);border-radius:6px;padding:5px;background:#F5EFC6;color:#231815;font-size:10px}
+.xp-habits-panel .xp-subhead p{font-size:11px;color:#806a54;margin:5px 0 0}
+.xp-running-balance{font:10px 'DM Mono';white-space:nowrap;color:#4D0E12;min-width:62px;text-align:right}
+.xp-wish-thumb{width:48px;height:48px;object-fit:cover;border-radius:7px;border:1px solid rgba(74,46,39,.2)}
