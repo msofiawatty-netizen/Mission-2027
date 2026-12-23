@@ -5601,3 +5601,10 @@ body,
 .xp-habit-custom-days{display:flex;gap:2px}.xp-habit-custom-days button{border:1px solid rgba(74,46,39,.2);border-radius:50%;width:21px;height:21px;font-size:9px;background:transparent}.xp-habit-custom-days button.on{background:#4D0E12;color:#F5EFC6}
 .xp-habit-pause{font-size:9px;letter-spacing:.08em;border:1px solid rgba(74,46,39,.2);border-radius:6px;padding:5px;background:transparent}
 @media(max-width:680px){.dw-period-head{display:block}.dw-period-nav{margin-top:12px}.dw-period-records article{align-items:flex-start;flex-wrap:wrap}.xp-habit-row{overflow-x:auto}}
+
+
+.xp-running-balance{font:10px 'DM Mono';white-space:nowrap;color:#4D0E12;min-width:62px;text-align:right}
+.xp-wish-thumb{width:48px;height:48px;object-fit:cover;border-radius:7px;border:1px solid rgba(74,46,39,.2)}
+.xp-finance-cards article{box-shadow:0 4px 14px rgba(35,24,21,.04)}
+.xp-income-allowance{background:rgba(245,239,198,.42);padding:8px;border-radius:8px}
+.xp-finance-goal{background:#F5EFC6}
