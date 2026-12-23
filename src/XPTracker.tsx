@@ -4,6 +4,7 @@ import {levelFor,readTotalXp} from './levels';
 import {safeSet} from './store';
 
 type Section='expenses'|'productivity'|'consumption';
+type Habit={id:string;title:string;days:string[];done:Record<string,string[]>;};
 type Entry={id:string;date:string;section:'expenses'|'productivity'|'consumption';category:string;amount:number;note:string;start?:string};
 type Transfer={id:string;date:string;cycle:string;amount:number};
 type Allow={def:number;by:Record<string,number>};
@@ -62,6 +63,10 @@ export default function XPTracker(){
  const [transferAmount,setTransferAmount]=useState('');
  const [xp,setXp]=useState(readTotalXp());
  const [contentLimit,setContentLimit]=useState(()=>Number(localStorage.getItem('mission-consumption-limit')||120));
+ const [habits,setHabits]=useState<Habit[]>(()=>read('mission-productivity-habits-v1',[]));
+ const [habitDraft,setHabitDraft]=useState('');
+ const saveHabits=(next:Habit[])=>{setHabits(next);safeSet('mission-productivity-habits-v1',JSON.stringify(next))};
+ const weekKeys=Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+i);return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')});
  const saveEntries=(next:Entry[])=>{setEntries(next);safeSet(STORE,JSON.stringify(next))};
  const saveTransfers=(next:Transfer[])=>{setTransfers(next);safeSet(TRANSFERS,JSON.stringify(next))};
  const allowanceFor=(key:string)=>allow.by[key]??allow.def;
@@ -156,6 +161,7 @@ export default function XPTracker(){
    <section className="xp-productivity-hero"><div><span>THE DAILY RECORD / {new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</span><h2>Give the day a shape.</h2></div><div className="xp-productivity-total"><small>PRODUCTIVE TIME</small><b>{duration(productiveMinutes)}</b><span>+ {Math.floor(productiveMinutes/30)*10} XP from today's logged work</span></div></section>
    <section className="xp-productivity-form"><div className="xp-subhead"><div><span>ADD A MOMENT</span><h2>What filled your time?</h2></div></div><QuickForm key="p" kind="productivity" cats={activityCategories} recent={recentFor('productivity')} onLog={l=>logTime('productivity',l)}/></section>
    <section className="xp-timeline-panel"><div className="xp-subhead"><div><span>24-HOUR OVERVIEW</span><h2>A day at a glance</h2></div><span>TIME, LAID OUT</span></div><div className="xp-timeline-ruler">{timelineHours.filter(h=>h%3===0).map(h=><span key={h}>{h===0?'12 AM':h<12?h+' AM':h===12?'12 PM':(h-12)+' PM'}</span>)}</div><div className="xp-timeline-track">{timeline.map(e=>{const [h,m]=(e.start||'09:00').split(':').map(Number);const left=(h*60+m)/1440*100;const width=Math.max(1.2,Math.min(e.amount/1440*100,100-left));return <div key={e.id} className={'xp-time-block '+(e.section==='consumption'?'consumption':'productive')} style={{left:left+'%',width:width+'%'}} title={e.category+' · '+duration(e.amount)} />})}</div><div className="xp-timeline-legend"><span><i className="productive"/>Productive</span><span><i className="consumption"/>Content consumption</span></div><div className="xp-timeline-note">Empty space is simply unlogged time.</div></section>
+   <section className="xp-habits-panel"><div className="xp-subhead"><div><span>ROUTINES · YOUR OWN RHYTHM</span><h2>Habits</h2></div></div><form className="xp-habit-add" onSubmit={e=>{e.preventDefault();if(!habitDraft.trim())return;saveHabits([...habits,{id:crypto.randomUUID(),title:habitDraft.trim(),days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],done:{}}]);setHabitDraft('')}}><input value={habitDraft} onChange={e=>setHabitDraft(e.target.value)} placeholder="Add a habit"/><button type="submit" disabled={!habitDraft.trim()}><Plus size={14}/> ADD</button></form><div className="xp-habits-grid"><div className="xp-habit-week"><span>HABIT</span>{weekKeys.map((d,i)=><span key={d}>{['M','T','W','T','F','S','S'][i]}</span>)}</div>{habits.map(h=><div className="xp-habit-row" key={h.id}><b>{h.title}</b>{weekKeys.map((d,i)=><button key={d} type="button" aria-label={`${h.title}, ${d}`} aria-pressed={(h.done[d]||[]).includes('done')} className={(h.done[d]||[]).includes('done')?'done':''} onClick={()=>saveHabits(habits.map(x=>x.id===h.id?{...x,done:{...x.done,[d]:(x.done[d]||[]).includes('done')?[]:['done']}}:x))}>{(h.done[d]||[]).includes('done')?'✓':''}</button>)}<button className="xp-habit-delete" type="button" aria-label={`Delete ${h.title}`} onClick={()=>saveHabits(habits.filter(x=>x.id!==h.id))}><Trash2 size={13}/></button></div>)}{!habits.length&&<p className="xp-ledger-empty">Add a routine when you want to keep an eye on it. No streak pressure.</p>}</div></section>
    <section className="xp-activity-list"><div className="xp-subhead"><div><span>TODAY'S ENTRIES</span><h2>Activity log</h2></div><b>{duration(productiveMinutes)}</b></div>{activity.length?activity.slice().sort((a,b)=>(a.start||'').localeCompare(b.start||'')).map(e=><div className="xp-activity-row" key={e.id}><span>{e.start||'—'}</span><b>{e.category}</b><small>{e.note}</small><strong>{duration(e.amount)}</strong><button onClick={()=>remove(e.id)} aria-label="Delete entry"><Trash2 size={14}/></button></div>):<p className="xp-ledger-empty">No activities logged today yet.</p>}</section>
   </div>}
   {section==='consumption'&&<div className="xp-consumption-layout">
