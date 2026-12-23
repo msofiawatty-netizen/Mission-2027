@@ -5608,3 +5608,10 @@ body,
 .xp-finance-cards article{box-shadow:0 4px 14px rgba(35,24,21,.04)}
 .xp-income-allowance{background:rgba(245,239,198,.42);padding:8px;border-radius:8px}
 .xp-finance-goal{background:#F5EFC6}
+
+
+.dw-period-calendar button.dw-checkin-day{background:#A5BCD6;border-color:#4A2E27;color:#231815}
+.dw-period-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:#4A2E27}
+.dw-period-legend span{display:flex;align-items:center;gap:7px}
+.dw-period-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;background:#4D0E12}
+.dw-period-legend i.checkin-key{background:#A5BCD6}
