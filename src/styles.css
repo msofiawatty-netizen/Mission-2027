@@ -5152,7 +5152,7 @@ body,
 .aspiration-photo-object .aspiration-photo-resize{position:absolute;right:0;bottom:0;width:28px;height:28px;border:2px solid #F5EFC6;background:#4D0E12;cursor:nwse-resize;touch-action:none}
 .aspiration-photo-object .aspiration-photo-reset{position:absolute;right:5px;top:5px;width:27px;height:27px;display:grid;place-items:center;border:1px solid #F5EFC6;background:#231815;color:#F5EFC6}
 .aspiration-writing{z-index:1}
-.aspiration-text-stage{background:#F5EFC6!important;background-image:none!important}
+.aspiration-text-stage{background-image:none!important}
 .aspiration-text-stage:before{display:none!important}
 .aspiration-shape-piece{position:absolute;z-index:5;touch-action:none;cursor:move;box-sizing:border-box}
 .aspiration-shape-piece.selected{outline:1px dashed #231815;outline-offset:4px}
