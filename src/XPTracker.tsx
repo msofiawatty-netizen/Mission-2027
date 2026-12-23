@@ -4,6 +4,10 @@ import {levelFor,readTotalXp} from './levels';
 import {safeSet} from './store';
 
 type Section='expenses'|'productivity'|'consumption'|'reports';
+type FinanceTab='overview'|'cashbook'|'income'|'savings'|'wishlist'|'goals';
+type IncomeItem={id:string;date:string;title:string;source:string;amount:number;status:'Pending'|'Received';entryId?:string};
+type WishItem={id:string;title:string;price:number;link:string;status:'Want it'|'Considering'|'Bought'|'Decided against'};
+type GoalItem={id:string;title:string;target:number;current:number};
 type Habit={id:string;title:string;days:string[];done:Record<string,string[]>;};
 type Entry={id:string;date:string;section:'expenses'|'productivity'|'consumption';category:string;amount:number;note:string;start?:string};
 type Transfer={id:string;date:string;cycle:string;amount:number};
@@ -11,6 +15,7 @@ type Allow={def:number;by:Record<string,number>};
 const STORE='mission-xp-expenses-v2';
 const TRANSFERS='mission-savings-transfers-v1';
 const ALLOW='mission-allowance-v1';
+const INCOME='mission-income-items-v1', SAVINGS='mission-savings-contributions-v1', WISHLIST='mission-wishlist-v1', GOALS='mission-financial-goals-v1';
 const pad=(n:number)=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')};
 const nowTime=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -49,6 +54,12 @@ function QuickForm({kind,cats,recent,onLog}:{kind:'productivity'|'consumption';c
 const burst=(n:number,r1:number,r2:number)=>Array.from({length:n*2},(_,i)=>{const a=Math.PI*i/n-Math.PI/2;const r=i%2?r2:r1;return (50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1)}).join(' ');
 export default function XPTracker(){
  const [section,setSection]=useState<Section>('expenses');
+ const [financeTab,setFinanceTab]=useState<FinanceTab>('overview');
+ const [incomeItems,setIncomeItems]=useState<IncomeItem[]>(()=>read(INCOME,[]));
+ const [savingsItems,setSavingsItems]=useState<{id:string;date:string;amount:number;note:string}[]>(()=>read(SAVINGS,[]));
+ const [wishItems,setWishItems]=useState<WishItem[]>(()=>read(WISHLIST,[]));
+ const [goalItems,setGoalItems]=useState<GoalItem[]>(()=>read(GOALS,[]));
+ const [financeTitle,setFinanceTitle]=useState(''),[financeAmount,setFinanceAmount]=useState(''),[financeExtra,setFinanceExtra]=useState('');
  const [entries,setEntries]=useState<Entry[]>(()=>read(STORE,[]));
  const [transfers,setTransfers]=useState<Transfer[]>(()=>read(TRANSFERS,[]));
  const [allow,setAllow]=useState<Allow>(readAllow);
@@ -69,6 +80,10 @@ export default function XPTracker(){
  const weekKeys=Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+i);return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')});
  const saveEntries=(next:Entry[])=>{setEntries(next);safeSet(STORE,JSON.stringify(next))};
  const saveTransfers=(next:Transfer[])=>{setTransfers(next);safeSet(TRANSFERS,JSON.stringify(next))};
+ const saveIncome=(next:IncomeItem[])=>{setIncomeItems(next);safeSet(INCOME,JSON.stringify(next))};
+ const saveSavings=(next:{id:string;date:string;amount:number;note:string}[])=>{setSavingsItems(next);safeSet(SAVINGS,JSON.stringify(next))};
+ const saveWishlist=(next:WishItem[])=>{setWishItems(next);safeSet(WISHLIST,JSON.stringify(next))};
+ const saveGoals=(next:GoalItem[])=>{setGoalItems(next);safeSet(GOALS,JSON.stringify(next))};
  const allowanceFor=(key:string)=>allow.by[key]??allow.def;
  const cycle=cycleStart(today());
  const allowance=allowanceFor(cycle);
@@ -76,6 +91,8 @@ export default function XPTracker(){
  const alreadyTransferred=transfers.filter(t=>t.cycle===cycle).reduce((n,t)=>n+t.amount,0);
  const balance=allowance+currentCycle.reduce((n,e)=>n+e.amount,0)-alreadyTransferred;
  const income=currentCycle.filter(e=>e.amount>0).reduce((n,e)=>n+e.amount,0);
+ const totalSaved=transfers.reduce((n,t)=>n+t.amount,0)+savingsItems.reduce((n,e)=>n+e.amount,0);
+ const pendingIncome=incomeItems.filter(i=>i.status==='Pending').reduce((n,i)=>n+i.amount,0);
  const spent=-currentCycle.filter(e=>e.amount<0).reduce((n,e)=>n+e.amount,0);
  const cycleEnd=(()=>{const s=new Date(cycle+'T00:00:00');return new Date(s.getFullYear(),s.getMonth()+1,25)})();
  const daysLeft=Math.max(0,Math.round((cycleEnd.getTime()-new Date(today()+'T00:00:00').getTime())/864e5)+1);
@@ -143,7 +160,10 @@ export default function XPTracker(){
    </div>
   </header>
   <nav className="xp-section-nav">{nav.map(item=>{const Icon=item.icon;return <button key={item.id} className={section===item.id?'active':''} data-tab={item.id} onClick={()=>{setSection(item.id);setQeChip('Food')}}><Icon size={17}/><span><small>{item.sub}</small><b>{item.label}</b></span></button>})}</nav>
-  {section==='expenses'&&<div className="xp-expense-layout">
+  {section==='expenses'&&<>
+   <nav className="xp-finance-tabs">{([{id:'overview',label:'Overview'},{id:'cashbook',label:'Cashbook'},{id:'income',label:'Income'},{id:'savings',label:'Savings'},{id:'wishlist',label:'Wishlist'},{id:'goals',label:'Financial Goals'}] as {id:FinanceTab;label:string}[]).map(t=><button type="button" key={t.id} className={financeTab===t.id?'active':''} onClick={()=>setFinanceTab(t.id)}>{t.label}</button>)}</nav>
+   {financeTab==='overview'&&<div className="xp-finance-overview"><section className="xp-ledger-cover"><div><span>THE PERSONAL LEDGER · 2027</span><h2>Your money, in one place.</h2><p>Allowance cycle: 26th to 25th. Savings stay separate.</p></div><div className="xp-ledger-balance"><small>AVAILABLE THIS CYCLE</small><strong>{money(balance)}</strong><span>{daysLeft} days left</span></div></section><div className="xp-finance-cards"><article><small>ALLOWANCE</small><b>{money(allowance)}</b><span>Arrives on the 26th</span></article><article><small>SPENT</small><b>{money(spent)}</b><span>This cycle</span></article><article><small>TOTAL SAVED</small><b>{money(totalSaved)}</b><span>Transfers + contributions</span></article><article><small>PENDING INCOME</small><b>{money(pendingIncome)}</b><span>Not counted until received</span></article></div></div>}
+   {financeTab==='cashbook'&&<div className="xp-expense-layout">
    <section className="xp-ledger-cover"><div><span>THE PERSONAL LEDGER  ·  2027</span><h2>Cash book</h2><p>A month's allowance, accounted for from the 26th to the 25th.</p><div className="xp2-gauge" role="img" aria-label={`${spentPct}% of the month's money spent`}><i style={{width:spentPct+'%'}}/><small>{money(spent)} spent · {daysLeft} {daysLeft===1?'day':'days'} left in this cycle</small></div></div><div className="xp-ledger-balance"><small>AVAILABLE BALANCE</small><strong>{money(balance)}</strong>
     {editAllow?<span className="xp2-allow-edit"><label>Allowance ₹<input type="number" min="0" inputMode="numeric" autoFocus value={allowInput} onChange={e=>setAllowInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')saveAllowance();if(e.key==='Escape')setEditAllow(false)}}/></label><button type="button" onClick={saveAllowance}><Check size={13}/> Save</button><button type="button" className="ghost" onClick={()=>setEditAllow(false)}>Cancel</button></span>
     :<span>Opening allowance · {money(allowance)} <button type="button" className="xp2-edit" onClick={()=>{setAllowInput(String(allowance));setEditAllow(true)}}><Pencil size={11}/> Edit</button></span>}</div></section>
@@ -167,6 +187,11 @@ export default function XPTracker(){
     {openCycle&&(()=>{const c=pastCycles.find(x=>x.key===openCycle);return c&&<div className="xp2-cycle-detail"><span>{cycleLabel(c.key)} · READ ONLY</span>{c.list.length?c.list.map(e=><p key={e.id}><i>{shortDate(new Date(e.date+'T00:00:00'))}</i><b>{e.note||e.category}</b><em className={e.amount<0?'debit':'credit'}>{e.amount<0?'−':'+'}{money(Math.abs(e.amount))}</em></p>):<p><b>No transactions that month.</b></p>}</div>})()}</>
     :<p className="xp-ledger-empty">When a cycle ends on the 25th, it moves here, so last month stays readable.</p>}</section>
   </div>}
+   {financeTab==='income'&&<section className="xp-timeline-panel"><div className="xp-subhead"><div><span>INCOME & PROJECTS</span><h2>Money coming in</h2></div><b>{money(pendingIncome)} pending</b></div><div className="xp-finance-form"><input placeholder="Allowance, gift, freelance project…" value={financeTitle} onChange={e=>setFinanceTitle(e.target.value)}/><input placeholder="Source / client" value={financeExtra} onChange={e=>setFinanceExtra(e.target.value)}/><input type="number" min="1" placeholder="₹ Amount" value={financeAmount} onChange={e=>setFinanceAmount(e.target.value)}/><button onClick={()=>{const n=Number(financeAmount);if(!financeTitle.trim()||n<=0)return;saveIncome([...incomeItems,{id:crypto.randomUUID(),date:today(),title:financeTitle.trim(),source:financeExtra.trim(),amount:n,status:'Pending'}]);setFinanceTitle('');setFinanceExtra('');setFinanceAmount('')}}>ADD INCOME</button></div>{incomeItems.map(i=><div className="xp-activity-row" key={i.id}><span>{i.date}</span><b>{i.title}</b><small>{i.source}</small><strong>{money(i.amount)}</strong><select value={i.status} onChange={e=>{const status=e.target.value as IncomeItem['status'];if(status==='Received'&&!i.entryId){const entry:Entry={id:crypto.randomUUID(),date:today(),section:'expenses',category:'Income',amount:i.amount,note:i.title+(i.source?' · '+i.source:'')};saveEntries([...entries,entry]);saveIncome(incomeItems.map(x=>x.id===i.id?{...x,status,entryId:entry.id}:x))}else if(status==='Pending'&&i.entryId){saveEntries(entries.filter(x=>x.id!==i.entryId));saveIncome(incomeItems.map(x=>x.id===i.id?{...x,status,entryId:undefined}:x))}else saveIncome(incomeItems.map(x=>x.id===i.id?{...x,status}:x))}}><option>Pending</option><option>Received</option></select><button onClick={()=>{if(i.entryId)saveEntries(entries.filter(e=>e.id!==i.entryId));saveIncome(incomeItems.filter(x=>x.id!==i.id))}}>×</button></div>)}</section>}
+   {financeTab==='savings'&&<section className="xp-timeline-panel"><div className="xp-subhead"><div><span>THE SAVINGS JAR</span><h2>{money(totalSaved)} saved</h2></div></div><p>Transfers from allowance and manual contributions are kept separate from spending money.</p><div className="xp-finance-form"><input placeholder="Contribution note" value={financeTitle} onChange={e=>setFinanceTitle(e.target.value)}/><input type="number" min="1" placeholder="₹ Amount" value={financeAmount} onChange={e=>setFinanceAmount(e.target.value)}/><button onClick={()=>{const n=Number(financeAmount);if(n<=0)return;saveSavings([...savingsItems,{id:crypto.randomUUID(),date:today(),amount:n,note:financeTitle.trim()}]);setFinanceTitle('');setFinanceAmount('')}}>ADD SAVING</button></div>{savingsItems.map(i=><div className="xp-activity-row" key={i.id}><span>{i.date}</span><b>{i.note||'Savings contribution'}</b><strong>+{money(i.amount)}</strong><button onClick={()=>saveSavings(savingsItems.filter(x=>x.id!==i.id))}>×</button></div>)}{isSavingsDay&&<button onClick={()=>{setTransferAmount(String(Math.max(0,previousBalance)));setShowTransfer(true)}}>TRANSFER LEFTOVER ALLOWANCE</button>}</section>}
+   {financeTab==='wishlist'&&<section className="xp-timeline-panel"><div className="xp-subhead"><div><span>THE WISH LIST</span><h2>Things to look forward to.</h2></div></div><div className="xp-finance-form"><input placeholder="Item name" value={financeTitle} onChange={e=>setFinanceTitle(e.target.value)}/><input type="number" min="0" placeholder="Approx. price ₹" value={financeAmount} onChange={e=>setFinanceAmount(e.target.value)}/><input placeholder="Link (optional)" value={financeExtra} onChange={e=>setFinanceExtra(e.target.value)}/><button onClick={()=>{if(!financeTitle.trim())return;saveWishlist([...wishItems,{id:crypto.randomUUID(),title:financeTitle.trim(),price:Number(financeAmount)||0,link:financeExtra.trim(),status:'Want it'}]);setFinanceTitle('');setFinanceAmount('');setFinanceExtra('')}}>ADD TO WISHLIST</button></div>{wishItems.map(w=><div className="xp-activity-row" key={w.id}><b>{w.title}</b><small>{w.price?money(w.price):'No estimate'}</small>{w.link&&<a href={w.link} target="_blank" rel="noreferrer">OPEN LINK</a>}<select value={w.status} onChange={e=>saveWishlist(wishItems.map(x=>x.id===w.id?{...x,status:e.target.value as WishItem['status']}:x))}>{['Want it','Considering','Bought','Decided against'].map(v=><option key={v}>{v}</option>)}</select><button onClick={()=>saveWishlist(wishItems.filter(x=>x.id!==w.id))}>×</button></div>)}</section>}
+   {financeTab==='goals'&&<section className="xp-timeline-panel"><div className="xp-subhead"><div><span>FINANCIAL GOALS</span><h2>Give savings a destination.</h2></div></div><div className="xp-finance-form"><input placeholder="Goal name" value={financeTitle} onChange={e=>setFinanceTitle(e.target.value)}/><input type="number" min="1" placeholder="Target ₹" value={financeAmount} onChange={e=>setFinanceAmount(e.target.value)}/><button onClick={()=>{const n=Number(financeAmount);if(!financeTitle.trim()||n<=0)return;saveGoals([...goalItems,{id:crypto.randomUUID(),title:financeTitle.trim(),target:n,current:0}]);setFinanceTitle('');setFinanceAmount('')}}>ADD GOAL</button></div>{goalItems.map(g=><article className="xp-finance-goal" key={g.id}><div><b>{g.title}</b><span>{money(g.current)} / {money(g.target)}</span></div><div className="xp-finance-progress"><i style={{width:Math.min(100,g.current/Math.max(1,g.target)*100)+'%'}}/></div><label>Current saved ₹<input type="number" min="0" max={g.target} value={g.current} onChange={e=>saveGoals(goalItems.map(x=>x.id===g.id?{...x,current:Math.max(0,Number(e.target.value)||0)}:x))}/></label><button onClick={()=>saveGoals(goalItems.filter(x=>x.id!==g.id))}>×</button></article>)}</section>}
+  </>}
   {section==='productivity'&&<div className="xp-productivity-layout">
    <section className="xp-productivity-hero"><div><span>THE DAILY RECORD / {new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</span><h2>Give the day a shape.</h2></div><div className="xp-productivity-total"><small>PRODUCTIVE TIME</small><b>{duration(productiveMinutes)}</b><span>+ {Math.floor(productiveMinutes/30)*10} XP from today's logged work</span></div></section>
    <section className="xp-productivity-form"><div className="xp-subhead"><div><span>ADD A MOMENT</span><h2>What filled your time?</h2></div></div><QuickForm key="p" kind="productivity" cats={activityCategories} recent={recentFor('productivity')} onLog={l=>logTime('productivity',l)}/></section>
