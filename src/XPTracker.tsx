@@ -1,9 +1,9 @@
 import {useState} from 'react';
-import {Check,Clock3,Coins,Monitor,Pencil,Plus,Trash2,Wallet} from 'lucide-react';
+import {BarChart3,Check,Clock3,Coins,Monitor,Pencil,Plus,Trash2,Wallet} from 'lucide-react';
 import {levelFor,readTotalXp} from './levels';
 import {safeSet} from './store';
 
-type Section='expenses'|'productivity'|'consumption';
+type Section='expenses'|'productivity'|'consumption'|'reports';
 type Habit={id:string;title:string;days:string[];done:Record<string,string[]>;};
 type Entry={id:string;date:string;section:'expenses'|'productivity'|'consumption';category:string;amount:number;note:string;start?:string};
 type Transfer={id:string;date:string;cycle:string;amount:number};
@@ -122,7 +122,17 @@ export default function XPTracker(){
  const addTransfer=()=>{const value=Math.min(Math.max(0,Number(transferAmount)),Math.max(0,previousBalance));if(!value)return;saveTransfers([...transfers,{id:crypto.randomUUID(),date:today(),cycle:previousCycle,amount:value}]);setShowTransfer(false);setTransferAmount('')};
  const timeline=[...activity,...consumption].sort((a,b)=>(a.start||'').localeCompare(b.start||''));
  const timelineHours=Array.from({length:24},(_,i)=>i);
- const nav=[{id:'expenses' as const,label:'Expenses',sub:'THE LEDGER',icon:Wallet},{id:'productivity' as const,label:'Productivity',sub:'THE SHAPE OF TODAY',icon:Clock3},{id:'consumption' as const,label:'Consumption',sub:'CONTENT & BALANCE',icon:Monitor}];
+ const hubRecords=['mission-hub-fitness','mission-hub-skills','mission-hub-languages','mission-hub-discoveries'].flatMap(k=>{try{return JSON.parse(localStorage.getItem(k)||'[]') as {id:string;date:string;title:string;minutes?:number}[]}catch{return []}});
+ const studyRecords=(()=>{try{return (JSON.parse(localStorage.getItem('mission-nerd-alert-v1')||'{}').sessions||[]) as {id:string;date:string;minutes:number;note:string}[]}catch{return []}})();
+ const wellbeingRecords=(()=>{try{return JSON.parse(localStorage.getItem('mission-digital-wellbeing-2027')||'[]') as {date:string;mood?:string;energy?:string;stress?:string;sleep?:string;water?:number}[]}catch{return []}})();
+ const allActivity=[...entries.filter(e=>e.section==='productivity').map(e=>({id:e.id,date:e.date,label:e.category,minutes:e.amount,source:'Personal log'})),...hubRecords.map(e=>({id:e.id,date:e.date,label:e.title,minutes:e.minutes||0,source:'Personal page'})),...studyRecords.map(e=>({id:e.id,date:e.date,label:e.note||'Study session',minutes:e.minutes,source:'Nerd Alert!'}))];
+ const reportMonth=today().slice(0,7), reportWeekStart=weekKeys[0], reportWeekEnd=weekKeys[6];
+ const weekActivity=allActivity.filter(e=>e.date>=reportWeekStart&&e.date<=reportWeekEnd);
+ const monthActivity=allActivity.filter(e=>e.date?.startsWith(reportMonth));
+ const monthWellbeing=wellbeingRecords.filter(e=>e.date?.startsWith(reportMonth));
+ const totalMinutes=(list:{minutes:number}[])=>list.reduce((n,e)=>n+(e.minutes||0),0);
+
+ const nav=[{id:'expenses' as const,label:'Expenses',sub:'THE LEDGER',icon:Wallet},{id:'productivity' as const,label:'Productivity',sub:'THE SHAPE OF TODAY',icon:Clock3},{id:'consumption' as const,label:'Consumption',sub:'CONTENT & BALANCE',icon:Monitor},{id:'reports' as const,label:'Reports',sub:'THE BIG PICTURE',icon:BarChart3}];
  return <main className={'xp-page xp2 xp-'+section}>
   <header className="xp2-mast">
    <div className="xp2-title"><span>MISSION 2027 · PERSONAL SYSTEMS</span><h1>XP <i>&amp;</i> Expenses</h1><svg viewBox="0 0 260 12" aria-hidden="true"><path d="M2 7c13-8 26 8 39 0s26 8 39 0 26 8 39 0 26 8 39 0 26 8 39 0 26 8 39 0" fill="none" stroke="#D9694F" strokeWidth="3" strokeLinecap="round"/></svg><p>What you spend, the hours you shape, the content you take in.</p></div>
@@ -170,6 +180,19 @@ export default function XPTracker(){
    <section className="xp-productivity-form"><div className="xp-subhead"><div><span>LOG A SESSION</span><h2>What did you scroll or watch?</h2></div></div><QuickForm key="c" kind="consumption" cats={platforms} recent={recentFor('consumption')} onLog={l=>logTime('consumption',l)}/></section>
    <section className="xp-deficit-panel"><div><span>THE RESET RULE  ·  1 : 2</span><h2>Your recovery balance</h2><p>Each minute over your content budget creates 2 deficit XP. Each minute of eligible productive activity clears 1 deficit XP.</p></div><div className="xp-deficit-number"><small>OUTSTANDING DEFICIT</small><b className={deficit>0?'over':''}>{deficit} XP</b><span>{deficit===0?'Balanced — no recovery needed':'Eligible focused activities help bring this balance back down'}</span></div><div className="xp-deficit-math"><span>Excess consumption <b>+{overageAll*2} XP</b></span><span>Recovery activities <b>−{recoveryAll} XP</b></span></div></section>
    <section className="xp-consumption-list"><div className="xp-subhead"><div><span>THE VIEWING RECORD</span><h2>Today's sessions</h2></div></div>{consumption.length?consumption.map(e=><div className="xp-consumption-edit-row" key={e.id}><input aria-label="Start time" type="time" value={e.start||'09:00'} onChange={event=>saveEntries(entries.map(item=>item.id===e.id?{...item,start:event.target.value}:item))}/><select aria-label="Platform" value={e.category} onChange={event=>saveEntries(entries.map(item=>item.id===e.id?{...item,category:event.target.value}:item))}>{platforms.map(x=><option key={x}>{x}</option>)}</select><input aria-label="Content detail" type="text" value={e.note} placeholder="Add a title or description" onChange={event=>saveEntries(entries.map(item=>item.id===e.id?{...item,note:event.target.value}:item))}/><input aria-label="Duration in minutes" type="number" min="0" value={e.amount} onChange={event=>saveEntries(entries.map(item=>item.id===e.id?{...item,amount:Math.max(0,Number(event.target.value)||0)}:item))}/><button type="button" title="Delete session" aria-label="Delete session" onClick={()=>remove(e.id)}><Trash2 size={15}/></button></div>):<p className="xp-ledger-empty">No content sessions logged today.</p>}</section>
+  </div>}
+  {section==='reports'&&<div className="xp-productivity-layout">
+   <section className="xp-productivity-hero"><div><span>REPORTS & HISTORY · {new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</span><h2>The shape of your time.</h2><p>Collected from your existing pages. Nothing to log twice.</p></div><div className="xp-productivity-total"><small>THIS MONTH · LOGGED TIME</small><b>{duration(totalMinutes(monthActivity))}</b><span>{monthActivity.length} recorded sessions</span></div></section>
+   <section className="xp-timeline-panel"><div className="xp-subhead"><div><span>THIS WEEK</span><h2>Your week in activity</h2></div><b>{duration(totalMinutes(weekActivity))}</b></div>
+    <div className="xp-report-stats"><div><small>LOGGED TIME</small><b>{duration(totalMinutes(weekActivity))}</b></div><div><small>SESSIONS</small><b>{weekActivity.length}</b></div><div><small>ACTIVE DAYS</small><b>{new Set(weekActivity.map(e=>e.date)).size}</b></div></div>
+    {weekActivity.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=><div className="xp-activity-row" key={e.source+e.id}><span>{e.date}</span><b>{e.label}</b><small>{e.source}</small><strong>{duration(e.minutes)}</strong></div>)}
+    {!weekActivity.length&&<p className="xp-ledger-empty">Your logged study, skill, language, movement and personal activities will appear here.</p>}
+   </section>
+   <section className="xp-timeline-panel"><div className="xp-subhead"><div><span>WELLBEING · THIS MONTH</span><h2>Check-in history</h2></div><b>{monthWellbeing.length} days</b></div>
+    <div className="xp-report-stats"><div><small>MOOD CHECK-INS</small><b>{monthWellbeing.filter(e=>e.mood).length}</b></div><div><small>SLEEP RECORDS</small><b>{monthWellbeing.filter(e=>e.sleep).length}</b></div><div><small>WATER RECORDS</small><b>{monthWellbeing.filter(e=>(e.water||0)>0).length}</b></div></div>
+    {monthWellbeing.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=><div className="xp-activity-row" key={e.date}><span>{e.date}</span><b>{e.mood||'Check-in'}</b><small>{[e.energy&&'Energy: '+e.energy,e.stress&&'Stress: '+e.stress,e.sleep&&'Sleep: '+e.sleep].filter(Boolean).join(' · ')}</small><strong>{e.water?e.water+' glasses':''}</strong></div>)}
+    {!monthWellbeing.length&&<p className="xp-ledger-empty">Digital Wellbeing check-ins will collect here.</p>}
+   </section>
   </div>}
   <footer className="xp-footnote"><span>MISSION 2027 / PERSONAL RECORDS</span><span>LOCAL SAVE · REST IS PART OF PROGRESS</span></footer>
  </main>;
