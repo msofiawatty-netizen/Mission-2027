@@ -5175,3 +5175,9 @@ body,
 @media(min-width:761px){.aspiration-writing{grid-column:2;grid-row:1}}
 @media(max-width:760px){.aspiration-writing{grid-column:1;grid-row:2}}
 .aspiration-shape-triangle{border-left-color:transparent!important;border-right-color:transparent!important;border-bottom-color:currentColor!important}
+
+/* Aspiration card: one continuous chosen paper colour behind the floating photo and writing. */
+.aspiration-card{background:#F5EFC6}
+.aspiration-writing{background:transparent!important}
+.aspiration-text-stage{background:transparent!important;background-image:none!important}
+.aspiration-text-stage:before{display:none!important;background:none!important}
