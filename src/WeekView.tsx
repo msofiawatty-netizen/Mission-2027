@@ -97,7 +97,8 @@ export default function WeekView(p: Props) {
   const financeLogs=read<{id:string;date:string;section:string;category:string;amount:number}[]>('mission-xp-expenses-v2',[]).filter(e=>e.section==='productivity');
   const hubLogs=(['fitness','skills','languages','discoveries'] as const).flatMap(kind=>read<{id:string;date:string;title:string;status:string;minutes?:number;category?:string}[]>(`mission-hub-${kind}`,[]).filter(e=>kind==='fitness'?e.status==='Completed'||e.status==='Recovery':kind==='discoveries'?e.status==='Finished'||e.status==='Keep this':true).map(e=>({id:e.id,date:e.date,kind:'time',category:kind==='fitness'?'Movement':kind==='skills'?'Skill practice':kind==='languages'?'Language practice':'Reading',amount:e.minutes||0})));
   const studyLogs=read<{sessions?:{id:string;date:string;minutes:number;note:string}[]}>('mission-nerd-alert-v1',{}).sessions||[];
-  const entries:Entry[]=[...financeLogs.map(e=>({...e,kind:'time'})),...hubLogs,...studyLogs.map(e=>({id:e.id,date:e.date,kind:'time',category:'Study',amount:e.minutes}))];
+  const wellbeingLogs=read<{date:string;mood?:string;sleep?:string;water?:number}[]>('mission-digital-wellbeing-2027',[]);
+  const entries:Entry[]=[...financeLogs.map(e=>({...e,kind:'time'})),...hubLogs,...studyLogs.map(e=>({id:e.id,date:e.date,kind:'time',category:'Study',amount:e.minutes})),...wellbeingLogs.flatMap(e=>[{id:e.date+'-mood',date:e.date,kind:'time',category:e.mood?'Mood: '+e.mood:'Wellbeing',amount:0},{id:e.date+'-sleep',date:e.date,kind:'time',category:e.sleep?'Sleep: '+e.sleep:'Wellbeing',amount:0}].filter(x=>x.category!=='Wellbeing'))];
   const perDay = useMemo(() => p.weekDays.map(d => {
     const k = key(d);
     const es = entries.filter(e => e.date === k);
