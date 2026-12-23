@@ -5621,3 +5621,87 @@ body,
 .xp-habits-panel .xp-subhead p{font-size:11px;color:#806a54;margin:5px 0 0}
 .xp-running-balance{font:10px 'DM Mono';white-space:nowrap;color:#4D0E12;min-width:62px;text-align:right}
 .xp-wish-thumb{width:48px;height:48px;object-fit:cover;border-radius:7px;border:1px solid rgba(74,46,39,.2)}
+
+
+/* Homepage layout correction — keep the approved quest-card dimensions and align
+   the utility blocks beside it; do not stretch the first row to fill the viewport. */
+@media (min-width: 1231px) {
+  .app .quest-priority-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 845px) 300px !important;
+    column-gap: 28px !important;
+    align-items: start !important;
+    justify-content: center !important;
+    position: relative !important;
+    left: auto !important;
+    transform: none !important;
+    width: min(1173px, calc(100% - 48px)) !important;
+    max-width: 1173px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 auto !important;
+  }
+  .app .quest-priority-layout .quest-wrap {
+    grid-column: 1 !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 845px !important;
+    margin: 0 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .app .quest-priority-layout .quest {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 845px !important;
+    height: 400px !important;
+    min-height: 400px !important;
+    max-height: 400px !important;
+    box-sizing: border-box !important;
+  }
+  .app .quest-priority-layout .homepage-side-stack {
+    grid-column: 2 !important;
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    width: 300px !important;
+    min-width: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+    animation: none !important;
+  }
+  .app .quest-priority-layout .priorities-paper {
+    flex: none !important;
+    width: 100% !important;
+    height: 340px !important;
+    min-height: 340px !important;
+    max-height: 340px !important;
+  }
+  .app .quest-priority-layout .reminder-board {
+    flex: none !important;
+    width: 100% !important;
+    height: 190px !important;
+    min-height: 190px !important;
+    max-height: 190px !important;
+  }
+  .app .today-stationery {
+    margin-top: 24px !important;
+  }
+}
+@media (max-width: 1230px) {
+  .app .quest-priority-layout {
+    min-height: 0 !important;
+    height: auto !important;
+    align-content: start !important;
+  }
+  .app .today-stationery {
+    margin-top: 22px !important;
+  }
+}
