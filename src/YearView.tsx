@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
+import { LEVEL_XP } from './levels';
 
 type Ev = { id: string; title: string; date: string };
 type Entry = { date: string; kind: string; category: string; amount: number };
@@ -163,8 +164,8 @@ export default function YearView(p: Props) {
       </div>
 
       <section className="yr-ladder" aria-label="Level ladder">
-        <div className="wk-section-head"><span className="wk-eyebrow">THE LADDER · 100 XP A LEVEL</span><span className="wk-hint">You are on level {p.level}.</span></div>
-        <ol>{p.levels.map((n, i) => <li key={n} className={i + 1 < p.level ? 'done' : i + 1 === p.level ? 'now' : ''}><b>{i + 1}</b><span>{n}</span></li>)}</ol>
+        <div className="wk-section-head"><span className="wk-eyebrow">THE LADDER · EACH LEVEL ASKS A LITTLE MORE</span><span className="wk-hint">You are on level {p.level}.</span></div>
+        <ol>{p.levels.map((n, i) => <li key={n} className={i + 1 < p.level ? 'done' : i + 1 === p.level ? 'now' : ''}><b>{i + 1}</b><span>{n}</span><small>{LEVEL_XP[i].toLocaleString('en-IN')} XP</small></li>)}</ol>
       </section>
 
       <div className="yr-note"><span>A SNAPSHOT, NOT A SCORECARD</span><p>Progress looks different in every area. Blank days are just days.</p><button onClick={p.goToday}>BACK TO TODAY →</button></div>
