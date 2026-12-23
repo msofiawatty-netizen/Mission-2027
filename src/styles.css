@@ -5017,3 +5017,37 @@ body,
  .app .home-navrow .header-xp-track{grid-column:1/-1;grid-row:2;width:auto;flex:none}
 }
 .app .home-navrow .header-level>div,.app .home-navrow .header-level strong{overflow:visible;text-overflow:clip;max-width:none;white-space:nowrap}
+
+/* ---- Week & Year mastheads: slim, left-aligned, solid type ---- */
+.app .wk-mast,.app .yr-mast{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"copy badge" "stats stats";align-items:start;gap:16px 20px;padding:22px 26px 20px;box-shadow:5px 5px 0 #231815}
+.app .wk-mast-copy,.app .yr-mast-copy{grid-area:copy;text-align:left}
+.app .wk-mast h1,.app .yr-mast h1{margin:6px 0 4px;display:block;font:italic 700 clamp(34px,4.4vw,50px)/1 'Playfair Display',serif;color:#F5EFC6;-webkit-text-stroke:0;letter-spacing:0}
+.app .wk-mast h1 em{font-style:italic;font-weight:700;font-size:1em;color:#E3B04B;-webkit-text-stroke:0;letter-spacing:0;margin-left:.1em}
+.app .yr-mast h1{font-style:normal;font-weight:800;color:#E3B04B}
+.app .wk-mast-copy p,.app .yr-mast-copy p{font:12px 'DM Mono',monospace;letter-spacing:.06em;color:rgba(245,239,198,.78)}
+.app .yr-mast-copy p{font-style:normal;font-weight:400}
+.app .wk-burst{grid-area:badge;width:64px;height:64px;transform:rotate(9deg);position:relative;top:auto;right:auto}
+.app .wk-burst strong{font-size:20px}.app .wk-burst b{font-size:8px;margin-top:3px}
+.app .wk-burst.wk-burst-seal .wx-seal{width:68px;height:68px}
+.app .yr-ring{grid-area:badge;width:84px;height:84px}
+.app .yr-ring b{font-size:24px}.app .yr-ring span{font-size:7px;letter-spacing:.14em}
+.app .yr-ring-cap{display:none}
+.app .wk-mast .wk-stats,.app .yr-mast .yr-stats{grid-area:stats;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0;padding:12px 0 0;border-top:1px dashed rgba(245,239,198,.25)}
+.app .yr-mast .yr-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.app .wk-mast .wk-stats div,.app .yr-mast .yr-stats div{min-width:0;padding:0 14px;border-left:1px solid rgba(245,239,198,.22)}
+.app .wk-mast .wk-stats div:first-child,.app .yr-mast .yr-stats div:first-child{padding-left:0;border-left:0}
+.app .wk-stats dt{font-size:9px}
+.app .wk-stats dd{font-size:24px;margin-top:3px}
+.app .yr-stats .yr-lvl{font-size:17px;line-height:1.2;margin-top:6px}
+@media(max-width:700px){
+ .app .wk-mast,.app .yr-mast{padding:18px 16px 16px}
+ .app .wk-mast h1,.app .yr-mast h1{font-size:34px}
+ .app .wk-burst,.app .wk-burst.wk-burst-seal{width:56px;height:56px;position:relative;top:auto;right:auto}
+ .app .wk-burst.wk-burst-seal .wx-seal{width:58px;height:58px}
+ .app .yr-ring{width:70px;height:70px}.app .yr-ring b{font-size:20px}
+ .app .wk-mast .wk-stats div,.app .yr-mast .yr-stats div{padding:0 8px}
+ .app .wk-stats dt{font-size:8px;letter-spacing:.1em}
+ .app .wk-stats dd{font-size:20px}
+ .app .yr-mast .yr-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0}
+ .app .yr-mast .yr-stats div:nth-child(3){padding-left:0;border-left:0}
+}
