@@ -3,13 +3,14 @@ import { useMemo, useState } from 'react';
 const YEAR = 2027;
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const SHORT = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-const P = { cream:'#F5EFC6', red:'#4D0E12', blue:'#A5BCD6', soil:'#4A2E27', brown:'#231815', coral:'#D9694F', mustard:'#E3B04B', sage:'#9DB38A', sky:'#5F8FC4', leaf:'#6E9A5B', rose:'#E58F7A', rust:'#B5452F', plum:'#8C4A5E', peach:'#F0B58A' };
+const P = { cream:'#F5EFC6', red:'#4D0E12', blue:'#A5BCD6', soil:'#4A2E27', brown:'#231815', coral:'#D9694F', mustard:'#E3B04B', sage:'#9DB38A', sky:'#5F8FC4', leaf:'#6E9A5B', rose:'#E58F7A', rust:'#B5452F', plum:'#8C4A5E', peach:'#F0B58A', lime:'#C6D36B' };
 
-export type LayerId = 'all'|'showed'|'mood'|'energy'|'stress'|'sleep'|'hydration'|'study'|'productive'|'scrolling'|'spending'|'workouts'|'skills'|'languages'|'lifestyle';
+export type LayerId = 'all'|'showed'|'habits'|'mood'|'energy'|'stress'|'sleep'|'hydration'|'study'|'productive'|'scrolling'|'spending'|'workouts'|'skills'|'languages'|'lifestyle';
 type Layer = { id:LayerId; label:string; note:string; color:string };
 export const LAYERS: Layer[] = [
  {id:'all',label:'Everything',note:'Every area combined. Each colour is one area you logged that day.',color:P.coral},
  {id:'showed',label:'Showed up',note:'Days you claimed your daily card on Today.',color:P.plum},
+ {id:'habits',label:'Habits',note:'Habits ticked off in XP & Expenses.',color:P.lime},
  {id:'mood',label:'Mood',note:'Mood check-ins from Digital Wellbeing.',color:P.rose},
  {id:'energy',label:'Energy',note:'Mental energy check-ins from Digital Wellbeing.',color:P.mustard},
  {id:'stress',label:'Stress',note:'Stress check-ins from Digital Wellbeing.',color:P.rust},
@@ -40,6 +41,7 @@ function layerData(id:Exclude<LayerId,'all'>): LayerData {
   totals[date]=(totals[date]||0)+amount; if(color)colors[date]=color; if(label)labels[date]=label;
  };
  if(id==='showed'){ const log=read<Record<string,boolean>>('mission-claim-log',{}); Object.keys(log).forEach(d=>log[d]&&add(d,1,undefined,'Claimed the daily card')); }
+ else if(id==='habits'){ read<{done?:Record<string,string[]>}[]>('mission-productivity-habits-v1',[]).forEach(h=>Object.entries(h.done||{}).forEach(([d,v])=>v.includes('done')&&add(d,1))); }
  else if(id==='study'){ read<{sessions?:{date:string;minutes:number}[]}>('mission-nerd-alert-v1',{}).sessions?.forEach(s=>add(s.date,s.minutes||0)); }
  else if(id==='productive'||id==='scrolling'||id==='spending'){
   read<{date:string;section:string;amount:number}[]>('mission-xp-expenses-v2',[]).forEach(e=>{
