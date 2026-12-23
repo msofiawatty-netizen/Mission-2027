@@ -5364,3 +5364,65 @@ body,
  .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-icon-rail{width:48px!important;flex-basis:48px!important}
  .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-icon-rail button{width:32px;height:36px}
 }
+
+
+/* Postcard sizing is independent of the editor sidebar.
+   Keep the original centered postcard; place the tools in the unused space to its right. */
+@media (min-width: 761px){
+ .aspiration-overlay:has(.aspiration-editor-dock){
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:16px 20px!important;
+  box-sizing:border-box!important;
+ }
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-card{
+  flex:none!important;
+  width:min(94vw,calc((100dvh - 40px)*1.55),1080px)!important;
+  height:min(88dvh,calc(100dvh - 24px),690px)!important;
+  max-width:1080px!important;
+  max-height:calc(100dvh - 16px)!important;
+  aspect-ratio:auto!important;
+  margin:0!important;
+ }
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-editor-dock{
+  position:fixed!important;
+  top:50%!important;
+  right:18px!important;
+  left:auto!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+  display:grid!important;
+  grid-template-columns:56px minmax(0,238px)!important;
+  align-items:center!important;
+  gap:10px!important;
+  width:auto!important;
+  max-width:calc(100vw - 36px)!important;
+ }
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-icon-rail{
+  width:56px!important;
+  flex:0 0 56px!important;
+ }
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-editor-panel{
+  width:238px!important;
+  max-width:calc(100vw - 100px)!important;
+  max-height:82dvh!important;
+ }
+}
+@media (min-width:761px) and (max-width:1200px){
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-editor-dock{
+  grid-template-columns:48px minmax(180px,210px)!important;
+  gap:8px!important;
+ }
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-icon-rail{
+  width:48px!important;
+  flex-basis:48px!important;
+ }
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-icon-rail button{
+  width:32px!important;
+  height:36px!important;
+ }
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-editor-panel{
+  width:210px!important;
+ }
+}
