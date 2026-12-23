@@ -74,7 +74,7 @@ function MissionApp(){
  const [aspirationTextSelected,setAspirationTextSelected]=useState<'photo'|'title'|'body'|'background'|'shape'|null>(null); const [aspirationStickerSelected,setAspirationStickerSelected]=useState<string|null>(null);
  const [aspirationEditing,setAspirationEditing]=useState(false);
  const [aspirationTool,setAspirationTool]=useState<'select'|'layers'>('select');
- const [aspirationPanel,setAspirationPanel]=useState<'select'|'layers'|'background'|'shapes'|'stickers'|'colour'|null>('select');
+ const [aspirationPanel,setAspirationPanel]=useState<'select'|'layers'|'background'|'text'|'shapes'|'stickers'|'colour'|null>('select');
  const [aspirationLayersOpen,setAspirationLayersOpen]=useState(true);
  const aspirationPalette=[{name:'Java',color:'#231815'},{name:'Walnut',color:'#4A2E27'},{name:'Sceptre Red',color:'#4D0E12'},{name:'Parchment',color:'#F5EFC6'},{name:'Cerulean',color:'#A5BCD6'},{name:'Muted Clay',color:'#B58B70'},{name:'Muted Sage',color:'#89917A'},{name:'Antique Sand',color:'#D6C6A5'}];
  // Keep this palette cohesive across aspiration text and background layers.
