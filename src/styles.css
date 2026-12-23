@@ -5109,3 +5109,15 @@ body,
 .aspiration-sticker-controls button{width:29px;height:29px;display:grid;place-items:center;border:1px solid #806448;background:#231815;color:#f5efc6;cursor:pointer}
 .aspiration-print-picker{width:100%;padding:8px;border:1px solid #806448;background:#4a2e27;color:#f5efc6;font:10px 'DM Mono',monospace}
 @media(max-width:700px){.aspiration-sticker-tray{grid-template-columns:repeat(4,minmax(0,1fr))}.aspiration-editor-panel{max-height:calc(100% - 70px)}}
+
+/* Print overlay sits above the colour panels and below editable text/stickers. */
+.aspiration-text-stage{isolation:isolate}
+.aspiration-text-stage:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.85}
+.aspiration-text-stage[data-print="gingham"]:before{background-image:linear-gradient(90deg,#4d0e1218 50%,transparent 50%),linear-gradient(#4d0e1218 50%,transparent 50%);background-size:18px 18px}
+.aspiration-text-stage[data-print="dots"]:before{background-image:radial-gradient(#4d0e1248 1.5px,transparent 1.7px);background-size:16px 16px}
+.aspiration-text-stage[data-print="stripes"]:before{background-image:repeating-linear-gradient(135deg,#4d0e121c 0 2px,transparent 2px 10px)}
+.aspiration-text-stage[data-print="grid"]:before{background-image:linear-gradient(#4d0e1218 1px,transparent 1px),linear-gradient(90deg,#4d0e1218 1px,transparent 1px);background-size:18px 18px}
+.aspiration-text-stage[data-print="waves"]:before{background-image:repeating-radial-gradient(ellipse at 50% 0%,transparent 0 9px,#4d0e1218 10px 11px,transparent 12px 20px)}
+.aspiration-bg-piece{z-index:0}
+.aspiration-text-piece{z-index:2}
+.aspiration-sticker-piece{z-index:7}
