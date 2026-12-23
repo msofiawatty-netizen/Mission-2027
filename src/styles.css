@@ -5497,3 +5497,24 @@ body,
 .aspiration-context-tools button:hover{background:#eee4d2!important}
 .aspiration-context-tools button.danger{color:#9b3029!important}
 @media(max-width:760px){.aspiration-context-tools{top:8px!important;right:8px!important;gap:2px!important;padding:5px!important}.aspiration-context-tools span{display:none}.aspiration-context-tools button{width:28px!important;height:28px!important}}
+
+/* Today: first screen = header + quest card only */
+.app .quest-priority-layout{min-height:calc(100svh - 170px);align-content:start}
+@media(max-width:700px){.app .quest-priority-layout{min-height:calc(100svh - 150px)}}
+
+/* Week/Year mastheads: full width again, but short — everything on one row */
+.app .wk-mast,.app .yr-mast{width:auto;min-width:0;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"copy stats badge";align-items:center;padding:14px 24px;gap:10px 28px}
+.app .wk-mast h1,.app .yr-mast h1{margin:4px 0 2px;font-size:clamp(30px,3.4vw,40px)}
+.app .wk-mast-copy p,.app .yr-mast-copy p{font-size:11.5px}
+.app .wk-mast .wk-stats,.app .yr-mast .yr-stats{display:flex;border-top:0;padding:0;justify-self:end}
+.app .yr-mast .yr-stats div:nth-child(3){padding-left:18px;border-left:1px solid rgba(245,239,198,.22)}
+.app .wk-burst{width:54px;height:54px}.app .wk-burst.wk-burst-seal .wx-seal{width:58px;height:58px}
+.app .yr-ring{width:68px;height:68px}.app .yr-ring b{font-size:20px}
+@media(max-width:900px){
+ .app .wk-mast,.app .yr-mast{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"copy badge" "stats stats";padding:14px 16px;gap:10px 14px}
+ .app .wk-mast .wk-stats,.app .yr-mast .yr-stats{justify-self:stretch;padding-top:10px;border-top:1px dashed rgba(245,239,198,.25);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .app .yr-mast .yr-stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+ .app .yr-mast .yr-stats div:nth-child(3){padding-left:0;border-left:0}
+ .app .wk-mast h1,.app .yr-mast h1{font-size:30px}
+}
+@media(max-width:700px){.app .quest-priority-layout .quest-wrap{min-height:calc(100svh - 160px);align-content:start}}
