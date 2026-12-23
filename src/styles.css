@@ -5196,3 +5196,17 @@ body,
 .aspiration-photo-object{opacity:1!important;filter:none!important;mix-blend-mode:normal!important;isolation:isolate;z-index:2!important;}
 .aspiration-photo-object::before,.aspiration-photo-object::after{content:none!important;display:none!important;}
 .aspiration-photo-object .aspiration-photo{opacity:1!important;filter:none!important;mix-blend-mode:normal!important;}
+
+
+/* Aspiration editor tools float in the open space to the postcard's right. */
+.aspiration-editor-dock{position:fixed;z-index:90;top:50%;right:max(18px,calc((100vw - 1080px)/2 - 66px));transform:translateY(-50%);display:flex;align-items:center;gap:12px;max-height:82dvh}
+.aspiration-icon-rail{display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid rgba(245,239,198,.22);border-radius:24px;background:#231815;box-shadow:0 8px 26px rgba(0,0,0,.28)}
+.aspiration-icon-rail button{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:14px;background:transparent;color:#F5EFC6;cursor:pointer}
+.aspiration-icon-rail button:hover,.aspiration-icon-rail button.active{background:#4D0E12;color:#F5EFC6}
+.aspiration-editor-dock .aspiration-editor-panel{position:relative;inset:auto;width:238px;max-height:82dvh;overflow:auto;box-sizing:border-box}
+@media(max-width:760px){
+ .aspiration-editor-dock{top:auto;right:10px;bottom:12px;transform:none;align-items:flex-end;flex-direction:row;max-height:70dvh}
+ .aspiration-icon-rail{flex-direction:row;gap:3px;padding:5px;border-radius:18px}
+ .aspiration-icon-rail button{width:36px;height:36px;border-radius:12px}
+ .aspiration-editor-dock .aspiration-editor-panel{position:absolute;right:0;bottom:calc(100% + 10px);width:min(270px,calc(100vw - 20px));max-height:48dvh}
+}
