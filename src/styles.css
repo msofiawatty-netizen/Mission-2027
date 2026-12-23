@@ -5560,3 +5560,24 @@ body,
 .xp-report-stats small{font-size:10px;letter-spacing:.12em;color:#4A2E27}
 .xp-report-stats b{font-family:Georgia,serif;font-size:22px;color:#231815}
 @media(max-width:620px){.xp-report-stats{grid-template-columns:1fr 1fr}.xp-report-stats>div:last-child:nth-child(odd){grid-column:1/-1}}
+
+
+.xp-finance-tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 16px;margin:0 0 8px;border-bottom:1px solid rgba(74,46,39,.18)}
+.xp-finance-tabs button{flex:0 0 auto;border:1px solid rgba(74,46,39,.22);border-radius:30px;padding:10px 16px;background:#F5EFC6;color:#4A2E27;font:inherit;font-size:12px;cursor:pointer}
+.xp-finance-tabs button.active{background:#4D0E12;color:#F5EFC6;border-color:#4D0E12}
+.xp-finance-overview,.xp-finance-panel{display:grid;gap:18px}
+.xp-finance-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.xp-finance-cards article{padding:18px;background:#F5EFC6;border:1px solid rgba(74,46,39,.2);border-radius:14px;display:flex;flex-direction:column;gap:7px}
+.xp-finance-cards small{font-size:10px;letter-spacing:.12em;color:#4A2E27}
+.xp-finance-cards b{font:26px Georgia,serif;color:#231815}
+.xp-finance-cards span{font-size:11px;color:#4A2E27}
+.xp-finance-form{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+.xp-finance-form input{flex:1 1 150px;min-width:0;border:1px solid rgba(74,46,39,.25);border-radius:8px;padding:11px;background:#fffaf0;color:#231815}
+.xp-finance-form button,.xp-finance-jump{border:0;border-radius:8px;padding:11px 16px;background:#4D0E12;color:#F5EFC6;font-weight:700;cursor:pointer}
+.xp-finance-goal{padding:16px;border:1px solid rgba(74,46,39,.18);border-radius:12px;margin:12px 0}
+.xp-finance-goal>div:first-child{display:flex;justify-content:space-between;gap:10px}
+.xp-finance-progress{height:8px;background:rgba(74,46,39,.15);border-radius:20px;margin:12px 0;overflow:hidden}
+.xp-finance-progress i{display:block;height:100%;background:#4D0E12}
+.xp-finance-goal label{display:flex;align-items:center;gap:8px;font-size:12px}
+.xp-finance-goal input{width:110px;padding:7px;border:1px solid rgba(74,46,39,.2);border-radius:6px}
+@media(max-width:700px){.xp-finance-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.xp-finance-form button{width:100%}}
