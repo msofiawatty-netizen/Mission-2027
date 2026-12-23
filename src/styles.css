@@ -5135,3 +5135,9 @@ body,
  .aspiration-card-actions{top:max(10px,env(safe-area-inset-top));left:10px;right:10px}
  .aspiration-editor-panel{position:fixed;top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:42dvh}
 }
+
+
+/* Detached Month Book-style floating controls for a selected aspiration sticker. */
+.aspiration-sticker-float{position:absolute;z-index:40;left:0;top:0;transform:translate(-50%,calc(-100% - 14px));display:flex;flex-wrap:nowrap;gap:2px;padding:4px;border-radius:999px;background:#231815;box-shadow:0 3px 10px rgba(0,0,0,.48);border:1px solid rgba(245,239,198,.28)}
+.aspiration-sticker-float button{flex:0 0 30px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:#F5EFC6}
+.aspiration-sticker-float button:hover{background:rgba(245,239,198,.18)}
