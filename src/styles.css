@@ -5649,8 +5649,12 @@ body,
     min-width: 0 !important;
     max-width: 845px !important;
     margin: 0 !important;
-    transform: none !important;
-    animation: none !important;
+    transform: translateX(0);
+    transition: transform .85s cubic-bezier(.2,.75,.2,1);
+    will-change: transform;
+  }
+  .app .quest-priority-layout.is-revealed .quest-wrap {
+    transform: translateX(-18px);
   }
   .app .quest-priority-layout .quest {
     width: 100% !important;
@@ -5672,10 +5676,17 @@ body,
     min-width: 0 !important;
     height: auto !important;
     margin: 0 !important;
-    opacity: 1 !important;
-    transform: none !important;
-    pointer-events: auto !important;
-    animation: none !important;
+    opacity: 0;
+    transform: translateX(-30px);
+    pointer-events: none;
+    transition: transform .85s cubic-bezier(.2,.75,.2,1), opacity .3s ease;
+    will-change: transform, opacity;
+  }
+  .app .quest-priority-layout.is-revealed .homepage-side-stack {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+    transition-delay: .05s, .2s;
   }
   .app .quest-priority-layout .priorities-paper {
     flex: none !important;
