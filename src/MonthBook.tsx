@@ -1,10 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, ImagePlus, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, ImagePlus, Minus, Palette, Plus, RotateCcw, RotateCw, StickyNote, Trash2, X } from 'lucide-react';
 import { safeSet } from './store';
+import { Clip, CutoutTitle, PAPERS, STICKERS, Sticker, paperFor, type StickerName } from './Scrap';
+import './MonthScrap.css';
 
 export type MonthEntry = { kind: string; content: string; image?: string };
 type Ev = { id: string; title: string; date: string };
 type XpEntry = { date: string; kind: string; category: string; amount: number };
+
+type Item = { id: string; type: 'sticker' | 'note'; name?: StickerName; text?: string; x: number; y: number; rot: number; s: number; tint?: number };
+type Scrap = { paper?: number; items: Item[] };
+const SCRAP_KEY = 'mission-month-scrap-v1';
+const NOTE_TINTS = ['#f7e7a0', '#f3c9bb', '#cfdcec', '#cfdcbd'];
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 type Props = {
   index: number;
@@ -61,6 +69,11 @@ export default function MonthBook(p: Props) {
   const [kind, setKind] = useState('memory');
   const [text, setText] = useState('');
   const [photo, setPhoto] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [sel, setSel] = useState<string | null>(null);
+  const [scrap, setScrap] = useState<Scrap>(() => { const a = read<Record<string, Scrap>>(SCRAP_KEY, {})[p.name]; return { paper: a?.paper, items: a?.items || [] }; });
+  const scrapRef = useRef(scrap);
+  const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
   const noteKey = 'mission-month-notes';
   const [note, setNote] = useState(() => read<Record<string, string>>(noteKey, {})[p.name] || '');
 
@@ -112,74 +125,137 @@ export default function MonthBook(p: Props) {
   const addMoment = () => { if (!text.trim() && !photo) return; p.onAdd({ kind, content: text.trim(), ...(photo ? { image: photo } : {}) }); setText(''); setPhoto(''); };
   const saveNote = (v: string) => { setNote(v); const all = read<Record<string, string>>(noteKey, {}); all[p.name] = v; safeSet(noteKey, JSON.stringify(all)); };
 
+  const commit = (next: Scrap) => { scrapRef.current = next; setScrap(next); const all = read<Record<string, Scrap>>(SCRAP_KEY, {}); all[p.name] = next; safeSet(SCRAP_KEY, JSON.stringify(all)); };
+  const addItem = (it: Partial<Item>) => { const id = crypto.randomUUID(); commit({ ...scrap, items: [...scrap.items, { id, type: 'sticker', x: 26 + Math.random() * 34, y: 18 + Math.random() * 38, rot: Math.round((Math.random() - 0.5) * 30), s: 1, ...it } as Item] }); setSel(id); };
+  const patch = (id: string, f: (i: Item) => Item) => commit({ ...scrap, items: scrap.items.map(i => (i.id === id ? f(i) : i)) });
+  const paperIdx = scrap.paper ?? p.index;
+  const grab = (e: React.PointerEvent<HTMLDivElement>, it: Item) => {
+    const t = e.target as HTMLElement;
+    setSel(it.id);
+    if (t.tagName === 'TEXTAREA' || t.closest('.sb-ctl')) return;
+    const r = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
+    drag.current = { id: it.id, dx: ((e.clientX - r.left) / r.width) * 100 - it.x, dy: ((e.clientY - r.top) / r.height) * 100 - it.y };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const moveItem = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current; if (!d) return;
+    const r = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
+    const x = clamp(((e.clientX - r.left) / r.width) * 100 - d.dx, -4, 86), y = clamp(((e.clientY - r.top) / r.height) * 100 - d.dy, -4, 84);
+    const next = { ...scrapRef.current, items: scrapRef.current.items.map(i => (i.id === d.id ? { ...i, x, y } : i)) };
+    scrapRef.current = next; setScrap(next);
+  };
+  const dropItem = () => { if (drag.current) { drag.current = null; commit(scrapRef.current); } };
+
   const cover = (
     <div className="mb-cover" style={{ '--c': p.colour } as React.CSSProperties}>
       <span className="mb-cover-frame" /><small>MISSION 2027</small><b>{p.name}</b><i className="mb-rule" /><small>VOLUME {mm}</small><span className="mb-star">✦</span>
     </div>
   );
 
+  const paperCss = paperFor(p.index).css;
+  const tilt = (i: number) => [-3, 2.5, -1.5, 3.5, -2.5, 1.5][i % 6];
   const pages: React.ReactNode[] = [
     /* 0: title (left) */
-    <div className="mb-pg mb-title" key="p0">
-      <small>CHAPTER {mm}</small>
-      <h2>{p.name}</h2>
-      <i className="mb-rule dark" />
-      <p>{firstDay} — {lastDay} {YEAR}</p>
-      <p className="mb-hand">A month of small moments, written down so they stay.</p>
-      <span className="mb-star dark">✦</span>
-    </div>,
-    /* 1: at a glance (right) */
-    <div className="mb-pg" key="p1">
-      <small>AT A GLANCE</small>
-      <h3>How the month went</h3>
-      <div className="mb-nums">
+    <div className="mb-pg sb-page sb-title" key="p0">
+      <div className="sb-paper big" style={{ background: paperCss }}>
+        <i className="sb-tape a" /><i className="sb-tape b" />
+        <div className="sb-card">
+          <small>CHAPTER {mm} · {YEAR}</small>
+          <CutoutTitle text={p.name} />
+          <p className="mb-hand">{firstDay} — {lastDay}</p>
+        </div>
+        <span className="sb-stk s1"><Sticker name="flower" size={58} /></span>
+        <span className="sb-stk s2"><Sticker name={['star', 'heart', 'sun', 'bow'][p.index % 4] as StickerName} size={50} /></span>
+      </div>
+      <div className="sb-ticket" aria-label="Month at a glance">
         <div><b>{info.days.size}<em>/{nDays}</em></b><span>days showed up</span></div>
         <div><b>{info.xp}</b><span>XP earned</span></div>
-        <div><b>{p.entries.length}</b><span>moments saved</span></div>
-      </div>
-      <div className="mb-cal" aria-label={`${p.name} days`}>
-        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className="mb-cal-h">{d}</span>)}
-        {Array.from({ length: lead }, (_, i) => <i key={'b' + i} />)}
-        {Array.from({ length: nDays }, (_, i) => <i key={i} className={info.days.has(i + 1) ? 'on' : ''} title={`${i + 1} ${p.name}`}>{i + 1}</i>)}
+        <div><b>{p.entries.length}</b><span>moments</span></div>
       </div>
     </div>,
-    /* 2: calendar + time (left) */
-    <div className="mb-pg" key="p2">
-      <small>ON THE CALENDAR</small>
-      <h3>Dates this month</h3>
-      {evs.length ? <ul className="mb-evs">{evs.map(e => <li key={e.id}><b>{Number(e.date.slice(8))}</b><span>{e.title}</span></li>)}</ul> : <p className="mb-hand mb-faint">Nothing on the calendar yet.</p>}
-      <small className="mb-gap">WHERE THE TIME WENT</small>
-      {info.cats.length ? <ul className="mb-bars">{info.cats.map(([c, m]) => <li key={c}><span>{c}</span><i><em style={{ width: `${(m / info.maxMin) * 100}%`, background: catColor[c] || '#8c7b6e' }} /></i><b>{hours(m)}</b></li>)}</ul> : <p className="mb-hand mb-faint">Log time on the XP page and it will appear here.</p>}
+    /* 1: calendar (right) */
+    <div className="mb-pg sb-page" key="p1">
+      <div className="sb-calcard" style={{ transform: 'rotate(-.8deg)' }}>
+        <Clip />
+        <header><b>{p.name.toLowerCase()}</b><span>{YEAR}</span></header>
+        <div className="sb-cal" aria-label={`${p.name} days`}>
+          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <em key={i} className="sb-cal-h">{d}</em>)}
+          {Array.from({ length: lead }, (_, i) => <i key={'b' + i} />)}
+          {Array.from({ length: nDays }, (_, i) => { const d = i + 1; const on = info.days.has(d); const ev = evs.some(e => Number(e.date.slice(8)) === d); return <i key={d} className={`${on ? 'on' : ''} ${ev ? 'ev' : ''}`} title={`${d} ${p.name}`}>{d}</i>; })}
+        </div>
+        <footer><span><i className="on" />showed up</span><span><i className="ev" />a date</span></footer>
+      </div>
+      <p className="sb-type"><mark>{prompt}</mark></p>
+      <span className="sb-stk s3"><Sticker name="leaf" size={56} /></span>
+    </div>,
+    /* 2: dates + time (left) */
+    <div className="mb-pg sb-page" key="p2">
+      <span className="sb-label" style={{ background: 'repeating-linear-gradient(45deg,#D9694F 0 7px,#e48a72 7px 14px)' }}>ON THE CALENDAR</span>
+      {evs.length ? <ul className="sb-tickets">{evs.map((e, i) => <li key={e.id} style={{ transform: `rotate(${tilt(i)}deg)` }}><b>{Number(e.date.slice(8))}</b><span>{e.title}<em>{new Date(e.date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long' })}</em></span></li>)}</ul> : <p className="mb-hand mb-faint">Nothing on the calendar yet.</p>}
+      <span className="sb-label" style={{ background: 'repeating-linear-gradient(45deg,#7f9ec2 0 7px,#A5BCD6 7px 14px)' }}>WHERE THE TIME WENT</span>
+      {info.cats.length ? <ul className="sb-washi-bars">{info.cats.map(([c, m]) => <li key={c}><span>{c}</span><i><em style={{ width: `${(m / info.maxMin) * 100}%`, background: `repeating-linear-gradient(45deg,${catColor[c] || '#8c7b6e'} 0 6px,rgba(255,255,255,.28) 6px 12px)` }} /></i><b>{hours(m)}</b></li>)}</ul> : <p className="mb-hand mb-faint">Log time on the XP page and it will appear here.</p>}
     </div>,
     /* 3: moments (right) */
-    <div className="mb-pg" key="p3">
-      <small>MOMENTS</small>
-      <h3>Written in</h3>
-      {p.entries.length ? <div className="mb-moments">{p.entries.map((e, i) => (
-        <article key={i} className={`k-${e.kind}`}>
-          {e.image && <img src={e.image} alt="" />}
-          {e.content && <p>{e.content}</p>}
-          <footer><span>{(kinds[e.kind] || e.kind).toUpperCase()}</span><button aria-label="Remove this moment" onClick={() => p.onRemove(i)}><X size={12} /></button></footer>
-        </article>
-      ))}</div> : <p className="mb-hand mb-faint">No moments yet. Turn the page to add the first one.</p>}
+    <div className="mb-pg sb-page" key="p3">
+      <span className="sb-label" style={{ background: 'repeating-linear-gradient(45deg,#9DB38A 0 7px,#b3c6a3 7px 14px)' }}>MOMENTS</span>
+      <div className="sb-moments">
+        {p.entries.map((e, i) => (
+          <article key={i} className={`sb-polaroid k-${e.kind}`} style={{ transform: `rotate(${tilt(i)}deg)` }}>
+            <i className="sb-tape pol" />
+            {e.image ? <img src={e.image} alt="" /> : <div className="sb-slip">{e.kind === 'quote' ? <mark>{e.content}</mark> : <p>{e.content}</p>}</div>}
+            {e.image && e.content && <p className="sb-cap">{e.content}</p>}
+            <footer><span>{(kinds[e.kind] || e.kind).toLowerCase()}</span><button aria-label="Remove this moment" onClick={() => p.onRemove(i)}><X size={12} /></button></footer>
+          </article>
+        ))}
+        {adding ? (
+          <div className="sb-form">
+            <select aria-label="Kind of moment" value={kind} onChange={e => setKind(e.target.value)}>{Object.entries(kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+            <textarea value={text} onChange={e => setText(e.target.value)} placeholder="Write it in your own words…" />
+            <div>
+              <label className="sb-photo"><ImagePlus size={14} /> {photo ? 'Photo added' : 'Add photo'}<input type="file" accept="image/*" onChange={async e => { const f = e.target.files?.[0]; if (f) setPhoto(await shrink(f)); e.target.value = ''; }} /></label>
+              <button className="sb-go" onClick={() => { addMoment(); setAdding(false); }} disabled={!text.trim() && !photo}>Stick it in</button>
+              <button className="sb-x" onClick={() => { setAdding(false); setText(''); setPhoto(''); }}>Cancel</button>
+            </div>
+          </div>
+        ) : (
+          <button className="sb-polaroid sb-add" style={{ transform: `rotate(${tilt(p.entries.length)}deg)` }} onClick={() => setAdding(true)}><span><Plus size={26} /></span><b>add a moment</b></button>
+        )}
+      </div>
     </div>,
-    /* 4: add (left) */
-    <div className="mb-pg" key="p4">
-      <small>ADD TO THIS MONTH</small>
-      <h3>Write a moment in</h3>
-      <label className="mb-field">KIND<select value={kind} onChange={e => setKind(e.target.value)}>{Object.entries(kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-      <textarea className="mb-hand-area" value={text} onChange={e => setText(e.target.value)} placeholder="Add your own words…" />
-      <div className="mb-add-row">
-        <label className="mb-photo"><ImagePlus size={15} /> {photo ? 'Photo added' : 'Add photo'}<input type="file" accept="image/*" onChange={async e => { const f = e.target.files?.[0]; if (f) setPhoto(await shrink(f)); e.target.value = ''; }} /></label>
-        <button className="mb-ink" onClick={addMoment} disabled={!text.trim() && !photo}>Write it in</button>
+    /* 4: scrapbook page (left) */
+    <div className="mb-pg sb-page sb-canvas-pg" key="p4" style={{ background: PAPERS[paperIdx % PAPERS.length].css }}>
+      <div className="sb-canvas" onPointerDown={e => { if (e.target === e.currentTarget) setSel(null); }}>
+        {!scrap.items.length && <p className="sb-empty">Your page.<br />Stick things here.</p>}
+        {scrap.items.map(it => (
+          <div key={it.id} className={`sb-item ${it.type} ${sel === it.id ? 'sel' : ''}`} style={{ left: it.x + '%', top: it.y + '%', transform: `rotate(${it.rot}deg) scale(${it.s})`, zIndex: sel === it.id ? 9 : 1 }}
+            onPointerDown={e => grab(e, it)} onPointerMove={moveItem} onPointerUp={dropItem} onPointerCancel={dropItem}>
+            {it.type === 'sticker' ? <Sticker name={it.name as StickerName} size={64} /> : <div className="sb-sticky" style={{ background: NOTE_TINTS[(it.tint || 0) % NOTE_TINTS.length] }}><i className="sb-tape pol" /><textarea aria-label="Sticky note" value={it.text || ''} placeholder="write…" onChange={e => patch(it.id, i => ({ ...i, text: e.target.value }))} /></div>}
+          </div>
+        ))}
+        {scrap.items.some(i => i.id === sel) && (
+          <div className="sb-ctl" onPointerDown={e => e.stopPropagation()}>
+            <button aria-label="Turn left" onClick={() => patch(sel!, i => ({ ...i, rot: i.rot - 15 }))}><RotateCcw size={13} /></button>
+            <button aria-label="Turn right" onClick={() => patch(sel!, i => ({ ...i, rot: i.rot + 15 }))}><RotateCw size={13} /></button>
+            <button aria-label="Smaller" onClick={() => patch(sel!, i => ({ ...i, s: clamp(i.s - 0.15, 0.5, 2.4) }))}><Minus size={13} /></button>
+            <button aria-label="Bigger" onClick={() => patch(sel!, i => ({ ...i, s: clamp(i.s + 0.15, 0.5, 2.4) }))}><Plus size={13} /></button>
+            <button aria-label="Remove" onClick={() => { commit({ ...scrap, items: scrap.items.filter(x => x.id !== sel) }); setSel(null); }}><Trash2 size={13} /></button>
+          </div>
+        )}
+      </div>
+      <div className="sb-tray" role="toolbar" aria-label="Scrapbook tools">
+        {STICKERS.map(n => <button key={n} aria-label={`Add ${n} sticker`} onClick={() => addItem({ type: 'sticker', name: n })}><Sticker name={n} size={26} /></button>)}
+        <i />
+        <button aria-label="Add a sticky note" title="Sticky note" onClick={() => addItem({ type: 'note', text: '', tint: scrap.items.length })}><StickyNote size={18} /></button>
+        <button aria-label="Change paper" title={`Paper: ${PAPERS[paperIdx % PAPERS.length].name}`} onClick={() => commit({ ...scrap, paper: (paperIdx + 1) % PAPERS.length })}><Palette size={18} /></button>
       </div>
     </div>,
     /* 5: note (right) */
-    <div className="mb-pg" key="p5">
+    <div className="mb-pg sb-page sb-notepg" key="p5">
+      <i className="sb-tape n" />
       <small>A NOTE TO THIS MONTH</small>
-      <h3>{prompt}</h3>
+      <h3 className="mb-hand-title">{prompt}</h3>
       <textarea className="mb-hand-area tall" value={note} onChange={e => saveNote(e.target.value)} placeholder="Write here. It saves as you go." />
-      <span className="mb-star dark">✦</span>
+      <span className="sb-stk s4"><Sticker name={['heart', 'sun', 'star', 'bow'][(p.index + 2) % 4] as StickerName} size={46} /></span>
     </div>,
   ];
   const L = (s: number) => pages[s * 2];
