@@ -1,176 +1,158 @@
-import { useMemo, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
 import { LEVEL_XP } from './levels';
+import { safeSet } from './store';
 
 type Ev = { id: string; title: string; date: string };
-type Entry = { date: string; kind: string; category: string; amount: number };
-
+type Entry = { date: string; kind?: string; category?: string; amount?: number; minutes?: number; status?: string };
 type Props = {
-  xp: number;
-  level: number;
-  levels: string[];
-  photoCount: number;
-  importantEvents: Ev[];
-  eventCountdown: (date: string) => string;
-  onSaveEvent: (e: Ev) => void;
-  onDeleteEvent: (id: string) => void;
-  goToday: () => void;
+  xp: number; level: number; levels: string[]; photoCount: number; importantEvents: Ev[];
+  eventCountdown: (date: string) => string; onSaveEvent: (e: Ev) => void;
+  onDeleteEvent: (id: string) => void; goToday: () => void;
 };
-
+type ViewKey = 'mood'|'sleep'|'study'|'workouts'|'skills'|'languages'|'lifestyle';
 const YEAR = 2027;
-const xpRate: Record<string, number> = { Study: 10, Reading: 5, 'Skill practice': 8, Movement: 5, 'Creative time': 6, Rest: 2, 'Screen time': 0, Other: 2 };
-const areas = [
-  { name: 'Study', color: '#A5BCD6' },
-  { name: 'Reading', color: '#E3B04B' },
-  { name: 'Skill practice', color: '#D9694F' },
-  { name: 'Movement', color: '#9DB38A' },
-  { name: 'Creative time', color: '#F5EFC6' },
-  { name: 'Rest', color: '#c9a7b0' },
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const shortMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const views: {id:ViewKey;label:string;description:string}[] = [
+ {id:'mood',label:'Mood',description:'Mood records from Digital Wellbeing'},
+ {id:'sleep',label:'Sleep',description:'Sleep records from Digital Wellbeing'},
+ {id:'study',label:'Study',description:'Study sessions from Nerd Alert!'},
+ {id:'workouts',label:'Workouts',description:'Completed activity records from Get Stronger'},
+ {id:'skills',label:'Skills',description:'Practice records from Skilled Up'},
+ {id:'languages',label:'Languages',description:'Language practice records'},
+ {id:'lifestyle',label:'Lifestyle',description:'Hobbies and discoveries'},
 ];
-const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const palette = {cream:'#F5EFC6',red:'#4D0E12',blue:'#A5BCD6',soil:'#4A2E27',brown:'#231815'};
+const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const read = <T,>(k:string,fallback:T):T => { try { return JSON.parse(localStorage.getItem(k)||'null') ?? fallback; } catch { return fallback; } };
+const daysInMonth = (m:number) => new Date(YEAR,m+1,0).getDate();
+const polar = (cx:number,cy:number,r:number,a:number) => ({x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)});
+const segmentPath = (cx:number,cy:number,r1:number,r2:number,start:number,end:number) => {
+ const a=polar(cx,cy,r2,start), b=polar(cx,cy,r2,end), c=polar(cx,cy,r1,end), d=polar(cx,cy,r1,start);
+ const large=end-start>Math.PI?1:0;
+ return `M ${a.x} ${a.y} A ${r2} ${r2} 0 ${large} 1 ${b.x} ${b.y} L ${c.x} ${c.y} A ${r1} ${r1} 0 ${large} 0 ${d.x} ${d.y} Z`;
+};
+function readYearData(view:ViewKey) {
+ const dates = new Set<string>();
+ const totals:Record<string,number> = {};
+ const add=(date:string,amount=1)=>{if(!date||!date.startsWith(String(YEAR)))return;dates.add(date);totals[date]=(totals[date]||0)+amount;};
+ if(view==='study') {
+  const study=read<{sessions?:{date:string;minutes:number}[]}>('mission-nerd-alert-v1',{});
+  (study.sessions||[]).forEach(s=>add(s.date,s.minutes||0));
+ } else if(view==='workouts'||view==='skills'||view==='languages'||view==='lifestyle') {
+  const storeKey:Record<string,string>={workouts:'mission-hub-fitness',skills:'mission-hub-skills',languages:'mission-hub-languages',lifestyle:'mission-hub-discoveries'};
+  const data=read<Entry[]>(storeKey[view],[]);
+  data.forEach(e=>{
+   const completed=view==='workouts' ? (!e.status||e.status==='Completed') : view==='lifestyle' ? ['Finished','Keep this','In progress'].includes(e.status||'') : true;
+   if(completed)add(e.date,e.minutes||1);
+  });
+ } else if(view==='mood') {
+  const mood=read<{date?:string;entries?:{date:string}[]}>('mission-wellbeing-mood-v1',{});
+  (mood.entries||[]).forEach(e=>add(e.date));
+  if(mood.date)add(mood.date);
+ } else if(view==='sleep') {
+  const sleep=read<{date?:string;entries?:{date:string;minutes?:number}[]}>('mission-wellbeing-sleep-v1',{});
+  (sleep.entries||[]).forEach(e=>add(e.date,e.minutes||1));
+  if(sleep.date)add(sleep.date);
+ }
+ return {dates,totals};
+}
+export default function YearView(p:Props) {
+ const now=new Date(), todayKey=key(now), start=new Date(YEAR,0,1), end=new Date(YEAR+1,0,1);
+ const totalDays=Math.round((end.getTime()-start.getTime())/86400000);
+ const rawDay=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()-start.getTime())/86400000)+1;
+ const before=rawDay<1, after=rawDay>totalDays, dayNo=Math.min(totalDays,Math.max(0,rawDay));
+ const pct=after?100:before?0:Math.round(dayNo/totalDays*100);
+ const daysToStart=Math.ceil((start.getTime()-new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime())/86400000);
+ const [selected,setSelected]=useState(before?`${YEAR}-01-01`:after?`${YEAR}-12-31`:todayKey);
+ const [editing,setEditing]=useState<Ev|null>(null);
+ const [view,setView]=useState<ViewKey>('mood');
+ const [feelingDraft,setFeelingDraft]=useState('');
+ const [feelings,setFeelings]=useState<string[]>(()=>read('mission-year-feels-2027',[]));
+ const datesRef=useRef<HTMLElement|null>(null);
+ useEffect(()=>{safeSet('mission-year-feels-2027',JSON.stringify(feelings));},[feelings]);
+ const data=useMemo(()=>readYearData(view),[view,selected,feelings]);
+ const selectedView=views.find(v=>v.id===view)!;
+ const count=data.dates.size;
+ const totalAmount=Object.values(data.totals).reduce((n,v)=>n+v,0);
+ const upcoming=p.importantEvents.filter(e=>e.date>=todayKey).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+ const evByDay=new Set(p.importantEvents.map(e=>e.date));
+ const openEditor=(ev?:Ev)=>{setEditing(ev?{...ev}:{id:crypto.randomUUID(),title:'',date:''});setTimeout(()=>datesRef.current?.scrollIntoView({behavior:'smooth',block:'center'}),30);};
+ const selDate=new Date(selected+'T00:00:00');
+ const selEvents=p.importantEvents.filter(e=>e.date===selected);
+ const monthTotal=Array.from({length:12},(_,m)=>Array.from({length:daysInMonth(m)},(_,i)=>data.dates.has(key(new Date(YEAR,m,i+1)))).filter(Boolean).length);
+ const legendLabel=view==='mood'?'Recorded mood':view==='sleep'?'Sleep recorded':view==='study'?'Study session logged':view==='workouts'?'Completed activity':view==='skills'?'Practice logged':view==='languages'?'Language practice logged':'Discovery recorded';
+ const viewColor=view==='mood'?'#A5BCD6':view==='sleep'?'#A5BCD6':view==='study'?'#4D0E12':view==='workouts'?'#9DB38A':view==='skills'?'#B58B70':view==='languages'?'#A5BCD6':'#D6C6A5';
+ const addFeeling=()=>{const value=feelingDraft.trim();if(!value)return;setFeelings(v=>[...v,value]);setFeelingDraft('');};
+ return <section className="yr">
+  <header className="yr-mast">
+   <div className="yr-mast-copy"><span className="wk-eyebrow">MISSION CONTROL · {YEAR}</span><h1>{YEAR}</h1><p>A year in the making.</p></div>
+   <div className="yr-ring" role="img" aria-label={before?`${daysToStart} days until ${YEAR} begins`:`${pct} percent of ${YEAR} passed`}>
+    <svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="52" className="yr-ring-bg"/><circle cx="65" cy="65" r="52" className="yr-ring-fg" strokeDasharray={2*Math.PI*52} strokeDashoffset={2*Math.PI*52*(1-pct/100)} transform="rotate(-90 65 65)"/></svg>
+    <div><b>{before?daysToStart:pct+'%'}</b><span>{before?'DAYS TO GO':'LIVED'}</span></div>
+   </div>
+   <p className="yr-ring-cap">{before?<>Day one is 1 Jan {YEAR}.<br/>Plenty of time to get ready.</>:after?<>All {totalDays} days<br/>are in the books.</>:<>Day {dayNo} of {totalDays}.<br/>{totalDays-dayNo} days left.</>}</p>
+   <dl className="wk-stats yr-stats"><div><dt>Total XP</dt><dd>{p.xp.toLocaleString('en-IN')}</dd></div><div><dt>Level {p.level}</dt><dd className="yr-lvl">{p.levels[p.level-1]}</dd></div><div><dt>Days showed up</dt><dd>{count}<small>/{totalDays}</small></dd></div><div><dt>Vision photos</dt><dd>{p.photoCount}</dd></div></dl>
+  </header>
 
-const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const read = <T,>(k: string, fallback: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; } };
-const hours = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`);
+  <section className="yr-feels">
+   <div className="yr-feels-copy"><span className="wk-eyebrow">A FEW WORDS FOR THE YEAR</span><h2>How 2027 Feels</h2><p>Little words for a whole year.</p></div>
+   <form className="yr-feels-form" onSubmit={e=>{e.preventDefault();addFeeling();}}>
+    <input aria-label="Add a word or feeling" value={feelingDraft} onChange={e=>setFeelingDraft(e.target.value)} placeholder=""/>
+    <button type="submit" disabled={!feelingDraft.trim()}>ADD</button>
+   </form>
+   <div className="yr-feels-words">{feelings.map((word,i)=><span key={i}>{word}<button type="button" aria-label={`Remove ${word}`} onClick={()=>setFeelings(v=>v.filter((_,j)=>j!==i))}><Trash2 size={12}/></button></span>)}</div>
+  </section>
 
-export default function YearView(p: Props) {
-  const now = new Date();
-  const todayKey = key(now);
-  const start = new Date(YEAR, 0, 1);
-  const end = new Date(YEAR + 1, 0, 1);
-  const totalDays = Math.round((end.getTime() - start.getTime()) / 86400000);
-  const rawDay = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - start.getTime()) / 86400000) + 1;
-  const before = rawDay < 1;
-  const after = rawDay > totalDays;
-  const dayNo = Math.min(totalDays, Math.max(0, rawDay));
-  const pct = after ? 100 : before ? 0 : Math.round((dayNo / totalDays) * 100);
-  const daysToStart = Math.ceil((start.getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000);
+  <section className="yr-at-glance">
+   <div className="yr-glance-head"><div><span className="wk-eyebrow">THE YEAR, IN PATTERNS</span><h2>All Year at a Glance</h2><p>{selectedView.description}</p></div>
+    <div className="yr-view-tabs" role="tablist" aria-label="Yearly data views">{views.map(v=><button key={v.id} type="button" role="tab" aria-selected={view===v.id} className={view===v.id?'active':''} onClick={()=>setView(v.id)}>{v.label}</button>)}</div>
+   </div>
+   <div className="yr-glance-body">
+    <div className="yr-radial-wrap">
+     <svg className="yr-radial" viewBox="0 0 340 340" role="img" aria-label={`2027 circular year tracker, ${selectedView.label}, ${count} recorded days`}>
+      {Array.from({length:12},(_,m)=>{
+       const n=daysInMonth(m), outer=150-m*7.1, inner=outer-5.8;
+       return <g key={m}>
+        {Array.from({length:n},(_,i)=>{
+         const gap=.012, a0=-Math.PI/2+(i/n)*Math.PI*2+gap, a1=-Math.PI/2+((i+1)/n)*Math.PI*2-gap;
+         const date=key(new Date(YEAR,m,i+1)), active=data.dates.has(date);
+         return <path key={date} d={segmentPath(170,170,inner,outer,a0,a1)} fill={active?viewColor:'rgba(74,46,39,.12)'} stroke="rgba(74,46,39,.32)" strokeWidth=".45" className={date===selected?'yr-segment-selected':''} onClick={()=>setSelected(date)} role="button" tabIndex={0} aria-label={`${months[m]} ${i+1}: ${active?legendLabel:'No record'}`} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelected(date)}}}/>;
+        })}
+       </g>;
+      })}
+      {shortMonths.map((m,i)=><text key={m} x="170" y={88+i*10.2} textAnchor="middle" className="yr-radial-month">{m}</text>)}
+      <text x="170" y="218" textAnchor="middle" className="yr-radial-year">{YEAR}</text>
+      {Array.from({length:31},(_,i)=>{const a=-Math.PI/2+(i/31)*Math.PI*2;const pt=polar(170,170,158,a);return <text key={i} x={pt.x} y={pt.y} textAnchor="middle" dominantBaseline="middle" className="yr-radial-day">{i+1}</text>;})}
+     </svg>
+    </div>
+    <aside className="yr-glance-index">
+     <span className="wk-eyebrow">COLOUR INDEX</span>
+     <div className="yr-index-row"><i style={{background:viewColor}}/><span>{legendLabel}</span></div>
+     <div className="yr-index-row"><i className="yr-index-empty"/><span>No record</span></div>
+     <div className="yr-index-note"><b>{count}</b><span>days with records</span></div>
+     <div className="yr-index-note"><b>{totalAmount?view==='study'?Math.round(totalAmount/60)+'h '+totalAmount%60+'m':totalAmount:'—'}</b><span>{view==='study'?'study time':view==='workouts'?'activity records':view==='skills'?'practice records':view==='languages'?'language records':view==='lifestyle'?'discoveries':'recorded entries'}</span></div>
+     <p className="yr-index-help">Select a day segment to inspect its date. The same ring layout is used for every view.</p>
+    </aside>
+   </div>
+   <div className="yr-month-counts">{months.map((m,i)=><div key={m}><span>{m.slice(0,3)}</span><b>{monthTotal[i]}</b></div>)}</div>
+   <div className="yr-selected-day"><div><span className="wk-eyebrow">{selDate.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><b>{data.dates.has(selected)?legendLabel:'No record logged for this day'}</b></div><div>{selEvents.map(e=><span key={e.id} className="yr-event-chip">{e.title}</span>)}</div></div>
+  </section>
 
-  const [selected, setSelected] = useState(before ? `${YEAR}-01-01` : after ? `${YEAR}-12-31` : todayKey);
-  const [editing, setEditing] = useState<Ev | null>(null);
-  const datesRef = useRef<HTMLElement | null>(null);
-
-  const claimLog = read<Record<string, boolean>>('mission-claim-log', {});
-  const entries = read<Entry[]>('mission-xp-expenses-v1', []).filter(e => e.kind === 'time' && e.date.startsWith(String(YEAR)));
-
-  const perDay = useMemo(() => {
-    const m: Record<string, { showed: boolean; xp: number; cats: string[] }> = {};
-    Object.keys(claimLog).filter(k => k.startsWith(String(YEAR)) && claimLog[k]).forEach(k => { m[k] = { showed: true, xp: 10, cats: [] }; });
-    entries.forEach(e => {
-      const d = m[e.date] || (m[e.date] = { showed: true, xp: 0, cats: [] });
-      d.showed = true; d.xp += Math.floor(e.amount / 30) * (xpRate[e.category] || 2);
-      if (e.category !== 'Screen time' && !d.cats.includes(e.category)) d.cats.push(e.category);
-    });
-    return m;
-  }, [claimLog, entries]);
-  const showedDays = Object.keys(perDay).length;
-
-  const mins: Record<string, number> = {};
-  entries.forEach(e => { if (e.category !== 'Screen time') mins[e.category] = (mins[e.category] || 0) + e.amount; });
-  const maxMin = Math.max(0, ...areas.map(a => mins[a.name] || 0));
-
-  const upcoming = p.importantEvents.filter(e => e.date >= todayKey).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
-  const evByDay = new Set(p.importantEvents.map(e => e.date));
-  const openEditor = (ev?: Ev) => { setEditing(ev ? { ...ev } : { id: crypto.randomUUID(), title: '', date: '' }); setTimeout(() => datesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30); };
-
-  const selDate = new Date(selected + 'T00:00:00');
-  const sel = perDay[selected];
-  const selEvents = p.importantEvents.filter(e => e.date === selected);
-  const R = 52, C = 2 * Math.PI * R;
-
-  return (
-    <section className="yr">
-      <header className="yr-mast">
-        <div className="yr-mast-copy">
-          <span className="wk-eyebrow">MISSION CONTROL · {YEAR}</span>
-          <h1>{YEAR}</h1>
-          <p>A year in the making.</p>
-        </div>
-        <div className="yr-ring" role="img" aria-label={before ? `${daysToStart} days until ${YEAR} begins` : `${pct} percent of ${YEAR} passed`}>
-          <svg viewBox="0 0 130 130"><circle cx="65" cy="65" r={R} className="yr-ring-bg" /><circle cx="65" cy="65" r={R} className="yr-ring-fg" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} transform="rotate(-90 65 65)" /></svg>
-          <div><b>{before ? daysToStart : pct + '%'}</b><span>{before ? (daysToStart === 1 ? 'DAY TO GO' : 'DAYS TO GO') : 'LIVED'}</span></div>
-        </div>
-        <p className="yr-ring-cap">{before ? <>Day one is 1 Jan {YEAR}.<br />Plenty of time to get ready.</> : after ? <>All {totalDays} days<br />are in the books.</> : <>Day {dayNo} of {totalDays}.<br />{totalDays - dayNo} days left.</>}</p>
-        <dl className="wk-stats yr-stats">
-          <div><dt>Total XP</dt><dd>{p.xp.toLocaleString('en-IN')}</dd></div>
-          <div><dt>Level {p.level}</dt><dd className="yr-lvl">{p.levels[p.level - 1]}</dd></div>
-          <div><dt>Days showed up</dt><dd>{showedDays}<small>/{totalDays}</small></dd></div>
-          <div><dt>Vision photos</dt><dd>{p.photoCount}</dd></div>
-        </dl>
-      </header>
-
-      <section className="yr-cal" aria-label="Every day of the year">
-        <div className="wk-section-head"><span className="wk-eyebrow">EVERY DAY OF {YEAR}</span><span className="wk-hint">Tap any day.</span></div>
-        <ul className="yr-legend" aria-label="How to read the calendar"><li><i className="yr-dot on" />You showed up</li><li><i className="yr-dot ev" />A date on your calendar</li><li><i className="yr-dot today" />Today</li><li><i className="yr-dot" />Not logged, and that's fine</li></ul>
-        <div className="yr-months">
-          {months.map((name, m) => {
-            const lead = (new Date(YEAR, m, 1).getDay() + 6) % 7;
-            const n = new Date(YEAR, m + 1, 0).getDate();
-            const count = Array.from({ length: n }, (_, i) => perDay[key(new Date(YEAR, m, i + 1))]).filter(Boolean).length;
-            return (
-              <div className="yr-month" key={name}>
-                <h3>{name}<small>{count || ''}</small></h3>
-                <div className="yr-grid">
-                  {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <b key={'h' + i} className="yr-wd" aria-hidden="true">{d}</b>)}
-                  {Array.from({ length: lead }, (_, i) => <i key={'b' + i} className="yr-blank" />)}
-                  {Array.from({ length: n }, (_, i) => {
-                    const k = key(new Date(YEAR, m, i + 1));
-                    return <button key={k} aria-label={new Date(YEAR, m, i + 1).toDateString()} onClick={() => setSelected(k)} className={`yr-dot ${perDay[k] ? 'on' : ''} ${k === todayKey ? 'today' : ''} ${evByDay.has(k) ? 'ev' : ''} ${k === selected ? 'sel' : ''}`} />;
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <div className="wk-day-detail yr-detail">
-          <div><span className="wk-eyebrow">{selDate.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span><h3>{sel ? 'You showed up.' : selected > todayKey ? 'Still to come.' : 'A quiet day.'}</h3></div>
-          <div className="wk-day-items">
-            {selEvents.map(e => <button key={e.id} onClick={() => openEditor(e)}><b>{e.title}</b><span>{p.eventCountdown(e.date)}</span></button>)}
-            {sel?.cats.map(c => <span key={c} className="wk-chip"><i style={{ background: areas.find(a => a.name === c)?.color || '#b9aaa0' }} />{c}</span>)}
-            {sel && <span className="wk-chip">{sel.xp} XP</span>}
-          </div>
-        </div>
-      </section>
-
-      <div className="yr-lower">
-        <section className="yr-flower">
-          <span className="weekly-eyebrow">THE WHOLE PICTURE</span>
-          <h2>Where your time goes.</h2>
-          <p className="wk-explain">Each petal is an area of life. Dotted = full size, colour = time you have logged this year. It fills as you log time on XP &amp; Expenses.</p>
-          <div className="yr-flower-body">
-            <svg viewBox="0 0 260 260" role="img" aria-label="Time logged by area of life">
-              <g transform="translate(130 130)">
-                {areas.map((a, i) => <ellipse key={'o' + a.name} cx="0" cy="-52" rx="26" ry="56" transform={`rotate(${i * 60})`} fill="none" stroke="#4D0E12" strokeOpacity=".4" strokeDasharray="3 4" />)}
-                {areas.map((a, i) => { const s = maxMin ? Math.max(.16, (mins[a.name] || 0) / maxMin) : 0; return s ? <ellipse key={a.name} cx="0" cy="-52" rx="26" ry="56" transform={`rotate(${i * 60}) scale(${s})`} fill={a.color} fillOpacity=".9" stroke="#4D0E12" strokeOpacity=".55" /> : null; })}
-                <circle r="12" fill="#4D0E12" /><circle r="4" fill="#F5EFC6" />
-              </g>
-            </svg>
-            <ul>
-              {areas.map(a => <li key={a.name}><i style={{ background: a.color }} /><span>{a.name}</span><b>{mins[a.name] ? hours(mins[a.name]) : '—'}</b></li>)}
-            </ul>
-          </div>
-        </section>
-
-        <section className="wk-dates yr-dates" ref={datesRef}>
-          <div className="wk-dates-head"><div><span className="wk-dates-eyebrow">ON THE HORIZON</span><h2>Dates worth remembering</h2></div><button className="wk-plus" aria-label="Add a date" onClick={() => openEditor()}><Plus size={16} /></button></div>
-          <p className="wk-dates-sync">Shared with Important Dates on Today and the Week view.</p>
-          {editing && (
-            <form className="wk-date-form" onSubmit={e => { e.preventDefault(); if (editing.title.trim() && editing.date) { p.onSaveEvent({ ...editing, title: editing.title.trim() }); setEditing(null); } }}>
-              <label>EVENT NAME<input value={editing.title} onChange={e => setEditing({ ...editing, title: e.target.value })} placeholder="e.g. Board exam" autoFocus /></label>
-              <label>DATE<input type="date" value={editing.date} onChange={e => setEditing({ ...editing, date: e.target.value })} /></label>
-              <div><button type="submit">SAVE</button><button type="button" onClick={() => setEditing(null)}>CANCEL</button>{p.importantEvents.some(x => x.id === editing.id) && <button type="button" className="danger" onClick={() => { p.onDeleteEvent(editing.id); setEditing(null); }}>DELETE</button>}</div>
-            </form>
-          )}
-          {upcoming.length ? <ul className="wk-date-list">{upcoming.map(e => { const d = new Date(e.date + 'T00:00:00'); return <li key={e.id}><button className="wk-date-row" onClick={() => openEditor(e)} aria-label={`Edit ${e.title}`}><span className="wk-date-tile"><small>{d.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</small><b>{d.getDate()}</b></span><span className="wk-date-body"><b>{e.title}</b><em>{d.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric' })}</em></span><i>{p.eventCountdown(e.date).replace(/^1 days/i, '1 day')}</i></button></li>; })}</ul> : !editing && <p className="wk-dates-empty">Nothing coming up yet. Tap + to add a date.</p>}
-        </section>
-      </div>
-
-      <section className="yr-ladder" aria-label="Level ladder">
-        <div className="wk-section-head"><span className="wk-eyebrow">THE LADDER · EACH LEVEL ASKS A LITTLE MORE</span><span className="wk-hint">You are on level {p.level}.</span></div>
-        <ol>{p.levels.map((n, i) => <li key={n} className={i + 1 < p.level ? 'done' : i + 1 === p.level ? 'now' : ''}><b>{i + 1}</b><span>{n}</span><small>{LEVEL_XP[i].toLocaleString('en-IN')} XP</small></li>)}</ol>
-      </section>
-
-      <div className="yr-note"><span>A SNAPSHOT, NOT A SCORECARD</span><p>Progress looks different in every area. Blank days are just days.</p><button onClick={p.goToday}>BACK TO TODAY →</button></div>
-    </section>
-  );
+  <div className="yr-lower">
+   <section className="wk-dates yr-dates" ref={datesRef}>
+    <div className="wk-dates-head"><div><span className="wk-dates-eyebrow">ON THE HORIZON</span><h2>Dates worth remembering</h2></div><button className="wk-plus" aria-label="Add a date" onClick={()=>openEditor()}><Plus size={16}/></button></div>
+    <p className="wk-dates-sync">Shared with Important Dates on Today and the Week view.</p>
+    {editing&&<form className="wk-date-form" onSubmit={e=>{e.preventDefault();if(editing.title.trim()&&editing.date){p.onSaveEvent({...editing,title:editing.title.trim()});setEditing(null);}}}>
+     <label>EVENT NAME<input value={editing.title} onChange={e=>setEditing({...editing,title:e.target.value})} placeholder="Add an important date" autoFocus/></label>
+     <label>DATE<input type="date" value={editing.date} onChange={e=>setEditing({...editing,date:e.target.value})}/></label>
+     <div><button type="submit">SAVE</button><button type="button" onClick={()=>setEditing(null)}>CANCEL</button>{p.importantEvents.some(x=>x.id===editing.id)&&<button type="button" className="danger" onClick={()=>{p.onDeleteEvent(editing.id);setEditing(null);}}>DELETE</button>}</div>
+    </form>}
+    {upcoming.length?<ul className="wk-date-list">{upcoming.map(e=>{const d=new Date(e.date+'T00:00:00');return <li key={e.id}><button className="wk-date-row" onClick={()=>openEditor(e)} aria-label={`Edit ${e.title}`}><span className="wk-date-tile"><small>{d.toLocaleDateString('en-IN',{month:'short'}).toUpperCase()}</small><b>{d.getDate()}</b></span><span className="wk-date-body"><b>{e.title}</b><em>{d.toLocaleDateString('en-IN',{weekday:'long',year:'numeric'})}</em></span><i>{p.eventCountdown(e.date).replace(/^1 days/i,'1 day')}</i></button></li>;})}</ul>:!editing&&<p className="wk-dates-empty">Nothing coming up yet. Add a date when one matters.</p>}
+   </section>
+   <section className="yr-ladder" aria-label="Level ladder"><div className="wk-section-head"><span className="wk-eyebrow">THE LADDER · EACH LEVEL ASKS A LITTLE MORE</span><span className="wk-hint">You are on level {p.level}.</span></div><ol>{p.levels.map((n,i)=><li key={n} className={i+1<p.level?'done':i+1===p.level?'now':''}><b>{i+1}</b><span>{n}</span><small>{LEVEL_XP[i].toLocaleString('en-IN')} XP</small></li>)}</ol></section>
+  </div>
+  <div className="yr-note"><span>A SNAPSHOT, NOT A SCORECARD</span><p>Progress looks different in every area. Blank days are just days.</p><button onClick={p.goToday}>BACK TO TODAY →</button></div>
+ </section>;
 }
