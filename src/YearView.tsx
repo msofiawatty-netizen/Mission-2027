@@ -83,7 +83,7 @@ export default function YearView(p:Props) {
  const selEvents=p.importantEvents.filter(e=>e.date===selected);
  const monthTotal=Array.from({length:12},(_,m)=>Array.from({length:daysInMonth(m)},(_,i)=>data.dates.has(key(new Date(YEAR,m,i+1)))).filter(Boolean).length);
  const legendLabel=view==='mood'?'Recorded mood':view==='sleep'?'Sleep recorded':view==='study'?'Study session logged':view==='workouts'?'Completed activity':view==='skills'?'Practice logged':view==='languages'?'Language practice logged':'Discovery recorded';
- const viewColor=view==='mood'?'#A5BCD6':view==='sleep'?'#A5BCD6':view==='study'?'#4D0E12':view==='workouts'?'#9DB38A':view==='skills'?'#B58B70':view==='languages'?'#A5BCD6':'#D6C6A5';
+ const viewColor=view==='mood'?palette.blue:view==='sleep'?palette.soil:view==='study'?palette.red:view==='workouts'?palette.blue:view==='skills'?palette.soil:view==='languages'?palette.red:palette.cream;
  const addFeeling=()=>{const value=feelingDraft.trim();if(!value)return;setFeelings(v=>[...v,value]);setFeelingDraft('');};
  return <section className="yr">
   <header className="yr-mast">
