@@ -5811,3 +5811,20 @@ body,
  .app .quest-priority-layout.is-revealed .quest-wrap{transform:translateX(0) !important}
  .app .quest-priority-layout .quest-wrap{transition:transform .85s cubic-bezier(.2,.75,.2,1) !important}
 }
+
+/* Header: more breathing room (undo the over-tight compaction) */
+.app .topbar{height:72px;min-height:72px}
+.app .topbar .brand{transform:scale(.92)}
+@media(min-width:761px){.app .home-navrow{padding-top:22px;padding-bottom:26px;gap:0 40px}.app .home-navrow .header-date{margin-bottom:6px}}
+@media(max-width:760px){
+ .app .topbar{height:60px;min-height:60px}.app .topbar .brand{transform:scale(.8)}
+ .app .home-navrow{padding:16px 16px 4px;gap:14px 10px}
+ .app .home-navrow .header-date{margin-bottom:5px}
+}
+/* Today: card height matches the Priorities + Reminders stack (340 + 18 + 190), no dead gap before dates */
+@media(min-width:1231px){
+ .app .quest-priority-layout .quest{height:477px !important;min-height:477px !important;max-height:477px !important}
+ .app .quest-priority-layout{margin-top:6px !important}
+ .app .today-stationery{margin-top:28px !important}
+}
+@media(min-width:1231px){.app .today-stationery{margin-top:0 !important}}
