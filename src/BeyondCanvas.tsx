@@ -84,14 +84,9 @@ export default function BeyondCanvas() {
         <div className="bc-tabs" role="tablist" aria-label="Views">
           {VIEWS.map(v => <button key={v.id} role="tab" aria-selected={view === v.id} className={view === v.id ? 'active' : ''} onClick={() => pickView(v.id)}>{v.label}<em>{store[v.id].length || ''}</em></button>)}
         </div>
-        <div className="bc-tools">
-          <button type="button" onClick={() => add({ type: 'note' })}><StickyNote size={15} /> Note</button>
-          <button type="button" onClick={() => add({ type: 'text' })}><Type size={15} /> Text</button>
-          <button type="button" className={tray ? 'on' : ''} aria-expanded={tray} onClick={() => setTray(v => !v)}><Smile size={15} /> Stickers</button>
-        </div>
       </div>
-      {tray && <div className="bc-tray" role="group" aria-label="Pick a sticker">{STICKERS.map(s => <button key={s} type="button" aria-label={s} onClick={() => add({ type: 'sticker', sticker: s })}><Sticker name={s} size={44} /></button>)}</div>}
 
+      <div className="bc-layout">
       <div className="bc-canvas" ref={canvas} style={{ '--h': `${height}px` } as React.CSSProperties} onPointerDown={e => { if (e.target === e.currentTarget) { setSel(null); setTray(false); } }}>
         {!items.length && <p className="bc-empty"><b>{meta.label}</b>{meta.hint}<span>Add a note, a line of text or a sticker, then drag it anywhere.</span></p>}
         {items.map(it => {
@@ -100,17 +95,6 @@ export default function BeyondCanvas() {
           return (
             <div key={it.id} className={`bc-item bc-${it.type}${on ? ' sel' : ''}${it.done ? ' done' : ''}`} style={{ left: `${it.x}%`, top: it.y, zIndex: on ? 20 : 1 }}
               onPointerDown={e => grab(e, it)} onPointerMove={move} onPointerUp={drop} onPointerCancel={drop}>
-              {on && (
-                <div className="bc-ctl" role="toolbar" aria-label="Edit item">
-                  <button type="button" aria-label="Rotate left" onClick={() => patch(it.id, i => ({ ...i, rot: i.rot - 6 }))}><RotateCcw size={14} /></button>
-                  <button type="button" aria-label="Rotate right" onClick={() => patch(it.id, i => ({ ...i, rot: i.rot + 6 }))}><RotateCw size={14} /></button>
-                  <button type="button" aria-label="Smaller" onClick={() => patch(it.id, i => ({ ...i, scale: clamp(i.scale - 0.15, 0.5, 2.4) }))}><Minus size={14} /></button>
-                  <button type="button" aria-label="Bigger" onClick={() => patch(it.id, i => ({ ...i, scale: clamp(i.scale + 0.15, 0.5, 2.4) }))}><Plus size={14} /></button>
-                  {it.type !== 'sticker' && <button type="button" aria-label="Change colour" onClick={() => patch(it.id, i => ({ ...i, colour: (i.colour + 1) % (it.type === 'note' ? NOTE_COLOURS.length : TEXT_COLOURS.length) }))}><Palette size={14} /></button>}
-                  {view === 'bucket' && it.type !== 'sticker' && <button type="button" aria-label={it.done ? 'Mark not done' : 'Mark done'} className={it.done ? 'on' : ''} onClick={() => patch(it.id, i => ({ ...i, done: !i.done }))}><Check size={14} /></button>}
-                  <button type="button" aria-label="Delete" onClick={() => { setItems(items.filter(i => i.id !== it.id)); setSel(null); }}><Trash2 size={14} /></button>
-                </div>
-              )}
               <div className="bc-body" style={{ transform: `rotate(${it.rot}deg) scale(${it.scale})` }}>
                 {it.type === 'sticker' && it.sticker && <Sticker name={it.sticker} size={84} />}
                 {it.type === 'note' && (
@@ -131,7 +115,28 @@ export default function BeyondCanvas() {
           );
         })}
       </div>
-      {selected && <p className="bc-sr" aria-live="polite">{selected.type} selected</p>}
+      <aside className="bc-side" aria-label="Canvas tools">
+        <span className="bc-side-h">ADD</span>
+        <button type="button" className="bc-btn" onClick={() => add({ type: 'note' })}><StickyNote size={16} /><span>Note</span></button>
+        <button type="button" className="bc-btn" onClick={() => add({ type: 'text' })}><Type size={16} /><span>Text</span></button>
+        <button type="button" className={'bc-btn bc-stk-toggle' + (tray ? ' on' : '')} aria-expanded={tray} onClick={() => setTray(v => !v)}><Smile size={16} /><span>Stickers</span></button>
+        <div className={'bc-stickers' + (tray ? ' open' : '')} role="group" aria-label="Pick a sticker">
+          {STICKERS.map(st => <button key={st} type="button" aria-label={st} onClick={() => add({ type: 'sticker', sticker: st })}><Sticker name={st} size={38} /></button>)}
+        </div>
+        <span className="bc-side-h">{selected ? 'EDIT SELECTED' : 'EDIT'}</span>
+        {selected ? (
+          <div className="bc-edit">
+            <button type="button" className="bc-btn" onClick={() => patch(selected.id, i => ({ ...i, rot: i.rot - 6 }))}><RotateCcw size={16} /><span>Rotate left</span></button>
+            <button type="button" className="bc-btn" onClick={() => patch(selected.id, i => ({ ...i, rot: i.rot + 6 }))}><RotateCw size={16} /><span>Rotate right</span></button>
+            <button type="button" className="bc-btn" onClick={() => patch(selected.id, i => ({ ...i, scale: clamp(i.scale - 0.15, 0.5, 2.4) }))}><Minus size={16} /><span>Smaller</span></button>
+            <button type="button" className="bc-btn" onClick={() => patch(selected.id, i => ({ ...i, scale: clamp(i.scale + 0.15, 0.5, 2.4) }))}><Plus size={16} /><span>Bigger</span></button>
+            {selected.type !== 'sticker' && <button type="button" className="bc-btn" onClick={() => patch(selected.id, i => ({ ...i, colour: (i.colour + 1) % (selected.type === 'note' ? NOTE_COLOURS.length : TEXT_COLOURS.length) }))}><Palette size={16} /><span>Colour</span></button>}
+            {view === 'bucket' && selected.type !== 'sticker' && <button type="button" className={'bc-btn' + (selected.done ? ' on' : '')} onClick={() => patch(selected.id, i => ({ ...i, done: !i.done }))}><Check size={16} /><span>{selected.done ? 'Not done' : 'Mark done'}</span></button>}
+            <button type="button" className="bc-btn bc-del" onClick={() => { setItems(items.filter(i => i.id !== selected.id)); setSel(null); }}><Trash2 size={16} /><span>Delete</span></button>
+          </div>
+        ) : <p className="bc-side-tip">Tap anything on the canvas to rotate, resize, recolour or delete it.</p>}
+      </aside>
+      </div>
     </section>
   );
 }
