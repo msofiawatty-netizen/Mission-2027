@@ -5866,3 +5866,20 @@ body,
  .aspiration-overlay:has(.aspiration-editor-dock){padding-right:352px!important}
  .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-editor-dock .aspiration-editor-panel{position:static!important;transform:none!important;width:238px!important;right:auto!important;top:auto!important}
 }
+
+/* Year tracker: ring left, layer picker + key right, all on one screen (laptop) */
+@media(min-width:1101px){
+ .app .yrt{display:grid;grid-template-columns:minmax(0,1fr) 460px;grid-template-areas:"head head" "chart minis" "chart side" "counts counts" "day day";column-gap:28px;align-items:start}
+ .app .yrt>.yr-glance-head{grid-area:head;margin-bottom:6px}
+ .app .yrt>.yrt-minis{grid-area:minis;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:0}
+ .app .yrt>.yrt-chart{grid-area:chart;display:grid;place-items:center;min-height:0}
+ .app .yrt>.yrt-chart svg{max-height:calc(100svh - 330px);width:100%;height:auto}
+ .app .yrt>.yrt-side{grid-area:side;border-left:0;padding:0;margin-top:4px}
+ .app .yrt>.yr-month-counts{grid-area:counts}
+ .app .yrt>.yrt-day{grid-area:day}
+}
+@media(min-width:1101px){
+ .app .yrt>.yrt-chart svg{max-height:max(420px,calc(100svh - 230px))}
+ .app .yrt>.yrt-minis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .app .yrt .yr-glance-head p{display:none}
+}

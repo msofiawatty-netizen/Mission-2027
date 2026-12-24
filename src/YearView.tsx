@@ -42,6 +42,7 @@ export default function YearView(p:Props) {
    <dl className="wk-stats yr-stats"><div><dt>Total XP</dt><dd>{p.xp.toLocaleString('en-IN')}</dd></div><div><dt>Level {p.level}</dt><dd className="yr-lvl">{p.levels[p.level-1]}</dd></div><div><dt>Days showed up</dt><dd>{showedUp}<small>/{totalDays}</small></dd></div><div><dt>Vision photos</dt><dd>{p.photoCount}</dd></div></dl>
   </header>
 
+  <YearTracker selected={selected} setSelected={setSelected} events={p.importantEvents} tick={`${selected}|${feelings.length}|${p.xp}`}/>
   <section className="yr-feels">
    <div className="yr-feels-copy"><span className="wk-eyebrow">A FEW WORDS FOR THE YEAR</span><h2>How 2027 Feels</h2><p>Little words for a whole year.</p></div>
    <form className="yr-feels-form" onSubmit={e=>{e.preventDefault();addFeeling();}}>
@@ -51,7 +52,6 @@ export default function YearView(p:Props) {
    <div className="yr-feels-words">{feelings.map((word,i)=><span key={i}>{word}<button type="button" aria-label={`Remove ${word}`} onClick={()=>setFeelings(v=>v.filter((_,j)=>j!==i))}><Trash2 size={12}/></button></span>)}</div>
   </section>
 
-  <YearTracker selected={selected} setSelected={setSelected} events={p.importantEvents} tick={`${selected}|${feelings.length}|${p.xp}`}/>
 
   <div className="yr-lower">
    <section className="wk-dates yr-dates" ref={datesRef}>
