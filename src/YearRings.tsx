@@ -196,10 +196,11 @@ export default function YearTracker({selected,setSelected,events,tick}:{selected
    </button>)}
   </div>
 
-  <div className="yr-radial-wrap yrt-chart">
+  <div className="yr-glance-body yrt-body">
+   <div className="yr-radial-wrap yrt-chart">
     {mode==='rings'?<Radial layer={layer} yd={yd} selected={selected} onSelect={setSelected} events={evSet}/>:<Pixels layer={layer} yd={yd} selected={selected} onSelect={setSelected}/>}
-  </div>
-  <aside className="yr-glance-index yrt-side">
+   </div>
+   <aside className="yr-glance-index yrt-side">
     <span className="wk-eyebrow">{meta.label.toUpperCase()}</span>
     <p className="yrt-note">{meta.note}</p>
     {layer==='all'?<div className="yrt-key">{AREAS.map(a=><div className="yr-index-row" key={a.id}><i style={{background:a.color}}/><span>{a.label}</span></div>)}</div>
@@ -208,7 +209,8 @@ export default function YearTracker({selected,setSelected,events,tick}:{selected
     <div className="yr-index-row"><i className="yr-index-empty"/><span>Nothing yet</span></div>
     <div className="yr-index-note"><b>{count}</b><span>days filled</span></div>
     <div className="yr-index-note"><b>{totalText}</b><span>so far in {YEAR}</span></div>
-  </aside>
+   </aside>
+  </div>
 
   <div className="yr-month-counts">{MONTHS.map((m,i)=><div key={m}><span>{m.slice(0,3)}</span><b>{monthCounts[i]}</b></div>)}</div>
 
