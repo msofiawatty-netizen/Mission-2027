@@ -27,14 +27,14 @@ export default function Reflect({ value, onChange }: { value: ReflectValue; onCh
   };
   return <section className="reflect">
     <div className="reflect-wheelbox">
-      <div className="reflect-pointer" aria-hidden="true" />
+      <div className="reflect-dial"><div className="reflect-pointer" aria-hidden="true" />
       <svg viewBox="0 0 300 300" className="reflect-wheel" style={{ transform: `rotate(${rot}deg)`, transition: spinning ? 'transform 3.2s cubic-bezier(.12,.7,.1,1)' : 'none' }} aria-hidden="true">
         {REFLECT.map((c, i) => <g key={c.cat}>
           <path d={slice(i)} fill={COLORS[i % COLORS.length]} stroke="#231815" strokeWidth="2" />
           <text transform={`rotate(${i * STEP + STEP / 2} 150 150)`} x="150" y="42" textAnchor="middle" fontSize="11" fontWeight="700" fill="#231815" fontFamily="DM Sans, sans-serif">{c.cat}</text>
         </g>)}
         <circle cx="150" cy="150" r="30" fill="#231815" stroke="#F5EFC6" strokeWidth="2" />
-      </svg>
+      </svg></div>
       <button className="reflect-spin" onClick={spin} disabled={spinning || answered}>{spinning ? 'Spinning…' : value ? (answered ? 'Answered' : 'Spin again') : 'Spin'}</button>
       {answered && <p className="reflect-note">One question a day. Come back tomorrow for a new one.</p>}
     </div>

@@ -5921,3 +5921,10 @@ body,
 .app .reflect-empty span{font:600 11px 'DM Mono',monospace;letter-spacing:.16em;color:#4D0E12}
 .app .reflect-empty p{margin:0;font:italic 20px 'Newsreader',Georgia,serif;color:#4A2E27}
 @media(max-width:760px){.app .reflect{grid-template-columns:1fr;gap:26px}.app .reflect-wheel{width:min(300px,82vw);height:min(300px,82vw)}.app .reflect-card{padding:22px 20px}}
+@media(min-width:761px){
+ .app .reflect{width:min(1000px,100%);max-width:none;margin:8px auto 0;grid-template-columns:340px minmax(0,1fr);align-items:stretch;min-height:661px}
+ .app .reflect-wheelbox{align-content:center;padding-top:12px}
+ .app .reflect-wheel{width:310px;height:310px}
+ .app .reflect-card{min-height:661px}
+}
+.app .reflect-dial{position:relative;display:grid;justify-items:center}
