@@ -5883,3 +5883,14 @@ body,
  .app .yrt>.yrt-minis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  .app .yrt .yr-glance-head p{display:none}
 }
+
+/* Year views: plain wrapped chips, no scrolling, no mini rings */
+.app .yrt .yrt-minis{display:flex!important;flex-wrap:wrap;gap:8px;overflow:visible!important;margin:12px 0 4px;padding:0}
+.app .yrt .yrt-mini{display:inline-flex!important;flex:none;align-items:center;gap:7px;width:auto;padding:7px 12px;border-radius:999px;box-shadow:none;transform:none;background:rgba(245,239,198,.05);border:1px solid rgba(245,239,198,.2)}
+.app .yrt .yrt-mini i{width:9px;height:9px;border-radius:50%;flex:none}
+.app .yrt .yrt-mini span{margin:0;font:600 12px 'DM Sans',sans-serif;color:#F5EFC6}
+.app .yrt .yrt-mini b{font:500 10px 'DM Mono',monospace;color:#E3B04B}
+.app .yrt .yrt-mini.active{background:#F5EFC6;border-color:#F5EFC6;box-shadow:none}
+.app .yrt .yrt-mini.active span{color:#231815}.app .yrt .yrt-mini.active b{color:#4D0E12}
+@media(min-width:1101px){.app .yrt>.yrt-minis{display:flex!important;margin:0 0 6px;align-content:flex-start}}
+@media(max-width:760px){.app .yrt .yrt-mini{padding:6px 10px}.app .yrt .yrt-mini span{font-size:11px}}

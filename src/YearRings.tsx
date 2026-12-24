@@ -192,8 +192,7 @@ export default function YearTracker({selected,setSelected,events,tick}:{selected
 
   <div className="yrt-minis" role="tablist" aria-label="Choose what to track">
    {LAYERS.map(l=><button key={l.id} type="button" role="tab" aria-selected={layer===l.id} className={'yrt-mini'+(layer===l.id?' active':'')} onClick={()=>setLayer(l.id)}>
-    <Radial layer={l.id} yd={yd} mini/>
-    <span>{l.label}</span><b>{summary(l.id,yd)}</b>
+    <i style={{background:l.color}}/><span>{l.label}</span><b>{summary(l.id,yd)}</b>
    </button>)}
   </div>
 
