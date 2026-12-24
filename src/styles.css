@@ -5947,3 +5947,21 @@ body,
  .app .reflect-card textarea{min-height:0;resize:none}
  .app .reflect-wheel{width:clamp(220px,calc(100svh - 430px),300px);height:clamp(220px,calc(100svh - 430px),300px)}
 }
+
+/* XP & Expenses refinements */
+.app .xp2 .xp-section-nav{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){.app .xp2 .xp-section-nav{grid-template-columns:repeat(2,1fr)}}
+.app .xp2 .xp-finance-tabs button{background:transparent;color:rgba(245,239,198,.78);border:1px solid rgba(245,239,198,.25)}
+.app .xp2 .xp-finance-tabs button:hover{border-color:rgba(245,239,198,.6);color:#F5EFC6}
+.app .xp2 .xp-finance-tabs button.active{background:#4D0E12;color:#F5EFC6;border-color:#a05b58}
+.app .xp2 .xp-finance-tabs{border-bottom-color:rgba(245,239,198,.12)}
+.app .xp2 .xp-timeline-track{position:relative;background-image:repeating-linear-gradient(90deg,rgba(245,239,198,.14) 0 1px,transparent 1px 4.1667%)}
+.app .xp2 .xp-track-empty{position:absolute;inset:0;display:grid;place-items:center;font:italic 14px 'Newsreader',Georgia,serif;color:rgba(245,239,198,.45);pointer-events:none}
+.app .xp-prod-two .xp-col{display:grid;gap:18px;align-content:start;min-width:0}
+@media(min-width:1100px){
+ .app .xp-prod-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px 22px;align-items:start}
+ .app .xp-prod-two>.xp-productivity-hero{grid-column:1/-1}
+}
+.app .xp2 .xp-finance-tabs,.app .xp2 .xp-finance-overview{max-width:1260px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.app .xp2 .xp-finance-tabs{padding-left:0;padding-right:0}
+.app .xp2 .xp-timeline-panel{max-width:1260px;margin-left:auto;margin-right:auto;box-sizing:border-box}
