@@ -23,7 +23,7 @@ export const LAYERS: Layer[] = [
  {id:'workouts',label:'Movement',note:'Completed activities from Get Stronger.',color:P.sage},
  {id:'skills',label:'Skills',note:'Practice and projects from Skilled Up.',color:P.sky},
  {id:'languages',label:'Languages',note:'Language practice.',color:P.rust},
- {id:'lifestyle',label:'Discoveries',note:'Hobbies and discoveries from Beyond the Books.',color:P.peach},
+ {id:'lifestyle',label:'Discoveries',note:'Finds you dropped on the Beyond the Books canvas.',color:P.peach},
 ];
 const AREAS = LAYERS.filter(l=>l.id!=='all'&&l.id!=='showed');
 
@@ -52,6 +52,7 @@ function layerData(id:Exclude<LayerId,'all'>): LayerData {
  }
  else if(id==='workouts'||id==='skills'||id==='languages'||id==='lifestyle'){
   const key={workouts:'mission-hub-fitness',skills:'mission-hub-skills',languages:'mission-hub-languages',lifestyle:'mission-hub-discoveries'}[id];
+  if(id==='lifestyle'){ const cv=read<Record<string,{date?:string}[]>>('mission-beyond-canvas-v1',{}); Object.values(cv).forEach(list=>Array.isArray(list)&&list.forEach(i=>i.date&&add(i.date,1))); }
   read<{date:string;minutes?:number;status?:string}[]>(key,[]).forEach(e=>{
    const ok = id==='workouts' ? (!e.status||e.status==='Completed') : id==='lifestyle' ? ['Finished','Keep this','In progress'].includes(e.status||'') : true;
    if(ok)add(e.date,Math.max(1,e.minutes||1));
