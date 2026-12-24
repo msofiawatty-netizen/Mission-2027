@@ -5876,3 +5876,10 @@ body,
 .app .yrt .yrt-mini.active{background:#F5EFC6;border-color:#F5EFC6;box-shadow:none}
 .app .yrt .yrt-mini.active span{color:#231815}.app .yrt .yrt-mini.active b{color:#4D0E12}
 @media(max-width:760px){.app .yrt .yrt-mini{padding:6px 10px}.app .yrt .yrt-mini span{font-size:11px}}
+
+/* Dear Me: dated page bar */
+.app .journal-datebar{display:flex;align-items:center;gap:10px;margin:10px 0 14px}
+.app .journal-datebar h2{margin:0;font:italic 400 clamp(18px,2.4vw,24px)/1.2 'Newsreader','Georgia',serif;color:#F5EFC6}
+.app .journal-datebar button{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(245,239,198,.28);border-radius:50%;background:transparent;color:#F5EFC6;cursor:pointer}
+.app .journal-datebar button:disabled{opacity:.25;cursor:default}
+.app .journal-datebar button.today{width:auto;padding:0 14px;border-radius:999px;font:600 11px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;background:#F5EFC6;color:#231815;border-color:#F5EFC6}

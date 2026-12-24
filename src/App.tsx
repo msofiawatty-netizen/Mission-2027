@@ -9,6 +9,7 @@ import DigitalWellbeing from './DigitalWellbeing';
 import { LEVELS, levelFor } from './levels';
 import { PageArt } from './decor';
 import { safeSet } from './store';
+import { DAYS_KEY, dayKey, shiftDate, prettyDate, loadDays, emptyDay, isBlank, type DayData } from './journalDays';
 import Ribbon from './Ribbon';
 import WeekView from './WeekView';
 import YearView from './YearView';
@@ -43,13 +44,15 @@ const daily=['You do not need to solve the whole year today. Just the next step.
 function MissionApp(){
  const [page,setPage]=useState<'home'|'board'|'month'|'journal'|'study'|'xp'|'fitness'|'skills'|'languages'|'discoveries'|'wellbeing'>('home');
  const [journalMode,setJournalMode]=useState<'write'|'scrapbook'>('write');
- const [journalText,setJournalText]=useState(localStorage.getItem('mission-journal-text')||'');
- const [journalPieces,setJournalPieces]=useState<JournalPiece[]>(()=>{try{return JSON.parse(localStorage.getItem('mission-journal-pieces')||'[]')}catch{return []}});
+ const [journalDays,setJournalDays]=useState<Record<string,DayData>>(loadDays);
+ const [journalDate,setJournalDate]=useState(()=>dayKey());
+ const [journalText,setJournalText]=useState(()=>journalDays[dayKey()]?.text||'');
+ const [journalPieces,setJournalPieces]=useState<JournalPiece[]>(()=>journalDays[dayKey()]?.pieces||[]);
  const [journalSelected,setJournalSelected]=useState<string|null>(null);
  const [journalDrag,setJournalDrag]=useState<{id:string;dx:number;dy:number}|null>(null);
  const [journalNewText,setJournalNewText]=useState('');
  const [journalAddingText,setJournalAddingText]=useState(false);
- const [journalStrokes,setJournalStrokes]=useState<JournalStroke[]>(()=>{try{return JSON.parse(localStorage.getItem('mission-journal-strokes')||'[]')}catch{return []}});
+ const [journalStrokes,setJournalStrokes]=useState<JournalStroke[]>(()=>journalDays[dayKey()]?.strokes||[]);
  const [journalTool,setJournalTool]=useState<'select'|'pen'|'eraser'>('select');
  const [journalColor,setJournalColor]=useState('#4D0E12');
  const [journalBrush,setJournalBrush]=useState(4);
@@ -158,9 +161,8 @@ function MissionApp(){
  const [sync,setSync]=useState<'local'|'offline'|'synced'>('local');
  const canvas=useRef<HTMLDivElement>(null);
  useEffect(()=>{safeSet('mission-board',JSON.stringify(items));setSync(navigator.onLine?'local':'offline')},[items]);
- useEffect(()=>{localStorage.setItem('mission-journal-text',journalText)},[journalText]);
- useEffect(()=>{safeSet('mission-journal-pieces',JSON.stringify(journalPieces))},[journalPieces]);
- useEffect(()=>{localStorage.setItem('mission-journal-strokes',JSON.stringify(journalStrokes))},[journalStrokes]);
+ useEffect(()=>{setJournalDays(prev=>{const cur=prev[journalDate]||emptyDay();const next:DayData={...cur,text:journalText,pieces:journalPieces,strokes:journalStrokes};if(cur.text===next.text&&cur.pieces===next.pieces&&cur.strokes===next.strokes)return prev;const all={...prev};if(isBlank(next))delete all[journalDate];else all[journalDate]=next;safeSet(DAYS_KEY,JSON.stringify(all));return all})},[journalText,journalPieces,journalStrokes,journalDate]);
+ const goJournalDate=(d:string)=>{if(d>dayKey()||d===journalDate)return;const day=journalDays[d]||emptyDay();setJournalDate(d);setJournalText(day.text);setJournalPieces(day.pieces);setJournalStrokes(day.strokes);setJournalSelected(null);setJournalTool('select');setJournalCurrentStroke(null)};
  useEffect(()=>{localStorage.setItem('mission-reflection',reflection);setSync(navigator.onLine?'local':'offline')},[reflection]);
  useEffect(()=>{const online=()=>setSync('local');const offline=()=>setSync('offline');window.addEventListener('online',online);window.addEventListener('offline',offline);return()=>{window.removeEventListener('online',online);window.removeEventListener('offline',offline)}},[]);
  const startDrag=(e:React.PointerEvent<HTMLDivElement>,id:string)=>{if(!canvas.current)return;const r=canvas.current.getBoundingClientRect();const it=items.find(v=>v.id===id);if(!it)return;setSelectedId(id);setDrag({id,dx:(e.clientX-r.left)/r.width*100-it.x,dy:(e.clientY-r.top)/r.height*100-it.y});e.currentTarget.setPointerCapture(e.pointerId)};
@@ -308,6 +310,7 @@ function MissionApp(){
 </aside>}</div>}</div></article></div>}
   {page==='journal'&&<main className="journal-page">
    <div className="journal-heading"><h1>Dear Me</h1><div className="journal-switch"><button className={journalMode==='write'?'active':''} onClick={()=>setJournalMode('write')}><PenLine size={15}/> Write</button><button className={journalMode==='scrapbook'?'active':''} onClick={()=>setJournalMode('scrapbook')}><BookOpen size={15}/> Scrapbook</button></div></div>
+   <div className="journal-datebar"><button aria-label="Previous day" onClick={()=>goJournalDate(shiftDate(journalDate,-1))}><ChevronLeft size={18}/></button><h2>{prettyDate(journalDate)}</h2><button aria-label="Next day" disabled={journalDate>=dayKey()} onClick={()=>goJournalDate(shiftDate(journalDate,1))}><ChevronRight size={18}/></button>{journalDate!==dayKey()&&<button className="today" onClick={()=>goJournalDate(dayKey())}>Today</button>}</div>
    {journalMode==='write'?<section className="rant-sheet"><div className="rant-topline"><span>PRIVATE JOURNAL</span><span>Autosaved on this device</span></div><textarea className="rant-input" value={journalText} onChange={e=>setJournalText(e.target.value)} placeholder="Write here…"/><div className="rant-footer"><span>{journalText.trim()?journalText.trim().split(/\s+/).length+' words':''}</span><span><Check size={14}/> Saved locally</span></div></section>:
    <section className="scrapbook-workspace">
     <div className="editor-topline"><div><span className="eyebrow">YOUR PRIVATE CREATIVE SPACE</span><strong>Scrapbook studio</strong></div><div className="editor-status"><span/> Saved on this device</div></div>
