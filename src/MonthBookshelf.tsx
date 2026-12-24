@@ -30,7 +30,7 @@ function Obj({ k }: { k: 'plant' | 'clock' | 'frame' }) {
   return <svg className="mb-obj" viewBox="0 0 60 90" aria-hidden="true"><path d="M14 88l8-60M46 88 38 28" stroke="#5a3a26" strokeWidth="3" strokeLinecap="round" /><rect x="8" y="12" width="44" height="40" rx="2" fill="#c9a65e" stroke="#7a5a2c" strokeWidth="2" /><rect x="13" y="17" width="34" height="30" fill="#A5BCD6" /><path d="M13 47l10-12 8 8 6-6 10 10z" fill="#526b50" /><circle cx="38" cy="26" r="4" fill="#F5EFC6" /></svg>;
 }
 
-export default function MonthBookshelf({ months, entries, events, saveEntries }: Props) {
+export default function MonthBookshelf({ months, events }: Props) {
   const [open, setOpen] = useState<number | null>(null);
   const [u, setU] = useState(1.25);
   useEffect(() => {
@@ -51,7 +51,7 @@ export default function MonthBookshelf({ months, entries, events, saveEntries }:
                   {row.map((it, i) => it.t === 'month'
                     ? <button key={i} className="mb-month" style={{ '--c': monthColours[it.m] } as React.CSSProperties} onClick={() => setOpen(it.m)} aria-label={`Open ${months[it.m]}`}>
                         <span className="band" /><b>{months[it.m].toUpperCase()}</b><em>{String(it.m + 1).padStart(2, '0')}</em><span className="band" />
-                        {(entries[months[it.m]] || []).length > 0 && <i className="mb-mark" aria-hidden="true" />}
+                        
                       </button>
                     : it.t === 'filler'
                       ? <span key={i} className="mb-filler" style={{ '--c': it.c, width: `calc(var(--u) * ${it.w}px)`, height: `calc(var(--u) * ${it.h}px)` } as React.CSSProperties} aria-hidden="true"><span className="band" /><span className="band" /></span>
@@ -62,12 +62,10 @@ export default function MonthBookshelf({ months, entries, events, saveEntries }:
             ))}
           </div>
         </div>
-        <p className="mb-caption">A gold ribbon on a book means it already has moments inside.</p>
+        <p className="mb-caption">Open a book to see how the month went. It fills in by itself as you use the other pages.</p>
       </section>
       {open !== null && (
-        <MonthBook key={open} index={open} name={name} colour={monthColours[open]} entries={entries[name] || []} events={events}
-          onAdd={e => saveEntries({ ...entries, [name]: [...(entries[name] || []), e] })}
-          onRemove={i => saveEntries({ ...entries, [name]: (entries[name] || []).filter((_, j) => j !== i) })}
+        <MonthBook key={open} index={open} name={name} colour={monthColours[open]} events={events}
           onClose={() => setOpen(null)} />
       )}
     </>

@@ -1,57 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ImagePlus, Minus, Palette, Plus, RotateCcw, RotateCw, StickyNote, Trash2, X } from 'lucide-react';
-import { safeSet } from './store';
-import { Clip, CutoutTitle, PAPERS, STICKERS, Sticker, paperFor, type StickerName } from './Scrap';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Clip, CutoutTitle, Sticker, paperFor, type StickerName } from './Scrap';
+import { useYearData, LAYERS } from './YearRings';
 import './MonthScrap.css';
 
 export type MonthEntry = { kind: string; content: string; image?: string };
 type Ev = { id: string; title: string; date: string };
 type XpEntry = { date: string; kind: string; category: string; amount: number };
 
-type Item = { id: string; type: 'sticker' | 'note'; name?: StickerName; text?: string; x: number; y: number; rot: number; s: number; tint?: number };
-type Scrap = { paper?: number; items: Item[] };
-const SCRAP_KEY = 'mission-month-scrap-v1';
-const NOTE_TINTS = ['#f7e7a0', '#f3c9bb', '#cfdcec', '#cfdcbd'];
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 type Props = {
   index: number;
   name: string;
   colour: string;
-  entries: MonthEntry[];
   events: Ev[];
-  onAdd: (e: MonthEntry) => void;
-  onRemove: (i: number) => void;
   onClose: () => void;
 };
 
 const YEAR = 2027;
 const xpRate: Record<string, number> = { Study: 10, Reading: 5, 'Skill practice': 8, Movement: 5, 'Creative time': 6, Rest: 2, 'Screen time': 0, Other: 2 };
 const catColor: Record<string, string> = { Study: '#7185a8', Reading: '#b18a4e', 'Skill practice': '#a66a4e', Movement: '#668b83', 'Creative time': '#96769c', Rest: '#b08d98', Other: '#8c7b6e' };
-const kinds: Record<string, string> = { memory: 'Memory', milestone: 'Milestone', reflection: 'Reflection', quote: 'Words to keep', stat: 'A number' };
 const prompts = ['What made this month feel like yours?', 'What do you want to remember about these weeks?', 'What did you let go of?', 'What are you proud of, however small?', 'What would you tell yourself at the start of this month?', 'What surprised you?'];
 
 const read = <T,>(k: string, fallback: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; } };
 const hours = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`);
-
-function shrink(file: File): Promise<string> {
-  return new Promise(res => {
-    const r = new FileReader();
-    r.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const s = Math.min(1, 720 / Math.max(img.width, img.height));
-        const c = document.createElement('canvas');
-        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-        c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height);
-        res(c.toDataURL('image/jpeg', 0.82));
-      };
-      img.onerror = () => res(String(r.result));
-      img.src = String(r.result);
-    };
-    r.readAsDataURL(file);
-  });
-}
 
 function useSingle() {
   const q = '(max-width: 760px)';
@@ -66,16 +38,6 @@ export default function MonthBook(p: Props) {
   const [pos, setPos] = useState(-1);
   const [flip, setFlip] = useState<null | 'next' | 'prev'>(null);
   const [leaving, setLeaving] = useState(false);
-  const [kind, setKind] = useState('memory');
-  const [text, setText] = useState('');
-  const [photo, setPhoto] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [sel, setSel] = useState<string | null>(null);
-  const [scrap, setScrap] = useState<Scrap>(() => { const a = read<Record<string, Scrap>>(SCRAP_KEY, {})[p.name]; return { paper: a?.paper, items: a?.items || [] }; });
-  const scrapRef = useRef(scrap);
-  const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
-  const noteKey = 'mission-month-notes';
-  const [note, setNote] = useState(() => read<Record<string, string>>(noteKey, {})[p.name] || '');
 
   useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = ''; }; }, []);
   useEffect(() => { const t = window.setTimeout(() => setFlip('next'), 600); return () => window.clearTimeout(t); }, []);
@@ -119,32 +81,30 @@ export default function MonthBook(p: Props) {
   }, [prefix]);
   const evs = p.events.filter(e => e.date.startsWith(prefix)).sort((a, b) => a.date.localeCompare(b.date));
   const prompt = prompts[p.index % prompts.length];
+  const yd = useYearData(prefix);
+  const monthTotals = (id: string) => Object.entries((yd.per as any)[id].totals as Record<string, number>).filter(([d, v]) => d.startsWith(prefix) && v > 0);
+  const did = LAYERS.filter(l => !['all', 'showed', 'mood', 'energy', 'stress', 'sleep', 'hydration', 'scrolling'].includes(l.id)).map(l => ({ id: l.id, label: l.label, color: l.color, days: monthTotals(l.id).length }));
+  const moodColour: Record<string, string> = { Great: '#E3B04B', Good: '#9DB38A', Okay: '#A5BCD6', Low: '#D9694F', Difficult: '#8C4A5E' };
+  const feel = useMemo(() => {
+    const recs = read<{ date: string; mood?: string; sleep?: string; water?: number }[]>('mission-digital-wellbeing-2027', []).filter(r => r.date.startsWith(prefix));
+    const tally: Record<string, number> = {};
+    recs.forEach(r => { if (r.mood) tally[r.mood] = (tally[r.mood] || 0) + 1; });
+    const moods = Object.keys(moodColour).filter(m => tally[m]).map(m => [m, tally[m]] as [string, number]);
+    return { count: recs.length, moods, maxMood: Math.max(1, ...moods.map(m => m[1])), rested: recs.filter(r => r.sleep === 'Rested').length, water: recs.reduce((a, r) => a + (r.water || 0), 0) };
+  }, [prefix]);
+  const nums = useMemo(() => {
+    const days = read<Record<string, { text?: string; pieces?: unknown[]; strokes?: unknown[]; reflect?: { a?: string } }>>('mission-journal-days-v1', {});
+    const mine = Object.entries(days).filter(([d]) => d.startsWith(prefix));
+    const journal = mine.filter(([, v]) => v.text?.trim() || v.pieces?.length || v.strokes?.length).length;
+    const reflect = mine.filter(([, v]) => v.reflect?.a?.trim()).length;
+    const study = monthTotals('study').reduce((a, [, v]) => a + v, 0);
+    const counts: Record<string, number> = {};
+    LAYERS.filter(l => l.id !== 'all').forEach(l => monthTotals(l.id).forEach(([d]) => { counts[d] = (counts[d] || 0) + 1; }));
+    const top = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+    return { journal, reflect, study: study ? hours(study) : '0m', busiest: top ? new Date(top[0] + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—' };
+  }, [prefix, yd]);
   const firstDay = new Date(YEAR, p.index, 1).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
   const lastDay = new Date(YEAR, p.index, nDays).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-
-  const addMoment = () => { if (!text.trim() && !photo) return; p.onAdd({ kind, content: text.trim(), ...(photo ? { image: photo } : {}) }); setText(''); setPhoto(''); };
-  const saveNote = (v: string) => { setNote(v); const all = read<Record<string, string>>(noteKey, {}); all[p.name] = v; safeSet(noteKey, JSON.stringify(all)); };
-
-  const commit = (next: Scrap) => { scrapRef.current = next; setScrap(next); const all = read<Record<string, Scrap>>(SCRAP_KEY, {}); all[p.name] = next; safeSet(SCRAP_KEY, JSON.stringify(all)); };
-  const addItem = (it: Partial<Item>) => { const id = crypto.randomUUID(); commit({ ...scrap, items: [...scrap.items, { id, type: 'sticker', x: 26 + Math.random() * 34, y: 18 + Math.random() * 38, rot: Math.round((Math.random() - 0.5) * 30), s: 1, ...it } as Item] }); setSel(id); };
-  const patch = (id: string, f: (i: Item) => Item) => commit({ ...scrap, items: scrap.items.map(i => (i.id === id ? f(i) : i)) });
-  const paperIdx = scrap.paper ?? p.index;
-  const grab = (e: React.PointerEvent<HTMLDivElement>, it: Item) => {
-    const t = e.target as HTMLElement;
-    setSel(it.id);
-    if (t.tagName === 'TEXTAREA' || t.closest('.sb-ctl')) return;
-    const r = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
-    drag.current = { id: it.id, dx: ((e.clientX - r.left) / r.width) * 100 - it.x, dy: ((e.clientY - r.top) / r.height) * 100 - it.y };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-  const moveItem = (e: React.PointerEvent<HTMLDivElement>) => {
-    const d = drag.current; if (!d) return;
-    const r = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
-    const x = clamp(((e.clientX - r.left) / r.width) * 100 - d.dx, -4, 86), y = clamp(((e.clientY - r.top) / r.height) * 100 - d.dy, -4, 84);
-    const next = { ...scrapRef.current, items: scrapRef.current.items.map(i => (i.id === d.id ? { ...i, x, y } : i)) };
-    scrapRef.current = next; setScrap(next);
-  };
-  const dropItem = () => { if (drag.current) { drag.current = null; commit(scrapRef.current); } };
 
   const cover = (
     <div className="mb-cover" style={{ '--c': p.colour } as React.CSSProperties}>
@@ -170,7 +130,7 @@ export default function MonthBook(p: Props) {
       <div className="sb-ticket" aria-label="Month at a glance">
         <div><b>{info.days.size}<em>/{nDays}</em></b><span>days showed up</span></div>
         <div><b>{info.xp}</b><span>XP earned</span></div>
-        <div><b>{p.entries.length}</b><span>moments</span></div>
+        <div><b>{nums.journal}</b><span>journal pages</span></div>
       </div>
     </div>,
     /* 1: calendar (right) */
@@ -195,66 +155,34 @@ export default function MonthBook(p: Props) {
       <span className="sb-label" style={{ background: 'repeating-linear-gradient(45deg,#7f9ec2 0 7px,#A5BCD6 7px 14px)' }}>WHERE THE TIME WENT</span>
       {info.cats.length ? <ul className="sb-washi-bars">{info.cats.map(([c, m]) => <li key={c}><span>{c}</span><i><em style={{ width: `${(m / info.maxMin) * 100}%`, background: `repeating-linear-gradient(45deg,${catColor[c] || '#8c7b6e'} 0 6px,rgba(255,255,255,.28) 6px 12px)` }} /></i><b>{hours(m)}</b></li>)}</ul> : <p className="mb-hand mb-faint">Log time on the XP page and it will appear here.</p>}
     </div>,
-    /* 3: moments (right) */
+    /* 3: how it felt (right) */
     <div className="mb-pg sb-page" key="p3">
-      <span className="sb-label" style={{ background: 'repeating-linear-gradient(45deg,#9DB38A 0 7px,#b3c6a3 7px 14px)' }}>MOMENTS</span>
-      <div className="sb-moments">
-        {p.entries.map((e, i) => (
-          <article key={i} className={`sb-polaroid k-${e.kind}`} style={{ transform: `rotate(${tilt(i)}deg)` }}>
-            <i className="sb-tape pol" />
-            {e.image ? <img src={e.image} alt="" /> : <div className="sb-slip">{e.kind === 'quote' ? <mark>{e.content}</mark> : <p>{e.content}</p>}</div>}
-            {e.image && e.content && <p className="sb-cap">{e.content}</p>}
-            <footer><span>{(kinds[e.kind] || e.kind).toLowerCase()}</span><button aria-label="Remove this moment" onClick={() => p.onRemove(i)}><X size={12} /></button></footer>
-          </article>
-        ))}
-        {adding ? (
-          <div className="sb-form">
-            <select aria-label="Kind of moment" value={kind} onChange={e => setKind(e.target.value)}>{Object.entries(kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-            <textarea value={text} onChange={e => setText(e.target.value)} placeholder="Write it in your own words…" />
-            <div>
-              <label className="sb-photo"><ImagePlus size={14} /> {photo ? 'Photo added' : 'Add photo'}<input type="file" accept="image/*" onChange={async e => { const f = e.target.files?.[0]; if (f) setPhoto(await shrink(f)); e.target.value = ''; }} /></label>
-              <button className="sb-go" onClick={() => { addMoment(); setAdding(false); }} disabled={!text.trim() && !photo}>Stick it in</button>
-              <button className="sb-x" onClick={() => { setAdding(false); setText(''); setPhoto(''); }}>Cancel</button>
-            </div>
-          </div>
-        ) : (
-          <button className="sb-polaroid sb-add" style={{ transform: `rotate(${tilt(p.entries.length)}deg)` }} onClick={() => setAdding(true)}><span><Plus size={26} /></span><b>add a moment</b></button>
-        )}
-      </div>
+      <span className="sb-label" style={{ background: 'repeating-linear-gradient(45deg,#9DB38A 0 7px,#b3c6a3 7px 14px)' }}>HOW IT FELT</span>
+      {feel.count ? <>
+        <ul className="sb-washi-bars">{feel.moods.map(([m, n]) => <li key={m}><span>{m}</span><i><em style={{ width: `${(n / feel.maxMood) * 100}%`, background: `repeating-linear-gradient(45deg,${moodColour[m] || '#8c7b6e'} 0 6px,rgba(255,255,255,.28) 6px 12px)` }} /></i><b>{n} {n === 1 ? 'day' : 'days'}</b></li>)}</ul>
+        <ul className="sb-facts">
+          <li><b>{feel.count}</b><span>check-ins</span></li>
+          <li><b>{feel.rested}</b><span>rested mornings</span></li>
+          <li><b>{feel.water}</b><span>glasses of water</span></li>
+        </ul>
+      </> : <p className="mb-hand mb-faint">Check in on Digital Wellbeing and the month's moods will appear here.</p>}
     </div>,
-    /* 4: scrapbook page (left) */
-    <div className="mb-pg sb-page sb-canvas-pg" key="p4" style={{ background: PAPERS[paperIdx % PAPERS.length].css }}>
-      <div className="sb-canvas" onPointerDown={e => { if (e.target === e.currentTarget) setSel(null); }}>
-        {!scrap.items.length && <p className="sb-empty">Your page.<br />Stick things here.</p>}
-        {scrap.items.map(it => (
-          <div key={it.id} className={`sb-item ${it.type} ${sel === it.id ? 'sel' : ''}`} style={{ left: it.x + '%', top: it.y + '%', transform: `rotate(${it.rot}deg) scale(${it.s})`, zIndex: sel === it.id ? 9 : 1 }}
-            onPointerDown={e => grab(e, it)} onPointerMove={moveItem} onPointerUp={dropItem} onPointerCancel={dropItem}>
-            {it.type === 'sticker' ? <Sticker name={it.name as StickerName} size={64} /> : <div className="sb-sticky" style={{ background: NOTE_TINTS[(it.tint || 0) % NOTE_TINTS.length] }}><i className="sb-tape pol" /><textarea aria-label="Sticky note" value={it.text || ''} placeholder="write…" onChange={e => patch(it.id, i => ({ ...i, text: e.target.value }))} /></div>}
-          </div>
-        ))}
-        {scrap.items.some(i => i.id === sel) && (
-          <div className="sb-ctl" onPointerDown={e => e.stopPropagation()}>
-            <button aria-label="Turn left" onClick={() => patch(sel!, i => ({ ...i, rot: i.rot - 15 }))}><RotateCcw size={13} /></button>
-            <button aria-label="Turn right" onClick={() => patch(sel!, i => ({ ...i, rot: i.rot + 15 }))}><RotateCw size={13} /></button>
-            <button aria-label="Smaller" onClick={() => patch(sel!, i => ({ ...i, s: clamp(i.s - 0.15, 0.5, 2.4) }))}><Minus size={13} /></button>
-            <button aria-label="Bigger" onClick={() => patch(sel!, i => ({ ...i, s: clamp(i.s + 0.15, 0.5, 2.4) }))}><Plus size={13} /></button>
-            <button aria-label="Remove" onClick={() => { commit({ ...scrap, items: scrap.items.filter(x => x.id !== sel) }); setSel(null); }}><Trash2 size={13} /></button>
-          </div>
-        )}
-      </div>
-      <div className="sb-tray" role="toolbar" aria-label="Scrapbook tools">
-        {STICKERS.map(n => <button key={n} aria-label={`Add ${n} sticker`} onClick={() => addItem({ type: 'sticker', name: n })}><Sticker name={n} size={26} /></button>)}
-        <i />
-        <button aria-label="Add a sticky note" title="Sticky note" onClick={() => addItem({ type: 'note', text: '', tint: scrap.items.length })}><StickyNote size={18} /></button>
-        <button aria-label="Change paper" title={`Paper: ${PAPERS[paperIdx % PAPERS.length].name}`} onClick={() => commit({ ...scrap, paper: (paperIdx + 1) % PAPERS.length })}><Palette size={18} /></button>
-      </div>
+    /* 4: what you did (left) */
+    <div className="mb-pg sb-page" key="p4">
+      <span className="sb-label" style={{ background: 'repeating-linear-gradient(45deg,#D9694F 0 7px,#e48a72 7px 14px)' }}>DAYS IT HAPPENED</span>
+      <ul className="sb-washi-bars">{did.map(r => <li key={r.id}><span>{r.label}</span><i><em style={{ width: `${(r.days / nDays) * 100}%`, background: `repeating-linear-gradient(45deg,${r.color} 0 6px,rgba(255,255,255,.28) 6px 12px)` }} /></i><b>{r.days} {r.days === 1 ? 'day' : 'days'}</b></li>)}</ul>
+      {!did.some(r => r.days) && <p className="mb-hand mb-faint">As you log on the other pages, this fills in by itself.</p>}
     </div>,
-    /* 5: note (right) */
+    /* 5: the month in numbers (right) */
     <div className="mb-pg sb-page sb-notepg" key="p5">
       <i className="sb-tape n" />
-      <small>A NOTE TO THIS MONTH</small>
-      <h3 className="mb-hand-title">{prompt}</h3>
-      <textarea className="mb-hand-area tall" value={note} onChange={e => saveNote(e.target.value)} placeholder="Write here. It saves as you go." />
+      <small>THE MONTH IN NUMBERS</small>
+      <ul className="sb-facts big">
+        <li><b>{nums.journal}</b><span>journal pages</span></li>
+        <li><b>{nums.reflect}</b><span>reflections answered</span></li>
+        <li><b>{nums.study}</b><span>studied</span></li>
+        <li><b>{nums.busiest}</b><span>busiest day</span></li>
+      </ul>
       <span className="sb-stk s4"><Sticker name={['heart', 'sun', 'star', 'bow'][(p.index + 2) % 4] as StickerName} size={46} /></span>
     </div>,
   ];
