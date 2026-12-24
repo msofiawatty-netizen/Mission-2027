@@ -5649,7 +5649,7 @@ body,
     min-width: 0 !important;
     max-width: 845px !important;
     margin: 0 !important;
-    transform: translateX(0);
+    transform: translateX(164px);
     transition: transform .85s cubic-bezier(.2,.75,.2,1);
     will-change: transform;
   }
@@ -5804,3 +5804,10 @@ body,
 .app .yrt .yrp-void{background:repeating-linear-gradient(45deg,rgba(245,239,198,.22) 0 1px,transparent 1px 4px)}
 .app .yrt .yrp-today{outline-color:#E3B04B}.app .yrt .yrp-sel{outline-color:#F5EFC6}
 .app .yrp{width:min(100%,340px)}
+
+/* Flashcard sits centred until the side column is revealed, then eases left */
+@media (min-width:1231px){
+ .app .quest-priority-layout:not(.is-revealed) .quest-wrap{transform:translateX(164px) !important}
+ .app .quest-priority-layout.is-revealed .quest-wrap{transform:translateX(0) !important}
+ .app .quest-priority-layout .quest-wrap{transition:transform .85s cubic-bezier(.2,.75,.2,1) !important}
+}
