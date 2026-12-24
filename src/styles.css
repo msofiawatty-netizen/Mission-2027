@@ -5847,3 +5847,9 @@ body,
  .app .yrt-mini b{grid-column:2;grid-row:2;align-self:start}
 }
 @media(min-width:1101px){.app .yrt-minis{grid-template-columns:repeat(8,minmax(0,1fr))}.app .yrt-mini{grid-template-columns:38px minmax(0,1fr);gap:0 7px;padding:6px 7px 6px 5px}}
+
+/* Aspiration card: keep full width on phones (grid track was collapsing to 0) */
+@media(max-width:760px){
+ .app .aspiration-overlay,.aspiration-overlay{justify-items:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .aspiration-card{width:100% !important}
+}
