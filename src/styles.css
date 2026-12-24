@@ -5928,3 +5928,22 @@ body,
  .app .reflect-card{min-height:661px}
 }
 .app .reflect-dial{position:relative;display:grid;justify-items:center}
+
+/* Reflect: dark paper like Write, sized to fit the screen */
+.app .reflect-card{background:#2b1d18;border:1px solid #594036;box-shadow:0 20px 55px #100a0866;color:#F5EFC6;padding:clamp(20px,3vw,34px)}
+.app .reflect-cat{color:#E3B04B}
+.app .reflect-card h3{color:#F5EFC6}
+.app .reflect-card textarea{color:#F5EFC6;border-top:1px solid rgba(245,239,198,.18);background:repeating-linear-gradient(transparent 0 31px,rgba(245,239,198,.09) 31px 32px)}
+.app .reflect-card textarea::placeholder{color:rgba(245,239,198,.4)}
+.app .reflect-foot{color:rgba(245,239,198,.5)}
+.app .reflect-empty span{color:#E3B04B}.app .reflect-empty p{color:rgba(245,239,198,.75)}
+.app .reflect-wheel{box-shadow:0 0 0 6px #2b1d18,0 0 0 7px #594036,0 14px 34px rgba(0,0,0,.45)}
+.app .reflect-pointer{border-top-color:#E3B04B}
+.app .reflect-spin{background:transparent;color:#F5EFC6;border:1px solid #E3B04B;box-shadow:none}
+.app .reflect-spin:hover:not(:disabled){background:#E3B04B;color:#231815}
+@media(min-width:761px){
+ .app .reflect{min-height:0;height:clamp(420px,calc(100svh - 270px),600px);grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+ .app .reflect-card{min-height:0;height:100%;overflow:hidden}
+ .app .reflect-card textarea{min-height:0;resize:none}
+ .app .reflect-wheel{width:clamp(220px,calc(100svh - 430px),300px);height:clamp(220px,calc(100svh - 430px),300px)}
+}
