@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Minus, Palette, Plus, RotateCcw, RotateCw, StickyNote, Trash2, Type, Smile } from 'lucide-react';
+import { Check, Minus, MousePointer2, Palette, Plus, RotateCcw, RotateCw, StickyNote, Trash2, Type, Smile } from 'lucide-react';
 import { safeSet } from './store';
 import { Sticker, STICKERS, type StickerName } from './Scrap';
 import './BeyondCanvas.css';
@@ -26,7 +26,7 @@ export default function BeyondCanvas() {
   const [store, setStore] = useState<Store>(load);
   const [view, setView] = useState<ViewId>(() => { try { return (localStorage.getItem(KEY + '-view') as ViewId) || 'favourites'; } catch { return 'favourites'; } });
   const [sel, setSel] = useState<string | null>(null);
-  const [tray, setTray] = useState(false);
+  const [panel, setPanel] = useState<'select' | 'note' | 'text' | 'stickers'>('select');
   const ref = useRef(store); ref.current = store;
   const canvas = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
@@ -35,14 +35,14 @@ export default function BeyondCanvas() {
   const save = (next: Store) => { ref.current = next; setStore(next); safeSet(KEY, JSON.stringify(next)); };
   const setItems = (list: Item[]) => save({ ...ref.current, [view]: list });
   const patch = (id: string, f: (i: Item) => Item) => setItems(items.map(i => (i.id === id ? f(i) : i)));
-  const pickView = (v: ViewId) => { setView(v); setSel(null); setTray(false); try { localStorage.setItem(KEY + '-view', v); } catch { /* ignore */ } };
+  const pickView = (v: ViewId) => { setView(v); setSel(null); setPanel('select'); try { localStorage.setItem(KEY + '-view', v); } catch { /* ignore */ } };
 
   const add = (it: Partial<Item> & { type: Item['type'] }) => {
     const r = canvas.current?.getBoundingClientRect();
     const top = r ? Math.max(0, -r.top) : 0;
     const id = crypto.randomUUID();
     const item: Item = { id, x: 18 + Math.random() * 50, y: top + 70 + Math.random() * 140, rot: Math.round((Math.random() - 0.5) * 8), scale: 1, colour: Math.floor(Math.random() * 5), text: '', date: today(), ...it };
-    setItems([...items, item]); setSel(id); setTray(false);
+    setItems([...items, item]); setSel(id);
   };
 
   const grab = (e: React.PointerEvent<HTMLDivElement>, it: Item) => {
@@ -87,7 +87,7 @@ export default function BeyondCanvas() {
       </div>
 
       <div className="bc-layout">
-      <div className="bc-canvas" ref={canvas} style={{ '--h': `${height}px` } as React.CSSProperties} onPointerDown={e => { if (e.target === e.currentTarget) { setSel(null); setTray(false); } }}>
+      <div className="bc-canvas" ref={canvas} style={{ '--h': `${height}px` } as React.CSSProperties} onPointerDown={e => { if (e.target === e.currentTarget) { setSel(null); setPanel('select'); } }}>
         {!items.length && <p className="bc-empty"><b>{meta.label}</b>{meta.hint}<span>Add a note, a line of text or a sticker, then drag it anywhere.</span></p>}
         {items.map(it => {
           const on = sel === it.id;
@@ -115,27 +115,36 @@ export default function BeyondCanvas() {
           );
         })}
       </div>
-      <aside className="bc-side" aria-label="Canvas tools">
-        <span className="bc-side-h">ADD</span>
-        <button type="button" className="bc-btn" onClick={() => add({ type: 'note' })}><StickyNote size={16} /><span>Note</span></button>
-        <button type="button" className="bc-btn" onClick={() => add({ type: 'text' })}><Type size={16} /><span>Text</span></button>
-        <button type="button" className={'bc-btn bc-stk-toggle' + (tray ? ' on' : '')} aria-expanded={tray} onClick={() => setTray(v => !v)}><Smile size={16} /><span>Stickers</span></button>
-        <div className={'bc-stickers' + (tray ? ' open' : '')} role="group" aria-label="Pick a sticker">
-          {STICKERS.map(st => <button key={st} type="button" aria-label={st} onClick={() => add({ type: 'sticker', sticker: st })}><Sticker name={st} size={38} /></button>)}
+      <div className="bc-dock">
+        <nav className="bc-rail" aria-label="Canvas tools">
+          <button type="button" aria-label="Select" title="Select" className={panel === 'select' ? 'active' : ''} onClick={() => setPanel('select')}><MousePointer2 size={18} /></button>
+          <button type="button" aria-label="Add a note" title="Note" className={panel === 'note' ? 'active' : ''} onClick={() => { setPanel('note'); add({ type: 'note' }); }}><StickyNote size={18} /></button>
+          <button type="button" aria-label="Add text" title="Text" className={panel === 'text' ? 'active' : ''} onClick={() => { setPanel('text'); add({ type: 'text' }); }}><Type size={18} /></button>
+          <button type="button" aria-label="Stickers" title="Stickers" aria-expanded={panel === 'stickers'} className={panel === 'stickers' ? 'active' : ''} onClick={() => setPanel(p => (p === 'stickers' ? 'select' : 'stickers'))}><Smile size={18} /></button>
+          {selected && <>
+            <i className="bc-rail-sep" aria-hidden="true" />
+            <button type="button" aria-label="Rotate left" title="Rotate left" onClick={() => patch(selected.id, i => ({ ...i, rot: i.rot - 6 }))}><RotateCcw size={18} /></button>
+            <button type="button" aria-label="Rotate right" title="Rotate right" onClick={() => patch(selected.id, i => ({ ...i, rot: i.rot + 6 }))}><RotateCw size={18} /></button>
+            <button type="button" aria-label="Smaller" title="Smaller" onClick={() => patch(selected.id, i => ({ ...i, scale: clamp(i.scale - 0.15, 0.5, 2.4) }))}><Minus size={18} /></button>
+            <button type="button" aria-label="Bigger" title="Bigger" onClick={() => patch(selected.id, i => ({ ...i, scale: clamp(i.scale + 0.15, 0.5, 2.4) }))}><Plus size={18} /></button>
+            {selected.type !== 'sticker' && <button type="button" aria-label="Change colour" title="Colour" onClick={() => patch(selected.id, i => ({ ...i, colour: (i.colour + 1) % (selected.type === 'note' ? NOTE_COLOURS.length : TEXT_COLOURS.length) }))}><Palette size={18} /></button>}
+            {view === 'bucket' && selected.type !== 'sticker' && <button type="button" aria-label={selected.done ? 'Mark not done' : 'Mark done'} title={selected.done ? 'Not done' : 'Mark done'} className={selected.done ? 'active' : ''} onClick={() => patch(selected.id, i => ({ ...i, done: !i.done }))}><Check size={18} /></button>}
+            <button type="button" aria-label="Delete" title="Delete" className="bc-rail-del" onClick={() => { setItems(items.filter(i => i.id !== selected.id)); setSel(null); }}><Trash2 size={18} /></button>
+          </>}
+        </nav>
+        <div className={'bc-panel' + (panel === 'stickers' ? ' open' : '')} aria-live="polite">
+          <span className="bc-panel-k">{panel === 'stickers' ? 'STICKERS' : panel === 'note' ? 'NOTE' : panel === 'text' ? 'TEXT' : 'SELECT'}</span>
+          {panel === 'stickers' ? <>
+            <b>Pick a sticker</b>
+            <div className="bc-stickers" role="group" aria-label="Pick a sticker">
+              {STICKERS.map(st => <button key={st} type="button" aria-label={st} onClick={() => add({ type: 'sticker', sticker: st })}><Sticker name={st} size={38} /></button>)}
+            </div>
+          </> : panel === 'note' ? <><b>A note was added</b><p>Type on it, and drag it by its tape. Use the tools below the divider to rotate, resize or recolour it.</p></>
+            : panel === 'text' ? <><b>A line of text was added</b><p>Type straight onto the canvas. Drag it anywhere and change its colour from the rail.</p></>
+            : selected ? <><b>Editing {selected.type === 'sticker' ? 'a sticker' : selected.type === 'note' ? 'a note' : 'text'}</b><p>Use the tools under the divider to rotate, resize, recolour{view === 'bucket' ? ', tick off' : ''} or delete it.</p></>
+            : <><b>Choose an element on your canvas</b><p>Tap an item to move or edit it, or add a note, text or sticker from the rail.</p></>}
         </div>
-        <span className="bc-side-h">{selected ? 'EDIT SELECTED' : 'EDIT'}</span>
-        {selected ? (
-          <div className="bc-edit">
-            <button type="button" className="bc-btn" onClick={() => patch(selected.id, i => ({ ...i, rot: i.rot - 6 }))}><RotateCcw size={16} /><span>Rotate left</span></button>
-            <button type="button" className="bc-btn" onClick={() => patch(selected.id, i => ({ ...i, rot: i.rot + 6 }))}><RotateCw size={16} /><span>Rotate right</span></button>
-            <button type="button" className="bc-btn" onClick={() => patch(selected.id, i => ({ ...i, scale: clamp(i.scale - 0.15, 0.5, 2.4) }))}><Minus size={16} /><span>Smaller</span></button>
-            <button type="button" className="bc-btn" onClick={() => patch(selected.id, i => ({ ...i, scale: clamp(i.scale + 0.15, 0.5, 2.4) }))}><Plus size={16} /><span>Bigger</span></button>
-            {selected.type !== 'sticker' && <button type="button" className="bc-btn" onClick={() => patch(selected.id, i => ({ ...i, colour: (i.colour + 1) % (selected.type === 'note' ? NOTE_COLOURS.length : TEXT_COLOURS.length) }))}><Palette size={16} /><span>Colour</span></button>}
-            {view === 'bucket' && selected.type !== 'sticker' && <button type="button" className={'bc-btn' + (selected.done ? ' on' : '')} onClick={() => patch(selected.id, i => ({ ...i, done: !i.done }))}><Check size={16} /><span>{selected.done ? 'Not done' : 'Mark done'}</span></button>}
-            <button type="button" className="bc-btn bc-del" onClick={() => { setItems(items.filter(i => i.id !== selected.id)); setSel(null); }}><Trash2 size={16} /><span>Delete</span></button>
-          </div>
-        ) : <p className="bc-side-tip">Tap anything on the canvas to rotate, resize, recolour or delete it.</p>}
-      </aside>
+      </div>
       </div>
     </section>
   );

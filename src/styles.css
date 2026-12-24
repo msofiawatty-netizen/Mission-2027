@@ -5853,3 +5853,16 @@ body,
  .app .aspiration-overlay,.aspiration-overlay{justify-items:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
  .aspiration-card{width:100% !important}
 }
+
+/* Postcard editor (final word): the card keeps its own column, the tool rail + panel sit in the empty space to its right */
+@media (min-width:761px){
+ .aspiration-overlay:has(.aspiration-editor-dock){display:flex!important;align-items:center!important;justify-content:center!important;grid-template-columns:none!important;padding:14px 96px 14px 20px!important;box-sizing:border-box!important}
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-card{flex:0 1 auto!important;margin:0!important;width:min(100%,1080px,calc((100dvh - 40px)*1.55))!important;max-width:100%!important;height:auto!important;max-height:calc(100dvh - 28px)!important;aspect-ratio:1.55/1!important;justify-self:auto!important}
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-editor-dock{position:fixed!important;top:50%!important;right:16px!important;left:auto!important;bottom:auto!important;transform:translateY(-50%)!important;width:auto!important;max-width:none!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;grid-column:auto!important}
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-icon-rail{flex:0 0 56px!important;width:56px!important;position:static!important}
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-editor-dock .aspiration-editor-panel{position:absolute!important;right:calc(100% + 10px)!important;top:50%!important;bottom:auto!important;left:auto!important;transform:translateY(-50%)!important;width:238px!important;max-height:80dvh!important;flex:none!important;z-index:5}
+}
+@media (min-width:1180px){
+ .aspiration-overlay:has(.aspiration-editor-dock){padding-right:352px!important}
+ .aspiration-overlay:has(.aspiration-editor-dock) .aspiration-editor-dock .aspiration-editor-panel{position:static!important;transform:none!important;width:238px!important;right:auto!important;top:auto!important}
+}
