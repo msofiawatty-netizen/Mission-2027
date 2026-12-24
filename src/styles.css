@@ -5903,3 +5903,21 @@ body,
 .app .journal-cal .cal-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font:500 11px 'DM Sans',sans-serif;color:rgba(245,239,198,.6)}
 .app .journal-cal .cal-foot i{display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#E3B04B}
 .app .journal-cal .cal-foot button{border:0;background:transparent;color:#F5EFC6;font:600 11px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+
+/* Dear Me: Reflect */
+.app .reflect{display:grid;grid-template-columns:320px minmax(0,1fr);gap:32px;align-items:start;max-width:1000px;margin-top:8px}
+.app .reflect-wheelbox{position:relative;display:grid;justify-items:center;gap:14px}
+.app .reflect-wheel{width:300px;height:300px;border-radius:50%;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+.app .reflect-pointer{position:absolute;top:-8px;left:50%;margin-left:-11px;z-index:2;border:11px solid transparent;border-top:22px solid #F5EFC6;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.app .reflect-spin{padding:11px 34px;border:0;border-radius:999px;background:#F5EFC6;color:#231815;font:700 12px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 #D9694F}
+.app .reflect-spin:disabled{opacity:.55;cursor:default;box-shadow:none}
+.app .reflect-note{margin:0;font:italic 13px 'Newsreader',Georgia,serif;color:rgba(245,239,198,.6);text-align:center}
+.app .reflect-card{min-height:360px;padding:28px 30px;border-radius:4px;background:#F5EFC6;color:#231815;box-shadow:6px 6px 0 #4D0E12;display:flex;flex-direction:column;gap:12px}
+.app .reflect-cat{font:600 11px 'DM Mono',monospace;letter-spacing:.16em;color:#4D0E12}
+.app .reflect-card h3{margin:0;font:italic 400 clamp(22px,2.6vw,30px)/1.25 'Newsreader',Georgia,serif;color:#4D0E12}
+.app .reflect-card textarea{flex:1;min-height:200px;width:100%;box-sizing:border-box;padding:10px 0;border:0;border-top:1px solid rgba(77,14,18,.25);background:repeating-linear-gradient(transparent 0 31px,rgba(77,14,18,.14) 31px 32px);color:#231815;font:400 17px/32px 'Newsreader',Georgia,serif;resize:vertical;outline:none}
+.app .reflect-foot{font:11px 'DM Mono',monospace;color:#4A2E27;min-height:14px}
+.app .reflect-empty{display:grid;place-content:center;gap:10px;flex:1;text-align:center}
+.app .reflect-empty span{font:600 11px 'DM Mono',monospace;letter-spacing:.16em;color:#4D0E12}
+.app .reflect-empty p{margin:0;font:italic 20px 'Newsreader',Georgia,serif;color:#4A2E27}
+@media(max-width:760px){.app .reflect{grid-template-columns:1fr;gap:26px}.app .reflect-wheel{width:min(300px,82vw);height:min(300px,82vw)}.app .reflect-card{padding:22px 20px}}
