@@ -76,3 +76,13 @@
  .bc-panel.open{width:min(238px,calc(100vw - 92px));top:0}
  .bc-layout .bc-canvas{min-height:max(var(--h,0px),calc(100svh - 300px))}
 }
+
+/* Rail pinned to the extreme right edge of the screen (laptop) */
+@media(min-width:761px){
+ .bc{width:min(1240px,calc(100% - 150px));margin:0 auto 0 max(24px,calc((100vw - 1240px)/2 - 40px))}
+ .bc-layout{grid-template-columns:minmax(0,1fr)}
+ .bc-dock{position:fixed;top:92px;right:14px;z-index:50}
+ .bc-panel{display:none}
+ .bc-panel.open{display:block;position:absolute;right:calc(100% + 10px);top:0;align-self:auto}
+ .bc-rail{max-height:calc(100svh - 112px)}
+}
