@@ -5965,3 +5965,5 @@ body,
 .app .xp2 .xp-finance-tabs,.app .xp2 .xp-finance-overview{max-width:1260px;margin-left:auto;margin-right:auto;box-sizing:border-box}
 .app .xp2 .xp-finance-tabs{padding-left:0;padding-right:0}
 .app .xp2 .xp-timeline-panel{max-width:1260px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.app .xp-ledger-amount-cell input.credit{color:#2f6b3a!important;font-weight:700}
+.app .xp-ledger-amount-cell input.debit{color:#a3231f!important;font-weight:700}
