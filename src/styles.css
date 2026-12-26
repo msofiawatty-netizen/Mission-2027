@@ -6003,3 +6003,56 @@ body,
 .app .xp-slip.allowance strong{font:700 26px 'Playfair Display',serif}
 @media(max-width:760px){.app .xp-ledger-balance{gap:12px}.app .xp-jar{width:66px;height:80px}.app .xp-slips{grid-template-columns:1fr 1fr;gap:16px 10px}.app .xp-slip .slip-amt{font-size:22px}}
 @media(max-width:760px){.app .xp-slips{grid-template-columns:repeat(2,minmax(0,1fr))}.app .xp-slip{min-width:0}.app .xp-slip .slip-foot{flex-wrap:wrap;gap:4px}.app .xp-slip .slip-foot input[type=date]{flex-basis:100%}.app .xp-daydots{gap:5px}.app .xp-daydots>i{width:12px;height:12px}}
+
+/* Money extras: where it went, repeats, pinboard wishlist, goal trails */
+.app .xp-extras{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1260px;margin:0 auto 6px;box-sizing:border-box;width:100%}
+.app .xp-where,.app .xp-repeats{padding:20px 22px;border:1px solid rgba(245,239,198,.16);border-radius:6px;background:rgba(245,239,198,.03);color:#F5EFC6}
+.app .xp-extras small{font:600 10px 'DM Mono',monospace;letter-spacing:.16em;color:#E3B04B}
+.app .xp-extras .muted,.app .xp-timeline-panel .muted{margin:10px 0 0;font:italic 14px 'Newsreader',Georgia,serif;color:rgba(245,239,198,.6)}
+.app .xp-where-bar{display:flex;height:16px;margin:14px 0 12px;border-radius:999px;overflow:hidden;background:rgba(245,239,198,.1)}
+.app .xp-where-bar i{display:block;height:100%}
+.app .xp-where ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.app .xp-where li{display:flex;align-items:center;gap:9px;font:500 14px 'DM Sans',sans-serif}
+.app .xp-where li b{width:10px;height:10px;border-radius:50%}
+.app .xp-where li span{margin-left:auto;font:12px 'DM Mono',monospace;color:rgba(245,239,198,.75)}
+.app .xp-repeats-head{display:flex;justify-content:space-between;align-items:center}
+.app .xp-repeats-head button,.app .xp-add-toggle{padding:6px 14px;border:1px solid rgba(245,239,198,.35);border-radius:999px;background:transparent;color:#F5EFC6;font:600 11px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.app .xp-repeats-head button:hover,.app .xp-add-toggle:hover{background:#F5EFC6;color:#231815}
+.app .xp-repeats ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.app .xp-repeats li{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;background:rgba(245,239,198,.07);font:500 14px 'DM Sans',sans-serif}
+.app .xp-repeats li span{font:700 14px 'DM Mono',monospace}.app .xp-repeats li span.debit{color:#e58f7a!important}.app .xp-repeats li span.credit{color:#9DB38A!important}
+.app .xp-repeats li em{margin-left:auto;font:italic 13px 'Newsreader',Georgia,serif;color:rgba(245,239,198,.6)}
+.app .xp-repeats li button{border:0;background:transparent;color:rgba(245,239,198,.6);cursor:pointer;font-size:18px}
+.app .xp-repeat-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.app .xp-repeat-form input,.app .xp-repeat-form select{flex:1 1 120px;min-width:0;padding:10px 12px;border:0;border-radius:6px;background:#fffaf0;color:#231815;font:14px 'DM Sans',sans-serif}
+.app .xp-repeat-form .go{padding:10px 20px;border:0;border-radius:6px;background:#4D0E12;color:#F5EFC6;font:700 12px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
+.app .xp2 .xp-subhead{display:flex;align-items:center;gap:14px}.app .xp2 .xp-subhead .xp-add-toggle{margin-left:auto}
+.app .xp-pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:26px 20px;padding:14px 6px 6px}
+.app .xp-pin{position:relative;display:grid;gap:5px;padding:12px 12px 10px;background:#fffaf0;color:#231815;border-radius:3px;box-shadow:0 8px 18px rgba(0,0,0,.35);transform:rotate(var(--tilt,0deg));transition:transform .15s}
+.app .xp-pin:hover{transform:rotate(0) translateY(-3px)}
+.app .xp-pin .pin{position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#B5452F;box-shadow:inset -2px -2px 0 rgba(0,0,0,.25),0 2px 3px rgba(0,0,0,.4)}
+.app .xp-pin-img{width:100%;aspect-ratio:1.25;object-fit:cover;border-radius:2px;display:block}
+.app .xp-pin-img.blank{display:grid;place-items:center;font:700 44px 'Playfair Display',serif;color:rgba(255,255,255,.85)}
+.app .xp-pin b{font:italic 17px/1.2 'Newsreader',Georgia,serif}.app .xp-pin small{font:12px 'DM Mono',monospace;color:#6b5645}
+.app .xp-pin .wait{font:italic 12px 'Newsreader',Georgia,serif;color:#8C4A5E}
+.app .xp-pin-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border-radius:4px;background:#f6e3a0;font:600 12px 'DM Sans',sans-serif}
+.app .xp-pin-ask button{padding:4px 10px;border:1px solid #231815;border-radius:999px;background:transparent;font:600 11px 'DM Sans',sans-serif;cursor:pointer;color:#231815}
+.app .xp-pin-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+.app .xp-pin-foot select{flex:1;min-width:0;border:1px solid rgba(74,46,39,.3);border-radius:4px;background:transparent;font:11px 'DM Sans',sans-serif;color:#231815;padding:3px}
+.app .xp-pin-foot a,.app .xp-pin-foot button{border:0;background:transparent;color:#4D0E12;font:600 11px 'DM Sans',sans-serif;cursor:pointer;text-decoration:underline;padding:2px}
+.app .xp-pin-stamp{position:absolute;right:8px;top:56px;padding:3px 9px;border:3px double #2f6b3a;border-radius:4px;color:#2f6b3a;font:700 14px 'DM Mono',monospace;letter-spacing:.12em;transform:rotate(-12deg);background:rgba(255,250,240,.85)}
+.app .xp-pin.got .xp-pin-img{filter:saturate(.7)}.app .xp-pin.gone{opacity:.5;filter:grayscale(.8)}
+.app .xp-goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding-top:8px}
+.app .xp-goal{display:grid;gap:10px;padding:16px 18px;border:1px solid rgba(245,239,198,.18);border-radius:8px;background:rgba(245,239,198,.04);color:#F5EFC6}
+.app .xp-goal-top{display:flex;align-items:center;gap:12px}.app .xp-goal-top>div{display:grid;flex:1}.app .xp-goal-top b{font:italic 20px 'Newsreader',Georgia,serif}.app .xp-goal-top span{font:12px 'DM Mono',monospace;color:#E3B04B}
+.app .xp-goal-top button{border:0;background:transparent;color:rgba(245,239,198,.55);font-size:18px;cursor:pointer}
+.app .xp-goal-track{position:relative;height:10px;margin:8px 10px 4px 2px;border-radius:999px;background:repeating-linear-gradient(90deg,rgba(245,239,198,.2) 0 6px,transparent 6px 12px)}
+.app .xp-goal-track i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#9DB38A,#E3B04B)}
+.app .xp-goal-track u{position:absolute;top:-8px;margin-left:-8px;text-decoration:none;font-size:20px;color:#F5EFC6;filter:drop-shadow(0 1px 2px #000)}
+.app .xp-goal-track s{position:absolute;right:-10px;top:-14px;text-decoration:none;font-size:20px;color:#D9694F}
+.app .xp-goal-add{display:flex;gap:8px}.app .xp-goal-add input{flex:1;min-width:0;padding:9px 12px;border:0;border-radius:6px;background:#fffaf0;color:#231815;font:14px 'DM Sans',sans-serif}
+.app .xp-goal-add button{padding:9px 18px;border:0;border-radius:6px;background:#4D0E12;color:#F5EFC6;font:700 11px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
+@media(max-width:760px){.app .xp-extras{grid-template-columns:1fr}.app .xp-pins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.app .xp-extras{margin-top:26px}
+.app .xp-transfer-btn{margin-top:14px;padding:10px 18px;border:1px solid #E3B04B;border-radius:999px;background:transparent;color:#F5EFC6;font:600 11px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
+.app .xp-transfer-btn:hover{background:#E3B04B;color:#231815}
