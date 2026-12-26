@@ -6215,3 +6215,28 @@ body,
 .app .xp-trig button{padding:3px 10px;border:1px solid rgba(245,239,198,.3);border-radius:999px;background:transparent;color:rgba(245,239,198,.75);font:500 10px 'DM Mono',monospace;cursor:pointer}
 .app .xp-trig button.on{background:#E3B04B;border-color:#E3B04B;color:#231815}
 .app .xp-trig-top{font:italic 13px 'Fraunces',Georgia,serif;color:#E3B04B}
+
+/* ===== XP & Expenses: prints and patterns, in step with the homepage ===== */
+.app .xp-page{background-image:repeating-linear-gradient(115deg,rgba(245,239,198,.022) 0 1px,transparent 1px 10px)}
+.app .xp-page{--p-lat:repeating-linear-gradient(45deg,rgba(245,239,198,.05) 0 1px,transparent 1px 16px),repeating-linear-gradient(-45deg,rgba(245,239,198,.05) 0 1px,transparent 1px 16px);--p-dot:radial-gradient(rgba(245,239,198,.14) 1.2px,transparent 1.5px);--p-stripe:repeating-linear-gradient(135deg,rgba(227,176,75,.10) 0 2px,transparent 2px 13px);--p-grid:linear-gradient(rgba(165,188,214,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(165,188,214,.09) 1px,transparent 1px);--p-rule:repeating-linear-gradient(transparent 0 27px,rgba(157,179,138,.14) 27px 28px)}
+.app .xp-page :is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp-activity-list,.xp-consumption-meter,.xp-savings-callout,.xp2-cycles,.xp-extras>div,.xp-deficit-panel){position:relative;border-radius:10px;border:1px solid rgba(245,239,198,.2);--sh:#E3B04B;box-shadow:6px 6px 0 var(--sh)}
+/* rotate looks down each page */
+.app .xp-page section:nth-of-type(4n+1):is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp-activity-list,.xp-savings-callout,.xp2-cycles,.xp-consumption-meter,.xp-deficit-panel){background:var(--p-lat),#4D0E12;--sh:#D9694F}
+.app .xp-page section:nth-of-type(4n+2):is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp-activity-list,.xp-savings-callout,.xp2-cycles,.xp-consumption-meter,.xp-deficit-panel){background:var(--p-dot) 0 0/14px 14px,#4A2E27;--sh:#A5BCD6}
+.app .xp-page section:nth-of-type(4n+3):is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp-activity-list,.xp-savings-callout,.xp2-cycles,.xp-consumption-meter,.xp-deficit-panel){background:var(--p-stripe),#231815;--sh:#E3B04B}
+.app .xp-page section:nth-of-type(4n):is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp-activity-list,.xp-savings-callout,.xp2-cycles,.xp-consumption-meter,.xp-deficit-panel){background:var(--p-grid) 0 0/22px 22px,#2f1d19;--sh:#9DB38A}
+.app .xp-page .xp-extras>div:nth-child(1){background:var(--p-dot) 0 0/14px 14px,#4A2E27;--sh:#9DB38A}
+.app .xp-page .xp-extras>div:nth-child(2){background:var(--p-stripe),#231815;--sh:#D9694F}
+/* tape on every other panel */
+.app .xp-page :is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp2-cycles):nth-of-type(odd)::before{content:'';position:absolute;top:-11px;left:36px;width:84px;height:22px;background:rgba(165,188,214,.82);transform:rotate(-3deg);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.app .xp-page :is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp2-cycles):nth-of-type(even)::before{content:'';position:absolute;top:-11px;right:44px;width:84px;height:22px;background:rgba(227,176,75,.85);transform:rotate(2.5deg);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+/* heroes */
+.app .xp-page :is(.xp-productivity-hero,.xp-consumption-hero){background:var(--p-lat),#4D0E12;border:1px solid #E3B04B;box-shadow:8px 8px 0 #E3B04B;border-radius:12px}
+.app .xp-page .xp-ledger-cover{background-image:var(--p-lat),radial-gradient(circle at 80% 20%,rgba(227,176,75,.1),transparent 55%);box-shadow:8px 8px 0 #E3B04B}
+/* tabs get a print too */
+.app .xp-section-nav button{background-image:var(--p-dot);background-size:12px 12px}
+/* page-level corner motifs like the quest card */
+.app .xp-page .xp2-mast{background-image:none}
+@media(max-width:540px){.app .xp-page :is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp-activity-list,.xp-consumption-meter,.xp-savings-callout,.xp2-cycles,.xp-extras>div,.xp-deficit-panel){box-shadow:4px 4px 0 var(--sh)}}
+.app .xp-page :is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp-activity-list,.xp-consumption-meter,.xp-savings-callout,.xp2-cycles,.xp-deficit-panel){margin-top:20px;margin-bottom:12px}
+.app .xp-page .xp-col{gap:22px}
