@@ -6107,3 +6107,21 @@ body,
 .app .yr-goals form button{padding:10px 18px;border:0;border-radius:6px;background:#F5EFC6;color:#231815;font:600 12px 'DM Mono',monospace;letter-spacing:.08em;cursor:pointer}
 .app .yr-goals form button:disabled{opacity:.4;cursor:default}
 .app .yr-lower .yr-goals{margin:0;align-self:stretch}
+
+/* Year goals, louder */
+.app .yr-lower .yr-goals{position:relative;background:#4D0E12;border-color:#E3B04B;box-shadow:6px 6px 0 #E3B04B}
+.app .yr-goals h2{font-size:34px;line-height:1}
+.app .yr-goals h2 u{text-decoration:none;color:#E3B04B;font-style:italic}
+.app .yr-goals-pips{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
+.app .yr-goals-pips i{width:22px;height:8px;border-radius:8px;background:rgba(245,239,198,.18)}
+.app .yr-goals-pips i.on{background:#E3B04B}
+.app .yr-goals li{position:relative;border-bottom:0;margin:8px 0;padding:12px 14px;border-radius:8px;background:rgba(245,239,198,.07);border-left:5px solid var(--gc,#E3B04B);transition:transform .15s}
+.app .yr-goals li:hover{transform:translateX(4px) rotate(-.4deg)}
+.app .yr-goals li.c0{--gc:#D9694F}.app .yr-goals li.c1{--gc:#E3B04B}.app .yr-goals li.c2{--gc:#9DB38A}.app .yr-goals li.c3{--gc:#A5BCD6}.app .yr-goals li.c4{--gc:#E58F7A}
+.app .yr-goal-no{font:italic 600 22px 'Fraunces',Georgia,serif;color:var(--gc);min-width:30px}
+.app .yr-goal-box{border-color:var(--gc)}
+.app .yr-goals li.done .yr-goal-box{background:var(--gc);border-color:var(--gc)}
+.app .yr-goal-stamp{flex:none;transform:rotate(-8deg);padding:2px 8px;border:2px solid #9DB38A;border-radius:4px;color:#9DB38A;font:700 10px 'DM Mono',monospace;letter-spacing:.14em}
+.app .yr-goals li.done span{text-decoration:line-through;text-decoration-color:var(--gc)}
+.app .yr-goals form input{border-style:dashed}
+.app .yr-goals form button{background:#E3B04B}
