@@ -6125,3 +6125,44 @@ body,
 .app .yr-goals li.done span{text-decoration:line-through;text-decoration-color:var(--gc)}
 .app .yr-goals form input{border-style:dashed}
 .app .yr-goals form button{background:#E3B04B}
+
+/* Habits: clean check-in grid */
+.app .xp-habit-week,.app .xp-habit-row{grid-template-columns:minmax(0,1fr) repeat(7,34px) 30px;gap:6px}
+.app .xp-habit-row{overflow:visible;border-top:1px solid rgba(245,239,198,.14);padding:9px 0}
+.app .xp-habit-row>b{font:500 16px 'Fraunces',Georgia,serif;overflow-wrap:anywhere;text-align:left}
+.app .xp-habit-row>button:not(.xp-habit-more){width:34px;height:34px;border:1.5px solid rgba(245,239,198,.3);border-radius:8px;background:transparent;color:#231815;font-size:16px;cursor:pointer;padding:0}
+.app .xp-habit-row>button:disabled{border-style:dashed;opacity:.28;cursor:default}
+.app .xp-habit-row>button.done{background:#9DB38A!important;border-color:#9DB38A!important}
+.app .xp-habit-row>button.now:not(.done):not(:disabled){border-color:#E3B04B;box-shadow:0 0 0 2px rgba(227,176,75,.3)}
+.app .xp-habit-week span.now{color:#E3B04B;font-weight:700}
+.app .xp-habit-more{width:30px;height:30px;border:0;background:transparent;color:rgba(245,239,198,.55);font-size:20px;cursor:pointer;padding:0}
+.app .xp-habit-more:hover,.app .xp-habit-more[aria-expanded=true]{color:#E3B04B}
+.app .xp-habit-set{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:10px 12px;border-radius:8px;background:rgba(245,239,198,.06)}
+.app .xp-habit-set .xp-habit-custom-days button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(245,239,198,.3);background:transparent;color:#F5EFC6;font-size:11px}
+.app .xp-habit-set .xp-habit-custom-days button.on{background:#E3B04B;color:#231815;border-color:#E3B04B}
+.app .xp-habit-set .xp-habit-custom-days{display:flex;gap:4px}
+.app .xp-habit-set .xp-habit-pause{padding:6px 12px;border:1px solid rgba(245,239,198,.35);border-radius:999px;background:transparent;color:#F5EFC6;font:600 10px 'DM Mono',monospace;cursor:pointer}
+.app .xp-habit-set .xp-habit-delete{margin-left:auto;color:#D9694F;cursor:pointer}
+@media(max-width:540px){.app .xp-habit-week,.app .xp-habit-row{grid-template-columns:minmax(0,1fr) repeat(7,28px) 24px;gap:3px}.app .xp-habit-row>button:not(.xp-habit-more){width:28px;height:30px}}
+
+/* Habits: sticker-sheet look */
+.app .xp-habits-panel{background:#4D0E12;border:1px solid #E3B04B;box-shadow:6px 6px 0 rgba(227,176,75,.9);border-radius:10px;position:relative}
+.app .xp-habits-panel h2{font:600 34px/1 'Fraunces',Georgia,serif;color:#F5EFC6}
+.app .xp-habit-add input{border-style:dashed;border-radius:6px}
+.app .xp-habit-add button{background:#E3B04B;border-color:#E3B04B;color:#231815;border-radius:6px;font-weight:700}
+.app .xp-habit-week{border-bottom:0;padding:6px 0 0}
+.app .xp-habit-wrap{margin:8px 0}
+.app .xp-habit-row{--hc:#E3B04B;border:0;border-left:5px solid var(--hc);border-radius:8px;background:rgba(245,239,198,.07);padding:10px 10px 10px 12px;transition:transform .15s}
+.app .xp-habit-row:hover{transform:translateX(3px)}
+.app .xp-habit-row.hc0{--hc:#D9694F}.app .xp-habit-row.hc1{--hc:#E3B04B}.app .xp-habit-row.hc2{--hc:#9DB38A}.app .xp-habit-row.hc3{--hc:#A5BCD6}.app .xp-habit-row.hc4{--hc:#E58F7A}
+.app .xp-habit-row>b{display:flex;flex-direction:column;gap:2px;font:500 17px/1.15 'Fraunces',Georgia,serif;color:#F5EFC6}
+.app .xp-habit-row>b em{font:italic 600 13px 'Fraunces',Georgia,serif;color:var(--hc)}
+.app .xp-habit-row>b small{font:500 10px 'DM Mono',monospace;letter-spacing:.08em;color:rgba(245,239,198,.55);text-transform:uppercase}
+.app .xp-habit-row>button:not(.xp-habit-more){border-radius:50%;border-color:rgba(245,239,198,.28);color:#231815;font-weight:700;transition:transform .12s}
+.app .xp-habit-row>button:not(.xp-habit-more):not(:disabled):hover{transform:scale(1.1)}
+.app .xp-habit-row>button.done{background:var(--hc)!important;border-color:var(--hc)!important;transform:rotate(-8deg)}
+.app .xp-habit-row>button.now:not(.done):not(:disabled){border-color:var(--hc);box-shadow:0 0 0 3px rgba(245,239,198,.12)}
+.app .xp-habit-set{margin:-2px 0 0 5px;border-radius:0 0 8px 8px}
+.app .xp-habit-wrap .xp-habit-more{border-radius:6px}
+@media(max-width:540px){.app .xp-habit-row>b small{display:none}}
+.app .xp-habit-week{padding-left:17px;padding-right:10px}
