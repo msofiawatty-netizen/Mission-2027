@@ -6106,3 +6106,4 @@ body,
 .app .yr-goals form input{flex:1;min-width:0;padding:10px 12px;border:1px solid rgba(245,239,198,.25);border-radius:6px;background:transparent;color:#F5EFC6;font:14px 'DM Sans',sans-serif}
 .app .yr-goals form button{padding:10px 18px;border:0;border-radius:6px;background:#F5EFC6;color:#231815;font:600 12px 'DM Mono',monospace;letter-spacing:.08em;cursor:pointer}
 .app .yr-goals form button:disabled{opacity:.4;cursor:default}
+.app .yr-lower .yr-goals{margin:0;align-self:stretch}

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Plus, Trash2 } from 'lucide-react';
-import { LEVEL_XP } from './levels';
 import { safeSet } from './store';
 import YearTracker from './YearRings';
 
@@ -58,14 +57,6 @@ export default function YearView(p:Props) {
 
   <YearTracker selected={selected} setSelected={setSelected} events={p.importantEvents} tick={`${selected}|${feelings.length}|${p.xp}`}/>
 
-  <section className="yr-goals">
-   <div className="yr-goals-head"><div><span className="wk-eyebrow">WHAT I'M AIMING FOR</span><h2>Goals for {YEAR}</h2></div>{goals.length>0&&<span className="yr-goals-count">{goalsDone}<small>/{goals.length} done</small></span>}</div>
-   {goals.length>0&&<div className="yr-goals-bar" aria-hidden="true"><i style={{width:`${goalsDone/goals.length*100}%`}}/></div>}
-   <ul>{goals.map(g=><li key={g.id} className={g.done?'done':''}><button type="button" role="checkbox" aria-checked={g.done} aria-label={g.text} className="yr-goal-box" onClick={()=>setGoals(v=>v.map(x=>x.id===g.id?{...x,done:!x.done}:x))}>{g.done&&<Check size={13}/>}</button><span>{g.text}</span><button type="button" className="yr-goal-del" aria-label={`Remove ${g.text}`} onClick={()=>setGoals(v=>v.filter(x=>x.id!==g.id))}><Trash2 size={13}/></button></li>)}</ul>
-   <form onSubmit={e=>{e.preventDefault();const t=goalDraft.trim();if(!t)return;setGoals(v=>[...v,{id:crypto.randomUUID(),text:t,done:false}]);setGoalDraft('');}}>
-    <input aria-label="Add a goal" value={goalDraft} onChange={e=>setGoalDraft(e.target.value)} placeholder="Add a goal for the year"/><button type="submit" disabled={!goalDraft.trim()}>ADD</button>
-   </form>
-  </section>
 
   <div className="yr-lower">
    <section className="wk-dates yr-dates" ref={datesRef}>
@@ -78,7 +69,14 @@ export default function YearView(p:Props) {
     </form>}
     {upcoming.length?<ul className="wk-date-list">{upcoming.map(e=>{const d=new Date(e.date+'T00:00:00');return <li key={e.id}><button className="wk-date-row" onClick={()=>openEditor(e)} aria-label={`Edit ${e.title}`}><span className="wk-date-tile"><small>{d.toLocaleDateString('en-IN',{month:'short'}).toUpperCase()}</small><b>{d.getDate()}</b></span><span className="wk-date-body"><b>{e.title}</b><em>{d.toLocaleDateString('en-IN',{weekday:'long',year:'numeric'})}</em></span><i>{p.eventCountdown(e.date).replace(/^1 days/i,'1 day')}</i></button></li>;})}</ul>:!editing&&<p className="wk-dates-empty">Nothing coming up yet. Add a date when one matters.</p>}
    </section>
-   <section className="yr-ladder" aria-label="Level ladder"><div className="wk-section-head"><span className="wk-eyebrow">THE LADDER · EACH LEVEL ASKS A LITTLE MORE</span><span className="wk-hint">You are on level {p.level}.</span></div><ol>{p.levels.map((n,i)=><li key={n} className={i+1<p.level?'done':i+1===p.level?'now':''}><b>{i+1}</b><span>{n}</span><small>{LEVEL_XP[i].toLocaleString('en-IN')} XP</small></li>)}</ol></section>
+   <section className="yr-goals">
+    <div className="yr-goals-head"><div><span className="wk-eyebrow">WHAT I'M AIMING FOR</span><h2>Goals for {YEAR}</h2></div>{goals.length>0&&<span className="yr-goals-count">{goalsDone}<small>/{goals.length} done</small></span>}</div>
+    {goals.length>0&&<div className="yr-goals-bar" aria-hidden="true"><i style={{width:`${goalsDone/goals.length*100}%`}}/></div>}
+    <ul>{goals.map(g=><li key={g.id} className={g.done?'done':''}><button type="button" role="checkbox" aria-checked={g.done} aria-label={g.text} className="yr-goal-box" onClick={()=>setGoals(v=>v.map(x=>x.id===g.id?{...x,done:!x.done}:x))}>{g.done&&<Check size={13}/>}</button><span>{g.text}</span><button type="button" className="yr-goal-del" aria-label={`Remove ${g.text}`} onClick={()=>setGoals(v=>v.filter(x=>x.id!==g.id))}><Trash2 size={13}/></button></li>)}</ul>
+    <form onSubmit={e=>{e.preventDefault();const t=goalDraft.trim();if(!t)return;setGoals(v=>[...v,{id:crypto.randomUUID(),text:t,done:false}]);setGoalDraft('');}}>
+     <input aria-label="Add a goal" value={goalDraft} onChange={e=>setGoalDraft(e.target.value)} placeholder="Add a goal for the year"/><button type="submit" disabled={!goalDraft.trim()}>ADD</button>
+    </form>
+   </section>
   </div>
   <div className="yr-note"><span>A SNAPSHOT, NOT A SCORECARD</span><p>Progress looks different in every area. Blank days are just days.</p><button onClick={p.goToday}>BACK TO TODAY →</button></div>
  </section>;
