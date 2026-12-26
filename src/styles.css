@@ -5967,3 +5967,39 @@ body,
 .app .xp2 .xp-timeline-panel{max-width:1260px;margin-left:auto;margin-right:auto;box-sizing:border-box}
 .app .xp-ledger-amount-cell input.credit{color:#2f6b3a!important;font-weight:700}
 .app .xp-ledger-amount-cell input.debit{color:#a3231f!important;font-weight:700}
+
+/* Cash book: jar, day dots, paper slips */
+.app .xp-ledger-balance{display:flex!important;align-items:center;gap:18px}
+.app .xp-ledger-balance .xp-bal-text{display:grid;gap:6px;justify-items:start}
+.app .xp-jar{width:108px;height:130px;flex:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.app .xp-jar-wave{animation:xpwave 5s linear infinite}
+@keyframes xpwave{to{transform:translateX(-50px)}}
+@media(prefers-reduced-motion:reduce){.app .xp-jar-wave{animation:none}}
+.app .xp-daydots{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 4px 18px}
+.app .xp-daydots>i{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(77,14,18,.28);box-sizing:border-box}
+.app .xp-daydots>i.kept{background:#E3B04B;border-color:#b98a2a}
+.app .xp-daydots>i.spent{background:#B5452F;border-color:#7d2a1c}
+.app .xp-daydots>i.earned{background:#6E9A5B;border-color:#46703a}
+.app .xp-daydots>i.future{background:transparent;border-style:dashed}
+.app .xp-daydots>i.now{outline:2px solid #4D0E12;outline-offset:2px}
+.app .xp-daydots>span{display:inline-flex;align-items:center;gap:5px;margin-left:10px;font:600 9px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6b5645}
+.app .xp-daydots>span b{width:9px;height:9px;border-radius:50%;display:inline-block}
+.app .xp-daydots b.kept{background:#E3B04B}.app .xp-daydots b.spent{background:#B5452F}.app .xp-daydots b.earned{background:#6E9A5B}
+.app .xp-slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px 16px;padding:6px 6px 14px}
+.app .xp-slip{position:relative;display:grid;gap:4px;padding:20px 14px 12px;background:#fffaf0;color:#231815;border-radius:2px;box-shadow:0 6px 14px rgba(60,35,20,.22);transform:rotate(var(--tilt,0deg));transition:transform .15s;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 7px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 7px repeat-x}
+.app .xp-slip:hover,.app .xp-slip:focus-within{transform:rotate(0) translateY(-3px)}
+.app .xp-slip .tape{position:absolute;top:-1px;left:50%;width:54px;height:13px;margin-left:-27px;opacity:.85}
+.app .xp-slip small{font:600 9px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#6b5645}
+.app .xp-slip input{width:100%;box-sizing:border-box;border:0;background:transparent;color:#231815;font:inherit;outline:none;padding:2px 0}
+.app .xp-slip .slip-note{font:italic 15px 'Newsreader',Georgia,serif;border-bottom:1px dashed rgba(74,46,39,.25)}
+.app .xp-slip .slip-amt{font:700 26px 'Playfair Display',serif;-moz-appearance:textfield}
+.app .xp-slip .slip-amt.credit{color:#2f6b3a}.app .xp-slip .slip-amt.debit{color:#a3231f}
+.app .xp-slip.out{border-left:4px solid #B5452F}.app .xp-slip.in{border-left:4px solid #6E9A5B}
+.app .xp-slip .slip-foot{display:flex;align-items:center;gap:8px;font:10px 'DM Mono',monospace;color:#6b5645}
+.app .xp-slip .slip-foot input[type=date]{width:auto;flex:1;min-width:0;font:10px 'DM Mono',monospace;color:#6b5645}
+.app .xp-slip .xp-ledger-delete{margin:0;opacity:.5}.app .xp-slip:hover .xp-ledger-delete{opacity:1}
+.app .xp-slip.allowance{background:#f6e3a0;border-left:4px solid #E3B04B}
+.app .xp-slip.allowance b{font:italic 16px 'Newsreader',Georgia,serif}
+.app .xp-slip.allowance strong{font:700 26px 'Playfair Display',serif}
+@media(max-width:760px){.app .xp-ledger-balance{gap:12px}.app .xp-jar{width:66px;height:80px}.app .xp-slips{grid-template-columns:1fr 1fr;gap:16px 10px}.app .xp-slip .slip-amt{font-size:22px}}
+@media(max-width:760px){.app .xp-slips{grid-template-columns:repeat(2,minmax(0,1fr))}.app .xp-slip{min-width:0}.app .xp-slip .slip-foot{flex-wrap:wrap;gap:4px}.app .xp-slip .slip-foot input[type=date]{flex-basis:100%}.app .xp-daydots{gap:5px}.app .xp-daydots>i{width:12px;height:12px}}
