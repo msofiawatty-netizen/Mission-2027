@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
 import { LEVEL_XP } from './levels';
 import { safeSet } from './store';
 import YearTracker from './YearRings';
 
 type Ev = { id: string; title: string; date: string };
 type Entry = { date: string; kind?: string; category?: string; amount?: number; minutes?: number; status?: string };
+type Goal = { id: string; text: string; done: boolean };
 type Props = {
   xp: number; level: number; levels: string[]; photoCount: number; importantEvents: Ev[];
   eventCountdown: (date: string) => string; onSaveEvent: (e: Ev) => void;
@@ -25,6 +26,10 @@ export default function YearView(p:Props) {
  const [editing,setEditing]=useState<Ev|null>(null);
  const [feelingDraft,setFeelingDraft]=useState('');
  const [feelings,setFeelings]=useState<string[]>(()=>read('mission-year-feels-2027',[]));
+ const [goals,setGoals]=useState<Goal[]>(()=>read('mission-year-goals-2027',[]));
+ const [goalDraft,setGoalDraft]=useState('');
+ useEffect(()=>{safeSet('mission-year-goals-2027',JSON.stringify(goals));},[goals]);
+ const goalsDone=goals.filter(g=>g.done).length;
  const datesRef=useRef<HTMLElement|null>(null);
  useEffect(()=>{safeSet('mission-year-feels-2027',JSON.stringify(feelings));},[feelings]);
  const showedUp=Object.keys(read<Record<string,boolean>>('mission-claim-log',{})).filter(d=>d.startsWith(String(YEAR))).length;
@@ -52,6 +57,15 @@ export default function YearView(p:Props) {
   </section>
 
   <YearTracker selected={selected} setSelected={setSelected} events={p.importantEvents} tick={`${selected}|${feelings.length}|${p.xp}`}/>
+
+  <section className="yr-goals">
+   <div className="yr-goals-head"><div><span className="wk-eyebrow">WHAT I'M AIMING FOR</span><h2>Goals for {YEAR}</h2></div>{goals.length>0&&<span className="yr-goals-count">{goalsDone}<small>/{goals.length} done</small></span>}</div>
+   {goals.length>0&&<div className="yr-goals-bar" aria-hidden="true"><i style={{width:`${goalsDone/goals.length*100}%`}}/></div>}
+   <ul>{goals.map(g=><li key={g.id} className={g.done?'done':''}><button type="button" role="checkbox" aria-checked={g.done} aria-label={g.text} className="yr-goal-box" onClick={()=>setGoals(v=>v.map(x=>x.id===g.id?{...x,done:!x.done}:x))}>{g.done&&<Check size={13}/>}</button><span>{g.text}</span><button type="button" className="yr-goal-del" aria-label={`Remove ${g.text}`} onClick={()=>setGoals(v=>v.filter(x=>x.id!==g.id))}><Trash2 size={13}/></button></li>)}</ul>
+   <form onSubmit={e=>{e.preventDefault();const t=goalDraft.trim();if(!t)return;setGoals(v=>[...v,{id:crypto.randomUUID(),text:t,done:false}]);setGoalDraft('');}}>
+    <input aria-label="Add a goal" value={goalDraft} onChange={e=>setGoalDraft(e.target.value)} placeholder="Add a goal for the year"/><button type="submit" disabled={!goalDraft.trim()}>ADD</button>
+   </form>
+  </section>
 
   <div className="yr-lower">
    <section className="wk-dates yr-dates" ref={datesRef}>

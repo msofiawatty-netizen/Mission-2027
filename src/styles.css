@@ -6086,3 +6086,23 @@ body,
 .app .xp-due input{padding:9px 10px;border:0;border-radius:6px;background:#fffaf0;color:#231815;font:13px 'DM Sans',sans-serif}
 .app .xp-goal-by label{display:flex;align-items:center;gap:8px;font:600 10px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(245,239,198,.7)}
 .app .xp-goal-by input{padding:6px 8px;border:1px solid rgba(245,239,198,.3);border-radius:6px;background:transparent;color:#F5EFC6;font:13px 'DM Sans',sans-serif;color-scheme:dark}
+
+/* Year goals */
+.app .yr-goals{margin:28px 0;padding:22px 24px;border:1px solid rgba(245,239,198,.18);border-radius:10px;background:rgba(35,24,21,.55);text-align:left}
+.app .yr-goals-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.app .yr-goals h2{margin:4px 0 0;font:600 26px 'Fraunces',Georgia,serif;color:#F5EFC6}
+.app .yr-goals-count{font:600 22px 'DM Mono',monospace;color:#E3B04B}.app .yr-goals-count small{font-size:11px;color:rgba(245,239,198,.6);margin-left:4px}
+.app .yr-goals-bar{height:4px;margin:14px 0 6px;border-radius:4px;background:rgba(245,239,198,.12);overflow:hidden}
+.app .yr-goals-bar i{display:block;height:100%;background:#9DB38A;transition:width .3s}
+.app .yr-goals ul{list-style:none;margin:10px 0;padding:0}
+.app .yr-goals li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed rgba(245,239,198,.15);color:#F5EFC6;font:15px 'DM Sans',sans-serif}
+.app .yr-goals li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.app .yr-goals li.done span{opacity:.55;text-decoration:line-through}
+.app .yr-goal-box{width:22px;height:22px;flex:none;display:grid;place-items:center;border:1.5px solid #E3B04B;border-radius:5px;background:transparent;color:#231815;cursor:pointer;padding:0}
+.app .yr-goals li.done .yr-goal-box{background:#9DB38A;border-color:#9DB38A}
+.app .yr-goal-del{border:0;background:transparent;color:rgba(245,239,198,.45);cursor:pointer;padding:4px}
+.app .yr-goal-del:hover{color:#D9694F}
+.app .yr-goals form{display:flex;gap:8px;margin-top:12px}
+.app .yr-goals form input{flex:1;min-width:0;padding:10px 12px;border:1px solid rgba(245,239,198,.25);border-radius:6px;background:transparent;color:#F5EFC6;font:14px 'DM Sans',sans-serif}
+.app .yr-goals form button{padding:10px 18px;border:0;border-radius:6px;background:#F5EFC6;color:#231815;font:600 12px 'DM Mono',monospace;letter-spacing:.08em;cursor:pointer}
+.app .yr-goals form button:disabled{opacity:.4;cursor:default}
