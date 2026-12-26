@@ -6166,3 +6166,20 @@ body,
 .app .xp-habit-wrap .xp-habit-more{border-radius:6px}
 @media(max-width:540px){.app .xp-habit-row>b small{display:none}}
 .app .xp-habit-week{padding-left:17px;padding-right:10px}
+
+/* Make-up menu */
+.app .xp-makeup{grid-column:1/-1;border-top:1px solid #62493a;padding-top:13px;text-align:left}
+.app .xp-makeup>small{font:600 10px 'DM Mono',monospace;letter-spacing:.12em;color:#A5BCD6}
+.app .xp-makeup-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.app .xp-makeup-chips>span{display:inline-flex;align-items:center;border:1px solid #E3B04B;border-radius:999px;overflow:hidden}
+.app .xp-makeup-chips>span button{padding:8px 12px;border:0;background:transparent;color:#F5EFC6;font:500 13px 'DM Sans',sans-serif;cursor:pointer}
+.app .xp-makeup-chips>span button:hover{background:#E3B04B;color:#231815}
+.app .xp-makeup-chips b{color:#E3B04B;font:600 11px 'DM Mono',monospace;margin-left:4px}
+.app .xp-makeup-chips>span button:hover b{color:#231815}
+.app .xp-makeup-chips i{padding:0 10px 0 2px;color:rgba(245,239,198,.4);font-style:normal;cursor:pointer}
+.app .xp-makeup-chips i:hover{color:#D9694F}
+.app .xp-makeup-add{padding:8px 14px;border:1px dashed rgba(245,239,198,.4);border-radius:999px;background:transparent;color:#F5EFC6;font:600 10px 'DM Mono',monospace;cursor:pointer}
+.app .xp-makeup form{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.app .xp-makeup form input{padding:9px 10px;border:1px solid rgba(245,239,198,.3);border-radius:6px;background:transparent;color:#F5EFC6;font:13px 'DM Sans',sans-serif}
+.app .xp-makeup form input:first-child{flex:1;min-width:140px}.app .xp-makeup form input[type=number]{width:80px}
+.app .xp-makeup form button{padding:9px 16px;border:0;border-radius:6px;background:#E3B04B;color:#231815;font:700 11px 'DM Mono',monospace;cursor:pointer}
