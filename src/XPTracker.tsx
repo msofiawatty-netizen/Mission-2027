@@ -98,7 +98,7 @@ export default function XPTracker(){
  const [habits,setHabits]=useState<Habit[]>(()=>read('mission-productivity-habits-v1',[]));
  const [habitDraft,setHabitDraft]=useState('');
  type Makeup={id:string;title:string;xp:number};
- const [makeups,setMakeups]=useState<Makeup[]>(()=>read('mission-makeups-v1',[]));
+ const [makeups,setMakeups]=useState<Makeup[]>(()=>read<Makeup[]|null>('mission-makeups-v1',null)??[['5 pushups',5],['10 min stretching',10],['10 min journaling',10],['15 min walk',15],['20 min reading',20],['20 min cleaning',20],['30 min study',30]].map(([t,x])=>({id:'d-'+t,title:t as string,xp:x as number})));
  const [muT,setMuT]=useState('');const [muX,setMuX]=useState('');const [muAdd,setMuAdd]=useState(false);
  const saveMakeups=(n:Makeup[])=>{setMakeups(n);safeSet('mission-makeups-v1',JSON.stringify(n))};
  const [habitOpen,setHabitOpen]=useState<string|null>(null);
