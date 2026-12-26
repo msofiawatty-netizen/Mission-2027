@@ -6183,3 +6183,27 @@ body,
 .app .xp-makeup form input{padding:9px 10px;border:1px solid rgba(245,239,198,.3);border-radius:6px;background:transparent;color:#F5EFC6;font:13px 'DM Sans',sans-serif}
 .app .xp-makeup form input:first-child{flex:1;min-width:140px}.app .xp-makeup form input[type=number]{width:80px}
 .app .xp-makeup form button{padding:9px 16px;border:0;border-radius:6px;background:#E3B04B;color:#231815;font:700 11px 'DM Mono',monospace;cursor:pointer}
+
+/* Weekly target, battery, receipt */
+.app .xp-week-target{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(245,239,198,.18);text-align:left}
+.app .xp-week-target small{font:600 10px 'DM Mono',monospace;letter-spacing:.12em;color:#A5BCD6}
+.app .xp-week-target b{font:600 18px 'DM Mono',monospace;color:#E3B04B}
+.app .xp-week-bar{flex:1;min-width:120px;height:8px;border-radius:8px;background:rgba(245,239,198,.14);overflow:hidden}
+.app .xp-week-bar i{display:block;height:100%;background:#9DB38A}
+.app .xp-week-target button{padding:6px 12px;border:1px solid rgba(245,239,198,.35);border-radius:999px;background:transparent;color:#F5EFC6;font:600 10px 'DM Mono',monospace;cursor:pointer}
+.app .xp-week-target em{flex-basis:100%;font:italic 14px 'Fraunces',Georgia,serif;color:rgba(245,239,198,.8)}
+.app .xp-battery{display:flex;gap:4px;padding:5px;border:2px solid #F5EFC6;border-radius:6px;position:relative;min-width:200px}
+.app .xp-battery:after{content:'';position:absolute;right:-8px;top:30%;width:5px;height:40%;background:#F5EFC6;border-radius:0 2px 2px 0}
+.app .xp-battery i{flex:1;height:22px;border-radius:2px;background:rgba(245,239,198,.1)}
+.app .xp-battery i.on{background:#9DB38A}
+.app .xp-consumption-meter.over .xp-battery i.on{background:#D9694F}
+.app .xp-receipt-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.app .xp-receipt{width:min(340px,100%);padding:22px 20px 28px;background:#F5EFC6;color:#231815;font:13px 'DM Mono',monospace;text-align:left;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x}
+.app .xp-receipt h3{margin:0;font:700 20px 'DM Mono',monospace;letter-spacing:.2em;text-align:center}
+.app .xp-receipt p{margin:4px 0 0;text-align:center;font-size:10px;letter-spacing:.1em}
+.app .xp-receipt hr{border:0;border-top:2px dashed #231815;margin:14px 0}
+.app .xp-receipt div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.app .xp-receipt .cmp b{color:#4D0E12}
+.app .xp-receipt .thx{margin-top:16px;font-weight:700}
+.app .xp-receipt-print{padding:9px 16px;border:1px solid #E3B04B;border-radius:999px;background:transparent;color:#F5EFC6;font:600 10px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
+@media print{body *{visibility:hidden}#xp-receipt,#xp-receipt *{visibility:visible}#xp-receipt{position:absolute;left:0;top:0;-webkit-mask:none;mask:none}}
