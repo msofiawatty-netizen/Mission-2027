@@ -6240,3 +6240,41 @@ body,
 @media(max-width:540px){.app .xp-page :is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp-activity-list,.xp-consumption-meter,.xp-savings-callout,.xp2-cycles,.xp-extras>div,.xp-deficit-panel){box-shadow:4px 4px 0 var(--sh)}}
 .app .xp-page :is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp-activity-list,.xp-consumption-meter,.xp-savings-callout,.xp2-cycles,.xp-deficit-panel){margin-top:20px;margin-bottom:12px}
 .app .xp-page .xp-col{gap:22px}
+
+/* ===== Irregular blocks: a broken grid instead of full-width slabs ===== */
+@media(min-width:900px){
+.app .xp-page :is(.xp-expense-layout,.xp-consumption-layout){display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:30px 24px;align-items:start;grid-auto-flow:row dense}
+.app .xp-page .xp-expense-layout>*,.app .xp-page .xp-consumption-layout>*{grid-column:1/-1;margin-top:0;margin-bottom:0;min-width:0}
+/* expenses */
+.app .xp-page .xp2-quickexp{grid-column:1/8}
+.app .xp-page .xp-savings-callout{grid-column:8/13;margin-top:24px}
+.app .xp-page .xp-extras{grid-column:8/13;display:flex;flex-direction:column;gap:22px;margin:24px 0 0;width:auto}
+.app .xp-page .xp-ledger-paper{grid-column:1/-1}
+.app .xp-page .xp2-cycles{grid-column:1/6}
+.app .xp-page .xp-expense-layout .xp-timeline-panel:nth-last-of-type(4){grid-column:6/13;margin-top:34px}
+.app .xp-page .xp-expense-layout .xp-timeline-panel:nth-last-of-type(3){grid-column:1/8}
+.app .xp-page .xp-expense-layout .xp-timeline-panel:nth-last-of-type(2){grid-column:8/13;margin-top:44px}
+.app .xp-page .xp-expense-layout .xp-timeline-panel:nth-last-of-type(1){grid-column:3/12}
+/* consumption */
+.app .xp-page .xp-consumption-meter{grid-column:1/8}
+.app .xp-page .xp-consumption-layout>.xp-productivity-form{grid-column:1/8}
+.app .xp-page .xp-deficit-panel{grid-column:8/13;margin-top:40px}
+.app .xp-page .xp-consumption-list{grid-column:3/13}
+/* productivity: lopsided columns, right one drops lower */
+.app .xp-page .xp-prod-two{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+.app .xp-page .xp-prod-two>.xp-productivity-hero{grid-column:1/-1}
+.app .xp-page .xp-prod-two>.xp-col:last-child{margin-top:36px}
+/* reports */
+.app .xp-page .xp-days{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px 24px;align-items:start}
+.app .xp-page .xp-days>*{grid-column:1/-1;min-width:0}
+.app .xp-page .xp-days>.xp-timeline-panel:nth-of-type(1){grid-column:1/6}
+.app .xp-page .xp-days>.xp-timeline-panel:nth-of-type(2){grid-column:6/13;margin-top:30px}
+.app .xp-page .xp-days>.xp-timeline-panel:nth-of-type(3){grid-column:3/11}
+}
+/* uneven corners and a slight lean so no two blocks match */
+.app .xp-page :is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp-activity-list,.xp-consumption-meter,.xp-savings-callout,.xp2-cycles,.xp-extras>div,.xp-deficit-panel,.xp-habits-panel){border-radius:26px 6px 24px 8px}
+.app .xp-page section:nth-of-type(2n):is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp-activity-list,.xp-consumption-meter,.xp2-cycles,.xp-deficit-panel){border-radius:6px 28px 8px 24px}
+.app .xp-page :is(.xp-timeline-panel,.xp-deficit-panel,.xp2-cycles):nth-of-type(3n+1){transform:rotate(-.35deg)}
+.app .xp-page :is(.xp-timeline-panel,.xp-deficit-panel,.xp-consumption-meter):nth-of-type(3n){transform:rotate(.4deg)}
+.app .xp-page :is(.xp-productivity-hero,.xp-consumption-hero,.xp-ledger-cover){border-radius:34px 8px 30px 8px}
+@media(max-width:899px){.app .xp-page :is(.xp-timeline-panel,.xp-deficit-panel,.xp2-cycles,.xp-consumption-meter){transform:none}}
