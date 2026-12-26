@@ -6207,3 +6207,11 @@ body,
 .app .xp-receipt .thx{margin-top:16px;font-weight:700}
 .app .xp-receipt-print{padding:9px 16px;border:1px solid #E3B04B;border-radius:999px;background:transparent;color:#F5EFC6;font:600 10px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
 @media print{body *{visibility:hidden}#xp-receipt,#xp-receipt *{visibility:visible}#xp-receipt{position:absolute;left:0;top:0;-webkit-mask:none;mask:none}}
+
+/* Reports day browser, triggers, forecast */
+.app .xp-days .journal-datebar{margin:0 0 6px}
+.app .xp-forecast{display:block;margin-top:6px;font:italic 13px 'Fraunces',Georgia,serif;color:rgba(245,239,198,.75)}
+.app .xp-trig{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1;margin-top:4px}
+.app .xp-trig button{padding:3px 10px;border:1px solid rgba(245,239,198,.3);border-radius:999px;background:transparent;color:rgba(245,239,198,.75);font:500 10px 'DM Mono',monospace;cursor:pointer}
+.app .xp-trig button.on{background:#E3B04B;border-color:#E3B04B;color:#231815}
+.app .xp-trig-top{font:italic 13px 'Fraunces',Georgia,serif;color:#E3B04B}
