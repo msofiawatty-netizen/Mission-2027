@@ -6337,3 +6337,30 @@ body,
 .app .xp-slip.sel{outline:2px solid #E3B04B;outline-offset:2px}
 .app .xp-page .xp-section-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 @media(max-width:540px){.app .xp-page .xp-section-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}.app .xp-page .xp-section-nav button{padding-left:8px;padding-right:8px}}
+
+/* ===== Big screens: use the width so pages fit without long scrolls ===== */
+@media(min-width:1100px){
+.dw-page{max-width:1480px;padding:28px 40px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 28px;align-items:start}
+.dw-page>.dw-mast{grid-column:1/-1;margin:0}
+.dw-page>.dw-mast h1{font-size:44px;margin:4px 0}
+.dw-page>.dw-card{grid-column:1;grid-row:2;margin:0}
+.dw-page>.dw-period{grid-column:2;grid-row:2/4;margin:0}
+.dw-page>.dw-history{grid-column:1;grid-row:3;margin:0}
+.dw-card .dw-choice-row{padding:8px 0}
+.dw-card .dw-note textarea{min-height:54px}
+.dw-period-calendar{gap:4px;margin:10px 0}
+.dw-period-calendar button{aspect-ratio:1.55}
+}
+@media(min-width:1100px) and (min-height:720px){
+.game-hub-fitness{width:min(1400px,calc(100% - 80px))}
+.game-hub-fitness .game-hub-content{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px 18px;align-items:stretch}
+.game-hub-fitness .game-hub-content>*{grid-column:1/-1;margin:0}
+.game-hub-fitness .fitness-cover{min-height:0;height:262px;overflow:hidden}
+.game-hub-fitness .fitness-cover-copy{padding-top:22px;padding-bottom:22px;min-height:0}
+.game-hub-fitness .fitness-cover-art{min-height:0;height:100%}
+.game-hub-fitness .fitness-quest-card{height:200px;min-height:0}
+.game-hub-fitness .fitness-logbook{grid-column:1/8!important;grid-row:4}
+.game-hub-fitness .fitness-first-note{grid-column:8/13!important;grid-row:4;height:auto}
+.game-hub-fitness .fitness-recent-heading{display:none}
+.game-hub-fitness .fitness-section-heading{margin-bottom:-6px}
+}
