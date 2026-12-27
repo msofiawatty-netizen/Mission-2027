@@ -6251,10 +6251,6 @@ body,
 .app .xp-page .xp-extras{grid-column:8/13;display:flex;flex-direction:column;gap:22px;margin:24px 0 0;width:auto}
 .app .xp-page .xp-ledger-paper{grid-column:1/-1}
 .app .xp-page .xp2-cycles{grid-column:1/6}
-.app .xp-page .xp-expense-layout .xp-timeline-panel:nth-last-of-type(4){grid-column:6/13;margin-top:34px}
-.app .xp-page .xp-expense-layout .xp-timeline-panel:nth-last-of-type(3){grid-column:1/8}
-.app .xp-page .xp-expense-layout .xp-timeline-panel:nth-last-of-type(2){grid-column:8/13;margin-top:44px}
-.app .xp-page .xp-expense-layout .xp-timeline-panel:nth-last-of-type(1){grid-column:3/12}
 /* consumption */
 .app .xp-page .xp-consumption-meter{grid-column:1/8}
 .app .xp-page .xp-consumption-layout>.xp-productivity-form{grid-column:1/8}
@@ -6278,3 +6274,46 @@ body,
 .app .xp-page :is(.xp-timeline-panel,.xp-deficit-panel,.xp-consumption-meter):nth-of-type(3n){transform:rotate(.4deg)}
 .app .xp-page :is(.xp-productivity-hero,.xp-consumption-hero,.xp-ledger-cover){border-radius:34px 8px 30px 8px}
 @media(max-width:899px){.app .xp-page :is(.xp-timeline-panel,.xp-deficit-panel,.xp2-cycles,.xp-consumption-meter){transform:none}}
+
+/* ===== Layout reset: clear strips on top, two even columns below, no gaps ===== */
+@media(min-width:900px){
+.app .xp-page .xp-expense-layout{align-items:stretch;gap:24px}
+.app .xp-page .xp-expense-layout>*{margin:0!important;transform:none!important}
+.app .xp-page .xp-expense-layout .xp-p-income{grid-column:1/-1}
+.app .xp-page .xp-expense-layout .xp-extras{display:contents}
+.app .xp-page .xp-expense-layout .xp-where{grid-column:1/6}
+.app .xp-page .xp-expense-layout .xp-repeats{grid-column:6/13}
+.app .xp-page .xp-expense-layout .xp-savings-callout{grid-column:1/-1}
+.app .xp-page .xp-expense-layout .xp2-cycles{grid-column:1/8}
+.app .xp-page .xp-expense-layout .xp-p-savings{grid-column:8/13}
+.app .xp-page .xp-expense-layout .xp-p-wish{grid-column:1/6}
+.app .xp-page .xp-expense-layout .xp-p-goals{grid-column:6/13}
+.app .xp-page .xp2-quickexp{grid-column:1/-1}
+/* consumption */
+.app .xp-page .xp-consumption-layout{align-items:stretch}
+.app .xp-page .xp-consumption-layout>*{margin:0!important;transform:none!important}
+.app .xp-page .xp-consumption-meter{grid-column:1/-1}
+.app .xp-page .xp-consumption-layout>.xp-productivity-form{grid-column:1/8}
+.app .xp-page .xp-deficit-panel{grid-column:8/13}
+.app .xp-page .xp-consumption-list{grid-column:1/-1}
+/* reports */
+.app .xp-page .xp-days{align-items:stretch}
+.app .xp-page .xp-days>*{margin:0!important;transform:none!important}
+.app .xp-page .xp-days>.xp-timeline-panel:nth-of-type(1){grid-column:1/6}
+.app .xp-page .xp-days>.xp-timeline-panel:nth-of-type(2){grid-column:6/13}
+.app .xp-page .xp-days>.xp-timeline-panel:nth-of-type(3){grid-column:1/-1}
+}
+/* productivity: one clean column */
+.app .xp-page .xp-prod-one{display:flex;flex-direction:column;gap:24px;max-width:1260px;margin:0 auto}
+.app .xp-page .xp-prod-one>*{margin:0!important;transform:none!important}
+.app .xp-page .xp-productivity-hero.xp-slim{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px;padding:16px 22px;min-height:0;border-radius:12px;box-shadow:none}
+.app .xp-page .xp-slim .xp-productivity-total{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.app .xp-page .xp-slim .xp-productivity-total b{font-size:28px;margin:0}
+.app .xp-page .xp-slim .xp-week-target{margin:0;padding:0;border:0;flex:1;min-width:260px}
+.app .xp-act-head{display:flex;align-items:center;gap:12px}
+.app .xp-log-toggle{padding:7px 14px;border:1px solid #E3B04B;border-radius:999px;background:transparent;color:#E3B04B;font:700 10px 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
+.app .xp-log-toggle[aria-expanded=true]{background:#E3B04B;color:#231815}
+.app .xp-act-form{margin:4px 0 14px;padding:14px;border:1px dashed rgba(245,239,198,.3);border-radius:8px}
+/* no tape or lean: they added noise */
+.app .xp-page :is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp2-cycles)::before{display:none!important}
+.app .xp-page :is(.xp-timeline-panel,.xp-deficit-panel,.xp2-cycles,.xp-consumption-meter){transform:none!important}
