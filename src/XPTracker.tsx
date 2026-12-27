@@ -42,8 +42,11 @@ const TIMER='mission-timer-v1';
 type TimerState={kind:string;cat:string;note:string;started:number};
 const clock=(ms:number)=>{const t=Math.max(0,Math.floor(ms/1000));return pad(Math.floor(t/3600))+':'+pad(Math.floor(t%3600/60))+':'+pad(t%60)};
 function QuickForm({kind,cats,recent,onLog}:{kind:'productivity'|'consumption';cats:string[];recent:Entry[];onLog:(l:Log)=>void}){
- const [cat,setCat]=useState(cats[0]);
- const [mins,setMins]=useState(30);
+ const last=read<{cat?:string;mins?:number}>('mission-lastlog-'+kind,{});
+ const [cat,setCat]=useState(last.cat&&cats.includes(last.cat)?last.cat:cats[0]);
+ const [mins,setMins]=useState(last.mins||30);
+ const [flash,setFlash]=useState('');
+ useEffect(()=>{if(!flash)return;const id=window.setTimeout(()=>setFlash(''),2600);return()=>window.clearTimeout(id)},[flash]);
  const [note,setNote]=useState('');
  const [start,setStart]=useState(nowTime());
  const [timer,setTimer]=useState<TimerState|null>(()=>{const t=read<TimerState|null>(TIMER,null);return t&&t.kind===kind?t:null});
@@ -54,7 +57,7 @@ function QuickForm({kind,cats,recent,onLog}:{kind:'productivity'|'consumption';c
  const stopTimer=()=>{if(!timer)return;const mins=Math.max(1,Math.round((Date.now()-timer.started)/60000)),d=new Date(timer.started);onLog({category:timer.cat,amount:mins,note:timer.note,start:pad(d.getHours())+':'+pad(d.getMinutes())});clearTimer();setNote('')};
  const xpGain=kind==='productivity'&&!noXp.includes(cat)?Math.floor(mins/30)*10:0;
  const endedJustNow=()=>{const d=new Date();const m=Math.max(0,d.getHours()*60+d.getMinutes()-mins);setStart(pad(Math.floor(m/60))+':'+pad(m%60))};
- const submit=()=>{if(!(mins>=1))return;onLog({category:cat,amount:Math.round(mins),note:note.trim(),start});setNote('');setStart(nowTime())};
+ const submit=()=>{if(!(mins>=1))return;onLog({category:cat,amount:Math.round(mins),note:note.trim(),start});safeSet('mission-lastlog-'+kind,JSON.stringify({cat,mins}));setFlash('Logged '+cat+' · '+mins+' min');setNote('');setStart(nowTime())};
  return <div className="xp2-quick">
   {timer&&<div className="xp2-timer" role="timer"><i className="dot"/><div><small>{timer.cat.toUpperCase()} · RUNNING</small><b>{clock(Date.now()-timer.started)}</b>{timer.note&&<em>{timer.note}</em>}</div><button type="button" className="stop" onClick={stopTimer}>Stop and log</button><button type="button" className="ghost" onClick={clearTimer}>Discard</button></div>}
   {recent.length>0&&<div className="xp2-row"><small>AGAIN?</small><div className="xp2-chips">{recent.map(r=><button type="button" key={r.id} className="xp2-chip ghost" onClick={()=>{setCat(r.category);setNote(r.note);setMins(r.amount)}}>{r.category}{r.note?' · '+r.note:''} <em>{r.amount}m</em></button>)}</div></div>}
@@ -62,7 +65,7 @@ function QuickForm({kind,cats,recent,onLog}:{kind:'productivity'|'consumption';c
   <div className="xp2-row"><small>HOW LONG</small><div className="xp2-chips">{minuteChips.map(m=><button type="button" key={m} className={'xp2-chip'+(mins===m?' on':'')} aria-pressed={mins===m} onClick={()=>setMins(m)}>{m<60?m+' min':m%60?Math.floor(m/60)+'h '+m%60:m/60+' h'}</button>)}<label className="xp2-custom"><input type="number" min="1" inputMode="numeric" aria-label="Custom minutes" value={mins||''} onChange={e=>setMins(Number(e.target.value))}/><span>min</span></label></div></div>
   <div className="xp2-row"><small>STARTED</small><div className="xp2-chips"><input className="xp2-time" type="time" aria-label="Start time" value={start} onChange={e=>setStart(e.target.value)}/><button type="button" className="xp2-chip ghost" onClick={()=>setStart(nowTime())}>Now</button><button type="button" className="xp2-chip ghost" onClick={endedJustNow}>Just ended</button></div></div>
   <div className="xp2-row xp2-note"><small>NOTE</small><input value={note} onChange={e=>setNote(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')submit()}} placeholder={kind==='productivity'?'What did you work on? (optional)':'What did you watch? (optional)'}/></div>
-  <div className="xp2-submit"><span>{kind==='productivity'?(xpGain?<>Earns <b>+{xpGain} XP</b></>:'Logged for the picture, no XP for this one'):'Counts toward today\u2019s content budget'}</span><div className="xp2-actions">{!timer&&<button type="button" className="ghost" onClick={startTimer}><Clock3 size={14}/> START TIMER</button>}<button type="button" onClick={submit}><Plus size={15}/> LOG IT</button></div></div>
+  <div className="xp2-submit"><span>{flash?<b className="xp-flash" role="status">✓ {flash}</b>:kind==='productivity'?(xpGain?<>Earns <b>+{xpGain} XP</b></>:'Logged for the picture, no XP for this one'):'Counts toward today\u2019s content budget'}</span><div className="xp2-actions">{!timer&&<button type="button" className="ghost" onClick={startTimer}><Clock3 size={14}/> START TIMER</button>}<button type="button" onClick={submit}><Plus size={15}/> LOG IT</button></div></div>
  </div>;
 }
 
@@ -87,8 +90,11 @@ export default function XPTracker(){
  const [editAllow,setEditAllow]=useState(false);
  const [allowInput,setAllowInput]=useState('');
  const [openCycle,setOpenCycle]=useState<string|null>(null);
- const [expenseSign,setExpenseSign]=useState<'spent'|'earned'>('spent');
- const [qeChip,setQeChip]=useState('Food');
+ const [expenseSign,setExpenseSign]=useState<'spent'|'earned'>(()=>read<'spent'|'earned'>('mission-qe-sign','spent'));
+ const [qeChip,setQeChip]=useState(()=>read<string>('mission-qe-chip','Food'));
+ const [qeFlash,setQeFlash]=useState<{id:string;text:string}|null>(null);
+ useEffect(()=>{if(!qeFlash)return;const id=window.setTimeout(()=>setQeFlash(null),6000);return()=>window.clearTimeout(id)},[qeFlash]);
+ useEffect(()=>{safeSet('mission-qe-sign',JSON.stringify(expenseSign));safeSet('mission-qe-chip',JSON.stringify(qeChip))},[expenseSign,qeChip]);
  const [qeAmount,setQeAmount]=useState('');
  const [qeNote,setQeNote]=useState('');
  const [showTransfer,setShowTransfer]=useState(false);
@@ -166,8 +172,9 @@ export default function XPTracker(){
  };
  const addExpense=()=>{
   const value=Math.abs(Number(qeAmount));if(!Number.isFinite(value)||value===0)return;
-  saveEntries([...entries,{id:crypto.randomUUID(),date:today(),section:'expenses',category:qeChip,amount:expenseSign==='spent'?-value:value,note:qeNote.trim()||qeChip}]);
-  setQeAmount('');setQeNote('');
+  const nid=crypto.randomUUID();saveEntries([...entries,{id:nid,date:today(),section:'expenses',category:qeChip,amount:expenseSign==='spent'?-value:value,note:qeNote.trim()||qeChip}]);
+  setQeFlash({id:nid,text:(expenseSign==='spent'?'Spent ':'Earned ')+money(value)+' · '+qeChip});
+  setQeAmount('');setQeNote('');document.querySelector<HTMLInputElement>('.xp2-money input')?.focus();
  };
  const saveAllowance=()=>{
   const v=Math.round(Number(allowInput));if(!Number.isFinite(v)||v<0)return;
@@ -215,7 +222,7 @@ export default function XPTracker(){
     :<span>Opening allowance · {money(allowance)} <button type="button" className="xp2-edit" onClick={()=>{setAllowInput(String(allowance));setEditAllow(true)}}><Pencil size={11}/> Edit</button></span>}</div></div></section>
    <section className="xp2-quickexp"><div className="xp2-qe-head"><span>QUICK ENTRY</span><div className="xp2-sign" role="group" aria-label="Spent or earned"><button type="button" className={expenseSign==='spent'?'on':''} onClick={()=>setExpenseSign('spent')}>− Spent</button><button type="button" className={expenseSign==='earned'?'on earned':''} onClick={()=>setExpenseSign('earned')}>+ Earned</button></div></div>
     <div className="xp2-chips">{expenseChips.map(c=><button type="button" key={c} className={'xp2-chip'+(qeChip===c?' on':'')} aria-pressed={qeChip===c} onClick={()=>setQeChip(c)}>{c}</button>)}</div>
-    <div className="xp2-qe-fields"><label className="xp2-money"><span>₹</span><input type="number" min="0" inputMode="numeric" placeholder="Amount" aria-label="Amount" value={qeAmount} onChange={e=>setQeAmount(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')addExpense()}}/></label><input className="xp2-qe-note" placeholder={`Note (optional, defaults to “${qeChip}”)`} value={qeNote} onChange={e=>setQeNote(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')addExpense()}}/><button type="button" onClick={addExpense}><Plus size={15}/> ADD</button></div></section>
+    <div className="xp2-qe-fields"><label className="xp2-money"><span>₹</span><input type="number" min="0" inputMode="numeric" placeholder="Amount" aria-label="Amount" value={qeAmount} onChange={e=>setQeAmount(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')addExpense()}}/></label><input className="xp2-qe-note" placeholder={`Note (optional, defaults to “${qeChip}”)`} value={qeNote} onChange={e=>setQeNote(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')addExpense()}}/><button type="button" onClick={addExpense}><Plus size={15}/> ADD</button></div>{qeFlash&&<p className="xp-flash-row" role="status">✓ {qeFlash.text} <button type="button" onClick={()=>{saveEntries(entries.filter(x=>x.id!==qeFlash.id));setQeFlash(null)}}>Undo</button></p>}</section>
    <section className="xp-ledger-paper"><div className="xp-ledger-paper-head"><div><span>THE MONTH'S RECORD</span><h2>{cycleLabel(cycle)}</h2></div><button className="xp-ledger-plus" type="button" aria-label="Add blank transaction row" title="Add blank row" onClick={()=>saveEntries([...entries,{id:crypto.randomUUID(),date:today(),section:'expenses',category:'Other',amount:0,note:''}])}><Plus size={22}/></button></div>
     <div className="xp-daydots" aria-label="The cycle, day by day">{dots.map(d=><i key={d.k} className={d.state+(d.now?' now':'')} title={d.day+(d.sp?' · spent '+money(d.sp):d.ea?' · earned '+money(d.ea):d.state==='kept'?' · kept it':'')}/>)}<span><b className="kept"/>no spend</span><span><b className="spent"/>spent</span><span><b className="earned"/>earned</span></div>
     <div className="xp-slips"><div className="xp-slip allowance"><i className="tape" style={{background:'#E3B04B'}}/><small>26 · ALLOWANCE</small><b>Monthly allowance</b><strong className="credit">+{money(allowance)}</strong></div>
@@ -281,6 +288,7 @@ export default function XPTracker(){
    {(dayMoney.length>0||dayWell)&&<section className="xp-timeline-panel">{dayWell&&<><div className="xp-subhead"><div><span>CHECK-IN</span><h2>{dayWell.mood||'Check-in'}</h2></div><b>{dayWell.water?dayWell.water+' glasses':''}</b></div><p className="xp-ledger-empty">{[dayWell.energy&&'Energy: '+dayWell.energy,dayWell.stress&&'Stress: '+dayWell.stress,dayWell.sleep&&'Sleep: '+dayWell.sleep].filter(Boolean).join(' · ')}</p></>}{dayMoney.length>0&&<><div className="xp-subhead"><div><span>MONEY</span><h2>Cash book</h2></div></div>{dayMoney.map(e=><div className="xp-activity-row" key={e.id}><span>{e.category}</span><b>{e.note||e.category}</b><small></small><strong className={e.amount>=0?'credit':'debit'}>{e.amount>=0?'+':'−'}{money(Math.abs(e.amount))}</strong></div>)}</>}</section>}
    </>})()}
   </div>}
+  <button type="button" className="xp-fab" onClick={()=>{if(section==='productivity')setProdLog(true);if(section==='reports'){setSection('expenses')}window.setTimeout(()=>{const sel=section==='productivity'?'.xp-act-form':section==='consumption'?'.xp-consumption-layout .xp2-quick':'.xp2-quickexp';const el=document.querySelector<HTMLElement>(sel)||document.querySelector<HTMLElement>('.xp2-quickexp');el?.scrollIntoView({behavior:'smooth',block:'center'});window.setTimeout(()=>(el?.querySelector('input:not([type=time]):not([type=date])') as HTMLInputElement|null)?.focus({preventScroll:true}),350)},60)}}><Plus size={18}/> LOG</button>
   <footer className="xp-footnote"><span>MISSION 2027 / PERSONAL RECORDS</span><span>LOCAL SAVE · REST IS PART OF PROGRESS</span></footer>
  </main>;
 }

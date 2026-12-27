@@ -6321,3 +6321,10 @@ body,
 .app .xp-page .xp-consumption-hero.xp-slim .xp-consumption-limit{display:flex;align-items:center;gap:16px;border:0;padding:0;background:none}
 .app .xp-page .xp-consumption-hero.xp-slim .xp-consumption-limit b{font-size:26px;margin:0}
 .app .xp-page .xp-consumption-hero.xp-slim:after,.app .xp-page .xp-consumption-hero.xp-slim:before{display:none}
+
+/* Easier logging */
+.app .xp-flash{color:#9DB38A;font:600 12px 'DM Mono',monospace}
+.app .xp-flash-row{margin:10px 0 0;font:600 12px 'DM Mono',monospace;color:#231815}
+.app .xp-flash-row button{margin-left:10px;border:0;background:transparent;text-decoration:underline;color:#4D0E12;font:inherit;cursor:pointer}
+.app .xp-fab{position:fixed;right:18px;bottom:20px;z-index:40;display:inline-flex;align-items:center;gap:6px;padding:13px 20px;border:0;border-radius:999px;background:#E3B04B;color:#231815;font:700 12px 'DM Mono',monospace;letter-spacing:.1em;box-shadow:4px 4px 0 #4D0E12,0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+.app .xp-fab:hover{background:#F5EFC6}
