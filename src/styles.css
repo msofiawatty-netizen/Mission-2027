@@ -6317,3 +6317,7 @@ body,
 /* no tape or lean: they added noise */
 .app .xp-page :is(.xp-timeline-panel,.xp-productivity-form,.xp-consumption-list,.xp2-cycles)::before{display:none!important}
 .app .xp-page :is(.xp-timeline-panel,.xp-deficit-panel,.xp2-cycles,.xp-consumption-meter){transform:none!important}
+.app .xp-page .xp-consumption-hero.xp-slim{display:flex;align-items:center;min-height:0;padding:14px 22px;box-shadow:none;border-radius:12px}
+.app .xp-page .xp-consumption-hero.xp-slim .xp-consumption-limit{display:flex;align-items:center;gap:16px;border:0;padding:0;background:none}
+.app .xp-page .xp-consumption-hero.xp-slim .xp-consumption-limit b{font-size:26px;margin:0}
+.app .xp-page .xp-consumption-hero.xp-slim:after,.app .xp-page .xp-consumption-hero.xp-slim:before{display:none}
