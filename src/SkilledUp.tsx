@@ -48,8 +48,7 @@ export default function SkilledUp(){
      </div>
      <button className="sb-danger sbk-remove" onClick={()=>removeSkill(open.id)} aria-label="Remove skill"><Trash2 size={14}/></button>
     </div>
-    <div className="sbk-label"><span>QUEST CARDS</span><i/></div>
-    {open.projects.length?<div className="sbk-cards">{open.projects.map((p,i)=>card(open,p,i+1))}</div>:<div className="sb-empty small"><p>No quest cards yet. Each project you add becomes one.</p></div>}
+    {open.projects.length>0&&<><div className="sbk-label"><span>QUEST CARDS</span><i/></div><div className="sbk-cards">{open.projects.map((p,i)=>card(open,p,i+1))}</div></>}
    </div>:
    <div className="sbk-page-body sbk-newpage"><span className="sbk-kick">A NEW PAGE IN THE BOOK</span><h2>New skill</h2><div className="sb-new"><input autoFocus={skills.length>0} value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addSkill()} placeholder="Skill name" aria-label="Skill name" maxLength={28}/><div className="sb-swatches">{COLORS.map(c=><button key={c} aria-label={'Colour '+c} className={c===color?'on':''} style={{background:c}} onClick={()=>setColor(c)}/>)}</div><button className="sb-go" onClick={addSkill}>ADD SKILL</button></div></div>}
   </section>
