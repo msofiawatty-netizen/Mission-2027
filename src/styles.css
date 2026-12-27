@@ -6364,3 +6364,20 @@ body,
 .game-hub-fitness .fitness-recent-heading{display:none}
 .game-hub-fitness .fitness-section-heading{margin-bottom:-6px}
 }
+
+/* Wellbeing: icon tiles instead of plain buttons */
+.dw-tiles{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.dw-tile{--c:#E3B04B;display:flex;flex-direction:column;align-items:center;gap:5px;width:74px;padding:10px 4px 8px;border:1.5px solid rgba(245,239,198,.18);border-radius:14px 4px 14px 4px;background:repeating-linear-gradient(135deg,rgba(245,239,198,.04) 0 1px,transparent 1px 8px);color:var(--c);cursor:pointer;transition:transform .15s,background .15s}
+.dw-tile svg{width:34px;height:34px}
+.dw-tile em{font:500 10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:rgba(245,239,198,.7)}
+.dw-tile:hover{transform:translateY(-2px);border-color:var(--c)}
+.dw-tile.active{background:var(--c);border-color:var(--c);color:#231815;transform:rotate(-3deg) scale(1.04);box-shadow:3px 3px 0 rgba(245,239,198,.25)}
+.dw-tile.active em{color:#231815;font-weight:700}
+@media(max-width:620px){.dw-tiles{justify-content:flex-start;gap:8px}.dw-tile{width:calc(20% - 7px);min-width:58px}}
+.dw-card .dw-choice-row .dw-tile{padding:6px 4px 5px;width:70px;color:var(--c);background-color:transparent}
+.dw-card .dw-choice-row .dw-tile svg{width:28px;height:28px}
+.dw-card .dw-choice-row .dw-tile.active{background:var(--c)!important;color:#231815!important;border-color:var(--c)!important}
+.dw-card .dw-choice-row .dw-tile.active em{color:#231815!important}
+.dw-card .dw-choice-row .dw-tile em{color:rgba(245,239,198,.7)}
+@media(max-width:620px){.dw-card .dw-choice-row .dw-tile{width:calc(20% - 7px);min-width:0}.dw-tile em{font-size:8.5px;letter-spacing:.04em}}
+@media(max-width:620px){.dw-choice-row>.dw-tiles{width:100%;flex-wrap:nowrap;gap:6px}.dw-card .dw-choice-row .dw-tile{flex:1 1 0;width:auto;min-width:0}}
