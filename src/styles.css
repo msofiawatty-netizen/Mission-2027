@@ -6328,3 +6328,12 @@ body,
 .app .xp-flash-row button{margin-left:10px;border:0;background:transparent;text-decoration:underline;color:#4D0E12;font:inherit;cursor:pointer}
 .app .xp-fab{position:fixed;right:18px;bottom:20px;z-index:40;display:inline-flex;align-items:center;gap:6px;padding:13px 20px;border:0;border-radius:999px;background:#E3B04B;color:#231815;font:700 12px 'DM Mono',monospace;letter-spacing:.1em;box-shadow:4px 4px 0 #4D0E12,0 6px 18px rgba(0,0,0,.35);cursor:pointer}
 .app .xp-fab:hover{background:#F5EFC6}
+
+/* Global date bar under the title */
+.app .xp-page .xp-globaldate{max-width:1260px;margin:4px auto 18px;padding:10px 0;border-top:1px solid rgba(245,239,198,.14);border-bottom:1px solid rgba(245,239,198,.14)}
+.app .xp-page .xp-globaldate h2{font-size:22px}
+.app .xp-dayline{margin:10px 0 0;font:500 12px 'DM Mono',monospace;color:#4D0E12}
+.app .xp-dayline b{color:#231815}
+.app .xp-slip.sel{outline:2px solid #E3B04B;outline-offset:2px}
+.app .xp-page .xp-section-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:540px){.app .xp-page .xp-section-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}.app .xp-page .xp-section-nav button{padding-left:8px;padding-right:8px}}
