@@ -2,6 +2,8 @@ import {useEffect,useState} from 'react';
 import {BarChart3,Check,ChevronLeft,ChevronRight,Clock3,Coins,Monitor,Pencil,Plus,Trash2,Wallet} from 'lucide-react';
 import {levelFor,readTotalXp} from './levels';
 import {safeSet} from './store';
+import {awardXp} from './xp';
+import {readMissionActivities} from './activitySources';
 
 type Section='expenses'|'productivity'|'consumption';
 type IncomeItem={id:string;date:string;due?:string;title:string;source:string;amount:number;status:'Pending'|'Received';entryId?:string};
@@ -167,8 +169,8 @@ export default function XPTracker(){
  const lv=levelFor(xp);
  const recentFor=(sec:Entry['section'])=>{const seen=new Set<string>();return entries.filter(e=>e.section===sec&&e.amount>0).slice().reverse().filter(e=>{const k=e.category+'|'+e.note;if(seen.has(k))return false;seen.add(k);return true}).slice(0,4)};
  const logTime=(sec:'productivity'|'consumption',l:Log)=>{
-  saveEntries([...entries,{id:crypto.randomUUID(),date:viewDate,section:sec,category:l.category,amount:l.amount,note:l.note,start:l.start}]);
-  if(sec==='productivity'&&!noXp.includes(l.category)){const next=readTotalXp()+Math.floor(l.amount/30)*10;safeSet('mission-total-xp',String(next));setXp(next);window.dispatchEvent(new CustomEvent('mission-xp-update',{detail:next}))}
+  const id=crypto.randomUUID();saveEntries([...entries,{id,date:viewDate,section:sec,category:l.category,amount:l.amount,note:l.note,start:l.start}]);
+  if(sec==='productivity'&&!noXp.includes(l.category))awardXp(Math.floor(l.amount/30)*10,`productivity:${id}`,`Productivity · ${l.category}`,viewDate);
  };
  const addExpense=()=>{
   const value=Math.abs(Number(qeAmount));if(!Number.isFinite(value)||value===0)return;
@@ -186,7 +188,7 @@ export default function XPTracker(){
  const addTransfer=()=>{const value=Math.min(Math.max(0,Number(transferAmount)),Math.max(0,previousBalance));if(!value)return;saveTransfers([...transfers,{id:crypto.randomUUID(),date:today(),cycle:previousCycle,amount:value}]);decide('saved');setShowTransfer(false);setTransferAmount('')};
  const timeline=[...activity,...consumption].sort((a,b)=>(a.start||'').localeCompare(b.start||''));
  const timelineHours=Array.from({length:24},(_,i)=>i);
- const hubRecords=['mission-hub-fitness','mission-hub-skills','mission-hub-languages','mission-hub-discoveries'].flatMap(k=>{try{return JSON.parse(localStorage.getItem(k)||'[]') as {id:string;date:string;title:string;category?:string;minutes?:number}[]}catch{return []}});
+ const hubRecords=readMissionActivities();
  const studyRecords=(()=>{try{return (JSON.parse(localStorage.getItem('mission-nerd-alert-v1')||'{}').sessions||[]) as {id:string;date:string;minutes:number;note:string}[]}catch{return []}})();
  const wellbeingRecords=(()=>{try{return JSON.parse(localStorage.getItem('mission-digital-wellbeing-2027')||'[]') as {date:string;mood?:string;energy?:string;stress?:string;sleep?:string;water?:number}[]}catch{return []}})();
  const allActivity=[...entries.filter(e=>e.section==='productivity').map(e=>({id:e.id,date:e.date,label:e.category,category:e.category,minutes:e.amount,source:'Personal log'})),...hubRecords.map(e=>({id:e.id,date:e.date,label:e.title,category:e.category||'Personal page',minutes:e.minutes||0,source:'Personal page'})),...studyRecords.map(e=>({id:e.id,date:e.date,label:e.note||'Study session',category:'Study',minutes:e.minutes,source:'Nerd Alert!'}))];
