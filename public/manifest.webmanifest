@@ -1,0 +1,18 @@
+{
+  "name": "Mission 2027",
+  "short_name": "Mission 2027",
+  "description": "A personal space to plan, learn, create and keep the year in view.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#231815",
+  "theme_color": "#231815",
+  "icons": [
+    {
+      "src": "/mission-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
