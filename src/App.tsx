@@ -169,8 +169,8 @@ function MissionApp(){
  const [note,setNote]=useState(''); const [adding,setAdding]=useState(false); const [selectedId,setSelectedId]=useState<string|null>(null);
  const [drag,setDrag]=useState<{id:string;dx:number;dy:number}|null>(null);
  const [resize,setResize]=useState<{id:string;startX:number;startY:number;startW:number;startH:number}|null>(null);
- const [sync,setSync]=useState<'local'|'offline'|'synced'|'syncing'|'error'>('local');
- useEffect(()=>{const update=(e:Event)=>setSync((e as CustomEvent<string>).detail as 'local'|'offline'|'synced'|'syncing'|'error');window.addEventListener('mission-cloud-sync-status',update);return()=>window.removeEventListener('mission-cloud-sync-status',update)},[]);
+ const [sync,setSync]=useState<'local'|'offline'|'synced'|'syncing'|'error'|'account-mismatch'>('local');
+ useEffect(()=>{const update=(e:Event)=>setSync((e as CustomEvent<string>).detail as 'local'|'offline'|'synced'|'syncing'|'error'|'account-mismatch');window.addEventListener('mission-cloud-sync-status',update);return()=>window.removeEventListener('mission-cloud-sync-status',update)},[]);
  const canvas=useRef<HTMLDivElement>(null);
  useEffect(()=>{safeSet('mission-board',JSON.stringify(items));setSync(navigator.onLine?'local':'offline')},[items]);
  useEffect(()=>{if(!calOpen)return;const k=(e:KeyboardEvent)=>{if(e.key==='Escape')setCalOpen(false)};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[calOpen]);
