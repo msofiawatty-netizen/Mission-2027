@@ -6509,36 +6509,35 @@ body,
 .sb-modal{max-height:calc(100vh - 104px)!important}
 .sbk-dates input{flex:none!important}.sb-modal .sbk-title{flex:none!important}
 
-/* Quest cards v2: tear-off tickets */
-.sbq{position:relative;display:grid;grid-template-columns:54px 1fr;min-height:150px;padding:0;border:0;background:transparent;color:var(--cream);text-align:left;cursor:pointer;filter:drop-shadow(4px 4px 0 rgba(245,239,198,.12));transition:transform .15s}
-.sbq:hover{transform:translateY(-3px) rotate(-.6deg)}
-.sbq-stub{position:relative;background:var(--c);color:var(--brown);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px 0 0 10px;overflow:hidden}
-.sbq-stub::before{content:'';position:absolute;inset:0;opacity:.2;background:repeating-linear-gradient(45deg,var(--brown) 0 2px,transparent 2px 8px)}
-.sbq-v1 .sbq-stub::before{background:radial-gradient(var(--brown) 1.6px,transparent 2px) 0 0/10px 10px}
-.sbq-v2 .sbq-stub::before{background:repeating-linear-gradient(0deg,var(--brown) 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,var(--brown) 0 1px,transparent 1px 8px)}
-.sbq-stub b{position:relative;font:600 26px 'Playfair Display',serif}
-.sbq-stub small{position:relative;font:500 8px 'DM Mono',monospace;letter-spacing:.2em;writing-mode:vertical-rl;transform:rotate(180deg)}
-.sbq-body{position:relative;overflow:hidden;background:#2E1C18;border:2px solid var(--c);border-left:0;border-radius:0 10px 10px 0;padding:14px 14px 12px 18px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-width:0}
-.sbq-body::before{content:'';position:absolute;left:-1px;top:6px;bottom:6px;border-left:2px dashed var(--c);opacity:.9}
-.sbq-body::after{content:'';position:absolute;right:-26px;top:-26px;width:76px;height:76px;border-radius:50%;background:var(--c);opacity:.16}
-.sbq-body>*{position:relative;z-index:1}
-.sbq-body img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.9}
-.sbq-body:has(img)::after{display:none}
-.sbq-body:has(img){background:#000}
-.sbq-body:has(img)>em,.sbq-body:has(img)>small{text-shadow:0 1px 4px rgba(0,0,0,.85)}
-.sbq-body:has(img)::before{z-index:1}
-.sbq-ghost{position:absolute!important;right:8px;bottom:-14px;font:700 82px/1 'Playfair Display',serif;color:transparent;-webkit-text-stroke:1.5px var(--c);opacity:.35;z-index:0!important;pointer-events:none}
-.sbq-body:has(img) .sbq-ghost{display:none}
-.sbq em{font:600 21px/1.12 'Playfair Display',serif;font-style:normal;color:var(--cream);overflow-wrap:anywhere}
-.sbq-body small{font:500 9px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
-.sbq-seal{position:absolute!important;right:10px;top:10px;width:58px;height:58px;border-radius:50%;border:2.5px double var(--c);color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transform:rotate(-14deg);font-style:normal;background:rgba(35,24,21,.55)}
-.sbq-seal u{text-decoration:none;font:600 8px 'DM Mono',monospace;letter-spacing:.14em}
-.sbq-soon{position:absolute!important;right:10px;top:12px;font:500 8px 'DM Mono',monospace;letter-spacing:.16em;font-style:normal;color:var(--c);border:1px dashed var(--c);padding:3px 7px}
-.sbq.soon .sbq-stub{background:transparent;color:var(--c);border:2px dashed var(--c);border-right:0}
-.sbq.soon .sbq-stub::before{display:none}
-.sbq.soon .sbq-body{background:transparent;border-style:dashed}
-.sbq.soon .sbq-body::after{display:none}
-.sbk-cards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:18px 16px!important}
-@media(max-width:700px){.sbk-cards{grid-template-columns:1fr!important}}
-.sbq-ghost{font-size:62px!important;opacity:.22!important;right:6px!important;bottom:-8px!important}
-@media(max-width:700px){.sbq{min-height:108px}.sbq em{font-size:19px}}
+/* Quest cards v3: collectable postage stamps */
+.sbk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr))!important;gap:22px 18px!important;align-items:start}
+.stp{--paper:#F5EFC6;position:relative;display:block;padding:0;border:0;background:transparent;text-align:left;cursor:pointer;aspect-ratio:3/4.1;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.35));transition:transform .15s}
+.stp:nth-child(4n+1){transform:rotate(-1.1deg)}.stp:nth-child(4n+3){transform:rotate(1deg)}
+.stp:hover{transform:translateY(-4px) rotate(0)}
+.stp-paper{position:absolute;inset:0;display:flex;flex-direction:column;gap:7px;padding:11px 11px 9px;background:var(--paper);color:var(--brown);
+ -webkit-mask:radial-gradient(circle 4.5px at 50% 0,#0000 96%,#000) 0 0/13px 100% round no-repeat,radial-gradient(circle 4.5px at 50% 100%,#0000 96%,#000) 0 0/13px 100% round no-repeat,radial-gradient(circle 4.5px at 0 50%,#0000 96%,#000) 0 0/100% 13px no-repeat round,radial-gradient(circle 4.5px at 100% 50%,#0000 96%,#000) 0 0/100% 13px no-repeat round;
+ -webkit-mask-composite:source-in;
+ mask:radial-gradient(circle 4.5px at 50% 0,#0000 96%,#000) 0 0/13px 100% round no-repeat,radial-gradient(circle 4.5px at 50% 100%,#0000 96%,#000) 0 0/13px 100% round no-repeat,radial-gradient(circle 4.5px at 0 50%,#0000 96%,#000) 0 0/100% 13px no-repeat round,radial-gradient(circle 4.5px at 100% 50%,#0000 96%,#000) 0 0/100% 13px no-repeat round;
+ mask-composite:intersect}
+.stp-art{--bg:var(--c);--ray:rgba(245,239,198,.3);--ink:var(--paper);position:relative;flex:1;min-height:0;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 3.5px var(--paper),inset 0 0 0 4.5px var(--bg)}
+.stp-t1 .stp-art{--bg:#F5EFC6;--ray:color-mix(in srgb,var(--c) 28%,transparent);--ink:var(--c);box-shadow:inset 0 0 0 1.5px var(--c)}
+.stp-t2 .stp-art{--bg:#2A1A16;--ray:color-mix(in srgb,var(--c) 32%,transparent);--ink:var(--c);box-shadow:inset 0 0 0 2px #2A1A16,inset 0 0 0 3.5px var(--paper),inset 0 0 0 4.5px #2A1A16}
+.stp-art::before{content:'';position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 66%,var(--ray) 0 6deg,transparent 6deg 12deg)}
+.stp-badge{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:58%;aspect-ratio:1;border-radius:50%;border:2.5px solid var(--ink);background:var(--bg);display:grid;place-items:center;font:600 clamp(34px,4.4vw,58px)/1 'Playfair Display',serif;color:var(--ink);box-shadow:0 0 0 5px var(--bg),0 0 0 6.5px var(--ink)}
+.stp-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.55) contrast(1.1)}
+.stp-tint{position:absolute;inset:0;background:var(--c);mix-blend-mode:multiply;opacity:.55}
+.stp-den{position:absolute;left:9px;top:5px;font:700 clamp(28px,3vw,40px)/1 'Playfair Display',serif;color:var(--ink);text-shadow:0 0 6px var(--bg)}
+.stp-land{position:absolute;right:8px;top:9px;max-width:56%;font:500 8px/1.15 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase;text-align:right;color:var(--ink);text-shadow:0 0 5px var(--bg);overflow-wrap:anywhere}
+.stp-cap{display:flex;flex-direction:column;gap:1px;min-height:38px}
+.stp-cap em{font:600 15px/1.12 'Playfair Display',serif;font-style:normal;color:var(--brown);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.stp-cap small{font:500 8px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#6a4a3f}
+.stp-mark{position:absolute;right:-12px;bottom:34px;width:104px;color:var(--brown);opacity:.78;mix-blend-mode:multiply;transform:rotate(-12deg);pointer-events:none}
+.stp.soon{filter:none}
+.stp.soon .stp-paper{background:rgba(245,239,198,.07)}
+.stp.soon .stp-art{background:transparent;box-shadow:none;border:1.5px dashed rgba(245,239,198,.35);color:rgba(245,239,198,.5)}
+.stp.soon .stp-art::before{display:none}
+.stp-q{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font:600 64px 'Playfair Display',serif;color:var(--c);opacity:.7}
+.stp.soon .stp-den,.stp.soon .stp-land{color:var(--c);text-shadow:none}
+.stp.soon .stp-cap em{color:var(--cream)}.stp.soon .stp-cap small{color:var(--c)}
+@media(max-width:700px){.sbk-cards{grid-template-columns:repeat(2,1fr)!important;gap:20px 14px!important}.stp-cap em{font-size:14px}}
+.stp-mark{width:86px!important;right:-8px!important;bottom:56px!important}
