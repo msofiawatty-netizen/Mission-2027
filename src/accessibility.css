@@ -1,0 +1,5 @@
+/* Shared accessibility baseline across every Mission page. */
+:where(button,a,input,textarea,select,[role="button"],[tabindex]):focus-visible{outline:3px solid #A5BCD6!important;outline-offset:3px!important;}
+:where(button,input,textarea,select){font:inherit;}
+:where(button,[role="button"]){-webkit-tap-highlight-color:transparent;}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
