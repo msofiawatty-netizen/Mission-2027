@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#231815"/><path d="M126 372V140h52l78 113 78-113h52v232h-58V235l-72 101-72-101v137z" fill="#F5EFC6"/><circle cx="384" cy="128" r="26" fill="#A5BCD6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#231815"/>
+  <text x="256" y="292" text-anchor="middle" fill="#F5EFC6"
+    font-family="Georgia, 'Times New Roman', serif" font-size="164"
+    font-weight="700" letter-spacing="-12">2027</text>
+</svg>
