@@ -132,7 +132,7 @@ export async function startCloudSync(userId: string, onStatus: (status: string) 
   try {
     status('syncing');
     const existingOwner = localStorage.getItem(OWNER_KEY);
-    if (existingOwner && existingOwner !== userId) throw new Error('This browser already contains Mission data linked to another account. Download a backup and switch back to that account before changing the account on this device.');
+    if (existingOwner && existingOwner !== userId) { status('account-mismatch'); return () => { stopped = true; }; }
     const { data: row, error } = await supabase.from('user_app_state').select('payload,updated_at').eq('user_id', userId).eq('state_key', STATE_KEY).maybeSingle();
     if (error) throw error;
     if (row?.payload?.snapshotPath) {
