@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase, AUTH_REDIRECT_URL } from './lib/supabase';
 import './AuthGate.css';
+import { exportMissionBackup, restoreMissionBackup } from './backup';
 
 type Mode = 'signin' | 'signup';
 
@@ -15,6 +16,8 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [backupMessage, setBackupMessage] = useState('');
+  const [backupBusy, setBackupBusy] = useState(false);
 
   useEffect(() => {
     const open = () => setShowAccount(true);
@@ -102,6 +105,41 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     }
   };
 
+  const downloadBackup = () => {
+    try {
+      const blob = new Blob([JSON.stringify(exportMissionBackup(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `mission-2027-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setBackupMessage('Backup downloaded. Keep this file somewhere safe.');
+    } catch (caught) {
+      setBackupMessage(caught instanceof Error ? caught.message : 'Could not create a backup.');
+    }
+  };
+
+  const importBackup = async (file?: File) => {
+    if (!file) return;
+    setBackupBusy(true);
+    setBackupMessage('');
+    try {
+      const raw = await file.text();
+      const backup = JSON.parse(raw);
+      if (!window.confirm('Restore this Mission backup? Existing Mission data on this device will be replaced. This cannot be undone unless you have another backup.')) return;
+      restoreMissionBackup(backup);
+      setBackupMessage('Backup restored. Reloading Mission 2027…');
+      window.setTimeout(() => window.location.reload(), 500);
+    } catch (caught) {
+      setBackupMessage(caught instanceof Error ? caught.message : 'This backup could not be restored.');
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
   const signOut = async () => {
     setError('');
     const { error: signOutError } = await supabase.auth.signOut();
@@ -122,6 +160,13 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           <p className="mission-auth-kicker">ACCOUNT CONNECTED</p>
           <h1>Your account</h1>
           <p className="mission-auth-copy">{session.user.email}</p>
+          <section className="mission-backup-tools" aria-labelledby="mission-backup-title">
+            <h2 id="mission-backup-title">Your data</h2>
+            <p>Keep a downloadable copy of your journal, plans, photos and records. Backups are stored on your device after download; account sign-in does not yet sync this data between devices.</p>
+            <button className="mission-backup-button" type="button" onClick={downloadBackup}>Download a backup</button>
+            <label className="mission-backup-button secondary">Restore from backup<input type="file" accept="application/json,.json" disabled={backupBusy} onChange={e => { void importBackup(e.target.files?.[0]); e.currentTarget.value = ''; }} /></label>
+            {backupMessage && <p className="mission-backup-status" role="status">{backupMessage}</p>}
+          </section>
           <button className="mission-auth-submit" type="button" onClick={async () => { await signOut(); setShowAccount(false); }}>Sign out</button>
         </> : <>
           <p className="mission-auth-kicker">YOUR YEAR, YOUR SPACE</p>
