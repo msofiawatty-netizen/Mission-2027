@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { readMissionActivities } from './activitySources';
 
 const YEAR = 2027;
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -51,10 +52,9 @@ function layerData(id:Exclude<LayerId,'all'>): LayerData {
   });
  }
  else if(id==='workouts'||id==='skills'||id==='languages'||id==='lifestyle'){
-  const key={workouts:'mission-hub-fitness',skills:'mission-hub-skills',languages:'mission-hub-languages',lifestyle:'mission-hub-discoveries'}[id];
-  if(id==='lifestyle'){ const cv=read<Record<string,{date?:string}[]>>('mission-beyond-canvas-v1',{}); Object.values(cv).forEach(list=>Array.isArray(list)&&list.forEach(i=>i.date&&add(i.date,1))); }
-  read<{date:string;minutes?:number;status?:string}[]>(key,[]).forEach(e=>{
-   const ok = id==='workouts' ? (!e.status||e.status==='Completed') : id==='lifestyle' ? ['Finished','Keep this','In progress'].includes(e.status||'') : true;
+  const kind={workouts:'fitness',skills:'skills',languages:'languages',lifestyle:'discoveries'}[id];
+  readMissionActivities().filter(e=>e.kind===kind).forEach(e=>{
+   const ok = id==='workouts' ? e.status==='Completed' : id==='skills' ? e.status==='Completed' : true;
    if(ok)add(e.date,Math.max(1,e.minutes||1));
   });
  }
