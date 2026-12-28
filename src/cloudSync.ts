@@ -178,6 +178,7 @@ export async function startCloudSync(userId: string, onStatus: (status: string) 
       }
       await uploadSnapshot(userId);
       status(remoteChangedLocal ? 'remote-updates' : 'synced');
+      if (remoteChangedLocal) window.setTimeout(() => { if (!stopped) window.location.reload(); }, 700);
     } catch (error) { console.error('Mission cloud sync failed', error); status('error'); }
     finally { busy = false; if (rerun && !stopped) { rerun = false; void sync(); } }
   };
