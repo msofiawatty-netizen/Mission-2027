@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, AUTH_REDIRECT_URL } from './lib/supabase';
 import './AuthGate.css';
 import { exportMissionBackup, restoreMissionBackup } from './backup';
+import { startCloudSync } from './cloudSync';
 
 type Mode = 'signin' | 'signup';
 
@@ -18,6 +19,8 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   const [error, setError] = useState('');
   const [backupMessage, setBackupMessage] = useState('');
   const [backupBusy, setBackupBusy] = useState(false);
+  const [cloudReady, setCloudReady] = useState(false);
+  const [cloudStatus, setCloudStatus] = useState('local');
 
   useEffect(() => {
     const open = () => setShowAccount(true);
@@ -47,6 +50,22 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!session?.user?.id) { setCloudReady(true); setCloudStatus('local'); return; }
+    let active = true;
+    let stop: (() => void) | undefined;
+    setCloudReady(false);
+    startCloudSync(session.user.id, setCloudStatus).then(cleanup => {
+      stop = cleanup;
+      if (active) setCloudReady(true);
+      else cleanup();
+    }).catch(error => {
+      console.error('Mission cloud sync could not start', error);
+      if (active) { setCloudStatus('error'); setCloudReady(true); }
+    });
+    return () => { active = false; stop?.(); };
+  }, [session?.user?.id]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -146,7 +165,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     if (signOutError) setError(signOutError.message);
   };
 
-  if (checking) {
+  if (checking || (session && !cloudReady)) {
     return <div className="mission-auth-loading"><span className="mission-auth-mark">M</span><p>Preparing your Mission…</p></div>;
   }
 
@@ -160,6 +179,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           <p className="mission-auth-kicker">ACCOUNT CONNECTED</p>
           <h1>Your account</h1>
           <p className="mission-auth-copy">{session.user.email}</p>
+          <p className="mission-auth-copy" role="status">Cloud data: {cloudStatus === 'synced' ? 'Synced' : cloudStatus === 'syncing' ? 'Syncing…' : cloudStatus === 'offline' ? 'Offline — changes stay on this device until reconnected' : cloudStatus === 'error' ? 'Sync needs attention — your local data is still available' : 'Local only'}</p>
           <section className="mission-backup-tools" aria-labelledby="mission-backup-title">
             <h2 id="mission-backup-title">Your data</h2>
             <p>Keep a downloadable copy of your journal, plans, photos and records. Backups are stored on your device after download; account sign-in does not yet sync this data between devices.</p>
