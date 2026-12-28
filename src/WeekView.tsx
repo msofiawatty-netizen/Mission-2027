@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pencil, Plus, X } from 'lucide-react';
 import WaxSeal from './WaxSeal';
 import { safeSet } from './store';
+import { readMissionActivities } from './activitySources';
+import { readXpEvents } from './xp';
 
 type Step = { id: string; text: string; done: boolean };
 type Boss = { week: string; name: string; steps: Step[]; rewarded: boolean };
@@ -21,13 +23,13 @@ type Props = {
   saveTargets: (t: Target[]) => void;
   review: string;
   setReview: (v: string) => void;
-  onAward: (n: number) => void;
+  onAward: (n: number, id: string) => void;
   onSendToJournal: (text: string) => void;
   goToday: () => void;
 };
 
 const BOSS_XP = 25;
-const xpRate: Record<string, number> = { Study: 10, Reading: 5, 'Skill practice': 8, Movement: 5, 'Creative time': 6, Rest: 2, 'Screen time': 0, Other: 2 };
+
 const catColor: Record<string, string> = { Study: '#A5BCD6', Reading: '#E3B04B', 'Skill practice': '#D9694F', Movement: '#9DB38A', 'Creative time': '#F5EFC6', Rest: '#c9a7b0', Other: '#b9aaa0' };
 const prompts = [
   'What did this week teach you that last week didn’t?',
@@ -89,13 +91,13 @@ export default function WeekView(p: Props) {
 
   const update = (next: Boss) => {
     const all = next.steps.length > 0 && next.steps.every(s => s.done);
-    if (all && !next.rewarded) { next = { ...next, rewarded: true }; p.onAward(BOSS_XP); }
+    if (all && !next.rewarded) { next = { ...next, rewarded: true }; p.onAward(BOSS_XP, `weekly-boss:${weekKey}`); }
     setBoss(next);
   };
 
   const claimLog = read<Record<string, boolean>>('mission-claim-log', {});
   const financeLogs=read<{id:string;date:string;section:string;category:string;amount:number}[]>('mission-xp-expenses-v2',[]).filter(e=>e.section==='productivity');
-  const hubLogs=(['fitness','skills','languages','discoveries'] as const).flatMap(kind=>read<{id:string;date:string;title:string;status:string;minutes?:number;category?:string}[]>(`mission-hub-${kind}`,[]).filter(e=>kind==='fitness'?e.status==='Completed'||e.status==='Recovery':kind==='discoveries'?e.status==='Finished'||e.status==='Keep this':true).map(e=>({id:e.id,date:e.date,kind:'time',category:kind==='fitness'?'Movement':kind==='skills'?'Skill practice':kind==='languages'?'Language practice':'Reading',amount:e.minutes||0})));
+  const hubLogs=readMissionActivities().filter(e=>e.kind==='fitness'?e.status==='Completed'||e.status==='Recovery':e.kind==='skills'?e.status==='Completed':e.kind==='discoveries'?true:true).map(e=>({id:e.id,date:e.date,kind:'time',category:e.kind==='fitness'?'Movement':e.kind==='skills'?'Skill practice':e.kind==='languages'?'Language practice':'Reading',amount:e.minutes||0}));
   const studyLogs=read<{sessions?:{id:string;date:string;minutes:number;note:string}[]}>('mission-nerd-alert-v1',{}).sessions||[];
   const wellbeingLogs=read<{date:string;mood?:string;sleep?:string;water?:number}[]>('mission-digital-wellbeing-2027',[]);
   const entries:Entry[]=[...financeLogs.map(e=>({...e,kind:'time'})),...hubLogs,...studyLogs.map(e=>({id:e.id,date:e.date,kind:'time',category:'Study',amount:e.minutes})),...wellbeingLogs.flatMap(e=>[{id:e.date+'-mood',date:e.date,kind:'time',category:e.mood?'Mood: '+e.mood:'Wellbeing',amount:0},{id:e.date+'-sleep',date:e.date,kind:'time',category:e.sleep?'Sleep: '+e.sleep:'Wellbeing',amount:0}].filter(x=>x.category!=='Wellbeing'))];
@@ -103,10 +105,10 @@ export default function WeekView(p: Props) {
     const k = key(d);
     const es = entries.filter(e => e.date === k);
     const cats = Array.from(new Set(es.map(e => e.category))).filter(c => c !== 'Screen time');
-    const xp = (claimLog[k] ? 10 : 0) + es.reduce((n, e) => n + Math.floor(e.amount / 30) * (xpRate[e.category] || 2), 0);
+    const xp = readXpEvents().filter(event => event.date === k).reduce((sum, event) => sum + event.amount, 0);
     return { k, d, claimed: !!claimLog[k], cats, xp, showed: !!claimLog[k] || es.length > 0 };
   }), [p.weekDays, claimLog, entries]);
-  const weekXp = perDay.reduce((n, x) => n + x.xp, 0) + (boss.rewarded ? BOSS_XP : 0);
+  const weekXp = perDay.reduce((n, x) => n + x.xp, 0);
   const showed = perDay.filter(x => x.showed).length;
   const minsByCat: Record<string, number> = {};
   entries.filter(e => e.date >= weekKey && e.date <= key(p.weekDays[6]) && e.category !== 'Screen time').forEach(e => { minsByCat[e.category] = (minsByCat[e.category] || 0) + e.amount; });
