@@ -1,4 +1,5 @@
 import { supabase } from './lib/supabase';
+import { uploadExistingImageData } from './media';
 
 const BUCKET = 'mission-media';
 const STATE_KEY = 'browser-snapshot-v1';
@@ -69,6 +70,45 @@ export function installLocalStorageTracking() {
     mark(this, key, null);
   };
 }
+async function migrateLocalImages(userId: string) {
+  const cache = new Map<string, string>();
+  const convert = async (value: unknown): Promise<unknown> => {
+    if (typeof value === 'string' && value.startsWith('data:image/')) {
+      if (cache.has(value)) return cache.get(value)!;
+      try { const reference = await uploadExistingImageData(value, userId); cache.set(value, reference); return reference; }
+      catch (error) { console.error('A Mission image could not be moved to cloud storage; retaining its local copy.', error); return value; }
+    }
+    if (Array.isArray(value)) return Promise.all(value.map(convert));
+    if (value && typeof value === 'object') {
+      const pairs = await Promise.all(Object.entries(value as Record<string, unknown>).map(async ([key, item]) => [key, await convert(item)] as const));
+      return Object.fromEntries(pairs);
+    }
+    return value;
+  };
+  const keys: string[] = [];
+  for (let i = 0; i < localStorage.length; i += 1) {
+    const key = localStorage.key(i);
+    if (key?.startsWith('mission-') && !key.startsWith(META_PREFIX)) keys.push(key);
+  }
+  suppressTracking = true;
+  try {
+    for (const key of keys) {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      try {
+        const parsed = JSON.parse(raw);
+        const migrated = await convert(parsed);
+        const next = JSON.stringify(migrated);
+        if (next !== raw) localStorage.setItem(key, next);
+      } catch {
+        if (raw.startsWith('data:image/')) {
+          const migrated = await convert(raw);
+          if (typeof migrated === 'string') localStorage.setItem(key, migrated);
+        }
+      }
+    }
+  } finally { suppressTracking = false; }
+}
 async function uploadSnapshot(userId: string) {
   const now = new Date().toISOString();
   const entries = collectEntries();
@@ -133,6 +173,7 @@ export async function startCloudSync(userId: string, onStatus: (status: string) 
     status('syncing');
     const existingOwner = localStorage.getItem(OWNER_KEY);
     if (existingOwner && existingOwner !== userId) { status('account-mismatch'); return () => { stopped = true; }; }
+    await migrateLocalImages(userId);
     const { data: row, error } = await supabase.from('user_app_state').select('payload,updated_at').eq('user_id', userId).eq('state_key', STATE_KEY).maybeSingle();
     if (error) throw error;
     if (row?.payload?.snapshotPath) {
