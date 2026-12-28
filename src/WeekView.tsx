@@ -96,6 +96,7 @@ export default function WeekView(p: Props) {
   };
 
   const claimLog = read<Record<string, boolean>>('mission-claim-log', {});
+  const xpEvents = readXpEvents();
   const financeLogs=read<{id:string;date:string;section:string;category:string;amount:number}[]>('mission-xp-expenses-v2',[]).filter(e=>e.section==='productivity');
   const hubLogs=readMissionActivities().filter(e=>e.kind==='fitness'?e.status==='Completed'||e.status==='Recovery':e.kind==='skills'?e.status==='Completed':e.kind==='discoveries'?true:true).map(e=>({id:e.id,date:e.date,kind:'time',category:e.kind==='fitness'?'Movement':e.kind==='skills'?'Skill practice':e.kind==='languages'?'Language practice':'Reading',amount:e.minutes||0}));
   const studyLogs=read<{sessions?:{id:string;date:string;minutes:number;note:string}[]}>('mission-nerd-alert-v1',{}).sessions||[];
@@ -105,9 +106,9 @@ export default function WeekView(p: Props) {
     const k = key(d);
     const es = entries.filter(e => e.date === k);
     const cats = Array.from(new Set(es.map(e => e.category))).filter(c => c !== 'Screen time');
-    const xp = readXpEvents().filter(event => event.date === k).reduce((sum, event) => sum + event.amount, 0);
+    const xp = xpEvents.filter(event => event.date === k).reduce((sum, event) => sum + event.amount, 0);
     return { k, d, claimed: !!claimLog[k], cats, xp, showed: !!claimLog[k] || es.length > 0 };
-  }), [p.weekDays, claimLog, entries]);
+  }), [p.weekDays, claimLog, entries, xpEvents]);
   const weekXp = perDay.reduce((n, x) => n + x.xp, 0);
   const showed = perDay.filter(x => x.showed).length;
   const minsByCat: Record<string, number> = {};
