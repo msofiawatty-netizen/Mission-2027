@@ -122,13 +122,15 @@ export async function startCloudSync(userId: string, onStatus: (status: string) 
     timer = window.setTimeout(() => { void sync(); }, 1400);
   };
   const online = () => { void sync(); };
+  const offline = () => status('offline');
   window.addEventListener('mission-local-change', changed);
   window.addEventListener('online', online);
-  window.addEventListener('offline', () => status('offline'));
+  window.addEventListener('offline', offline);
   return () => {
     stopped = true;
     if (timer) window.clearTimeout(timer);
     window.removeEventListener('mission-local-change', changed);
     window.removeEventListener('online', online);
+    window.removeEventListener('offline', offline);
   };
 }
