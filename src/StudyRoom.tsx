@@ -1,5 +1,7 @@
 import {useEffect,useMemo,useState} from 'react';
 import {BookOpen,CalendarDays,Clock3,GraduationCap,Plus,Trash2,Check,ClipboardList,Timer,BookMarked} from 'lucide-react';
+import { localDateKey } from './date';
+import { awardXp } from './xp';
 
 type Subject={id:string;name:string;color:string;target:number};
 type Task={id:string;title:string;subject:string;due:string;done:boolean};
@@ -10,7 +12,7 @@ type Mark={id:string;subject:string;exam:string;date:string;score:number;outOf:n
 const key='mission-nerd-alert-v1';
 const colors=['#a66a4e','#668b83','#7185a8','#b18a4e','#96769c','#9b7652'];
 const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random());
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>localDateKey();
 const initialSubjects:Subject[]=[{id:'physics',name:'Physics',color:colors[1],target:6},{id:'chemistry',name:'Chemistry',color:colors[2],target:6},{id:'math',name:'Mathematics',color:colors[0],target:8},{id:'english',name:'English Core',color:colors[3],target:3},{id:'pe',name:'Physical Education',color:colors[4],target:3}];
 type Data={subjects:Subject[];tasks:Task[];exams:Exam[];slots:Slot[];sessions:Session[];marks:Mark[]};
 const boardExams:Exam[]=[{id:'cbse-2027-physics',title:'CBSE Board Examination',subject:'physics',date:'2027-02-16',notes:''},{id:'cbse-2027-pe',title:'CBSE Board Examination',subject:'pe',date:'2027-02-18',notes:''},{id:'cbse-2027-chemistry',title:'CBSE Board Examination',subject:'chemistry',date:'2027-02-27',notes:''},{id:'cbse-2027-english',title:'CBSE Board Examination',subject:'english',date:'2027-03-05',notes:''},{id:'cbse-2027-mathematics',title:'CBSE Board Examination',subject:'math',date:'2027-03-09',notes:''}];
@@ -38,7 +40,7 @@ export default function StudyRoom(){
  const addTask=()=>{if(!taskTitle.trim())return;setData(d=>({...d,tasks:[...d.tasks,{id:uid(),title:taskTitle.trim(),subject:taskSubject,due:taskDue,done:false}]}));setTaskTitle('');setShowTaskForm(false)};
  const addExam=()=>{if(!examTitle.trim()||!examDate)return;setData(d=>({...d,exams:[...d.exams,{id:uid(),title:examTitle.trim(),subject:examSubject,date:examDate,notes:''}]}));setExamTitle('');setExamDate('');setShowExamForm(false)};
  const addSlot=()=>{if(!slotTopic.trim())return;setData(d=>({...d,slots:[...d.slots,{id:uid(),day:slotDay,time:slotTime,subject:slotSubject,topic:slotTopic.trim()}]}));setSlotTopic('');setShowSlotForm(false)};
- const addSession=()=>{const minutes=Math.max(1,Number(sessionMinutes)||0);if(!sessionSubject||!minutes)return;setData(d=>({...d,sessions:[...d.sessions,{id:uid(),subject:sessionSubject,date:today(),minutes,note:sessionNote.trim()}]}));setSessionNote('')};
+ const addSession=()=>{const minutes=Math.max(1,Number(sessionMinutes)||0);if(!sessionSubject||!minutes)return;const id=uid(),date=today();setData(d=>({...d,sessions:[...d.sessions,{id,subject:sessionSubject,date,minutes,note:sessionNote.trim()}]}));awardXp(Math.floor(minutes/30)*10,`study-session:${id}`,'Study session',date);setSessionNote('')};
  const addMark=()=>{const score=Number(markScore),outOf=Number(markOutOf);if(!markSubject||!markExam.trim()||!markDate||!Number.isFinite(score)||!Number.isFinite(outOf)||outOf<=0||score<0||score>outOf)return;setData(d=>({...d,marks:[...(d.marks||[]),{id:uid(),subject:markSubject,exam:markExam.trim(),date:markDate,score,outOf}]}));setMarkExam('');setMarkScore('')};
  const remove=(field:keyof Data,id:string)=>setData(d=>({...d,[field]:(d[field] as {id:string}[]).filter(x=>x.id!==id)}));
  const daysTo=(d:string)=>Math.ceil((new Date(d+'T00:00:00').getTime()-new Date(today()+'T00:00:00').getTime())/86400000);
