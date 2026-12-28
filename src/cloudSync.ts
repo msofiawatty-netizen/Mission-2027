@@ -2,24 +2,34 @@ import { supabase } from './lib/supabase';
 
 const BUCKET = 'mission-media';
 const STATE_KEY = 'browser-snapshot-v1';
-const DIRTY_KEY = 'mission-cloud-dirty-at';
+const TIMES_KEY = 'mission-cloud-key-times';
+const OWNER_KEY = 'mission-cloud-owner';
 const META_PREFIX = 'mission-cloud-';
-type Snapshot = { version: 1; updatedAt: string; data: Record<string, string> };
+type Entry = { value: string | null; updatedAt: string };
+type Snapshot = { version: 2; updatedAt: string; entries: Record<string, Entry> };
 let suppressTracking = false;
 let installed = false;
 
-function collect(): Record<string, string> {
-  const data: Record<string, string> = {};
+function readTimes(): Record<string, string> {
+  try { return JSON.parse(localStorage.getItem(TIMES_KEY) || '{}'); } catch { return {}; }
+}
+function collectEntries(): Record<string, Entry> {
+  const times = readTimes();
+  const entries: Record<string, Entry> = {};
   for (let i = 0; i < localStorage.length; i += 1) {
     const key = localStorage.key(i);
     if (key?.startsWith('mission-') && !key.startsWith(META_PREFIX)) {
       const value = localStorage.getItem(key);
-      if (value !== null) data[key] = value;
+      if (value !== null) entries[key] = { value, updatedAt: times[key] || '' };
     }
   }
-  return data;
+  // Keep tombstones so deletions sync to other signed-in devices.
+  Object.entries(times).forEach(([key, updatedAt]) => {
+    if (key.startsWith('mission-') && !key.startsWith(META_PREFIX) && !entries[key]) entries[key] = { value: null, updatedAt };
+  });
+  return entries;
 }
-function apply(data: Record<string, string>) {
+function applyEntries(entries: Record<string, Entry>) {
   suppressTracking = true;
   try {
     const remove: string[] = [];
@@ -28,9 +38,13 @@ function apply(data: Record<string, string>) {
       if (key?.startsWith('mission-') && !key.startsWith(META_PREFIX)) remove.push(key);
     }
     remove.forEach(key => localStorage.removeItem(key));
-    Object.entries(data).forEach(([key, value]) => {
-      if (key.startsWith('mission-') && !key.startsWith(META_PREFIX)) localStorage.setItem(key, value);
+    const times: Record<string, string> = {};
+    Object.entries(entries).forEach(([key, entry]) => {
+      if (!key.startsWith('mission-') || key.startsWith(META_PREFIX)) return;
+      times[key] = entry.updatedAt;
+      if (entry.value !== null) localStorage.setItem(key, entry.value);
     });
+    localStorage.setItem(TIMES_KEY, JSON.stringify(times));
   } finally { suppressTracking = false; }
 }
 export function installLocalStorageTracking() {
@@ -39,24 +53,32 @@ export function installLocalStorageTracking() {
   const proto = Storage.prototype;
   const originalSet = proto.setItem;
   const originalRemove = proto.removeItem;
+  const mark = (storage: Storage, key: string, value: string | null) => {
+    if (storage !== window.localStorage || !key.startsWith('mission-') || key.startsWith(META_PREFIX) || suppressTracking) return;
+    const times = readTimes();
+    times[key] = new Date().toISOString();
+    originalSet.call(storage, TIMES_KEY, JSON.stringify(times));
+    window.dispatchEvent(new CustomEvent('mission-local-change'));
+  };
   proto.setItem = function(key: string, value: string) {
     originalSet.call(this, key, value);
-    if (this === window.localStorage && key.startsWith('mission-') && !key.startsWith(META_PREFIX) && !suppressTracking) {
-      originalSet.call(this, DIRTY_KEY, new Date().toISOString());
-      window.dispatchEvent(new CustomEvent('mission-local-change'));
-    }
+    mark(this, key, value);
   };
   proto.removeItem = function(key: string) {
     originalRemove.call(this, key);
-    if (this === window.localStorage && key.startsWith('mission-') && !key.startsWith(META_PREFIX) && !suppressTracking) {
-      originalSet.call(this, DIRTY_KEY, new Date().toISOString());
-      window.dispatchEvent(new CustomEvent('mission-local-change'));
-    }
+    mark(this, key, null);
   };
 }
 async function uploadSnapshot(userId: string) {
-  const updatedAt = new Date().toISOString();
-  const snapshot: Snapshot = { version: 1, updatedAt, data: collect() };
+  const now = new Date().toISOString();
+  const entries = collectEntries();
+  const times = readTimes();
+  let changedTimes = false;
+  Object.keys(entries).forEach(key => {
+    if (!entries[key].updatedAt) { entries[key] = { ...entries[key], updatedAt: now }; times[key] = now; changedTimes = true; }
+  });
+  if (changedTimes) { suppressTracking = true; try { localStorage.setItem(TIMES_KEY, JSON.stringify(times)); } finally { suppressTracking = false; } }
+  const snapshot: Snapshot = { version: 2, updatedAt: now, entries };
   const path = userId + '/snapshots/mission-2027.json';
   const body = new Blob([JSON.stringify(snapshot)], { type: 'application/json' });
   const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, body, { upsert: true, contentType: 'application/json', cacheControl: '0' });
@@ -64,50 +86,60 @@ async function uploadSnapshot(userId: string) {
   const { error: rowError } = await supabase.from('user_app_state').upsert({
     user_id: userId,
     state_key: STATE_KEY,
-    payload: { snapshotPath: path, updatedAt, version: 1 },
-    updated_at: updatedAt,
+    payload: { snapshotPath: path, updatedAt: now, version: 2 },
+    updated_at: now,
   }, { onConflict: 'user_id,state_key' });
   if (rowError) throw rowError;
   suppressTracking = true;
-  try { localStorage.setItem(DIRTY_KEY, updatedAt); localStorage.setItem('mission-cloud-last-sync', updatedAt); }
+  try { localStorage.setItem('mission-cloud-last-sync', now); localStorage.setItem(OWNER_KEY, userId); }
   finally { suppressTracking = false; }
 }
 async function downloadSnapshot(path: string): Promise<Snapshot> {
   const { data, error } = await supabase.storage.from(BUCKET).download(path);
   if (error) throw error;
-  const snapshot = JSON.parse(await data.text()) as Snapshot;
-  if (snapshot.version !== 1 || !snapshot.data || typeof snapshot.data !== 'object') throw new Error('The cloud backup has an unsupported format.');
-  return snapshot;
+  const parsed = JSON.parse(await data.text());
+  if (parsed.version === 1 && parsed.data && typeof parsed.data === 'object') {
+    const entries: Record<string, Entry> = {};
+    Object.entries(parsed.data as Record<string, string>).forEach(([key, value]) => { entries[key] = { value, updatedAt: parsed.updatedAt || '' }; });
+    return { version: 2, updatedAt: parsed.updatedAt || new Date(0).toISOString(), entries };
+  }
+  if (parsed.version !== 2 || !parsed.entries || typeof parsed.entries !== 'object') throw new Error('The cloud backup has an unsupported format.');
+  return parsed as Snapshot;
+}
+function mergeEntries(local: Record<string, Entry>, remote: Record<string, Entry>) {
+  const merged: Record<string, Entry> = { ...remote };
+  Object.entries(local).forEach(([key, entry]) => {
+    const cloud = remote[key];
+    if (!cloud || (entry.updatedAt && entry.updatedAt > cloud.updatedAt)) merged[key] = entry;
+  });
+  return merged;
 }
 export async function startCloudSync(userId: string, onStatus: (status: string) => void): Promise<() => void> {
   let stopped = false;
   let timer: number | undefined;
   let busy = false;
+  let rerun = false;
   const status = (value: string) => { if (!stopped) { onStatus(value); window.dispatchEvent(new CustomEvent('mission-cloud-sync-status', { detail: value })); } };
   const sync = async () => {
-    if (stopped || busy) return;
+    if (stopped) return;
+    if (busy) { rerun = true; return; }
     if (!navigator.onLine) { status('offline'); return; }
     busy = true; status('syncing');
     try { await uploadSnapshot(userId); status('synced'); }
     catch (error) { console.error('Mission cloud sync failed', error); status('error'); }
-    finally { busy = false; }
+    finally { busy = false; if (rerun && !stopped) { rerun = false; void sync(); } }
   };
   try {
     status('syncing');
+    const existingOwner = localStorage.getItem(OWNER_KEY);
+    if (existingOwner && existingOwner !== userId) throw new Error('This browser already contains Mission data linked to another account. Download a backup and switch back to that account before changing the account on this device.');
     const { data: row, error } = await supabase.from('user_app_state').select('payload,updated_at').eq('user_id', userId).eq('state_key', STATE_KEY).maybeSingle();
     if (error) throw error;
-    const local = collect();
     if (row?.payload?.snapshotPath) {
       const remote = await downloadSnapshot(row.payload.snapshotPath);
-      const localDirty = localStorage.getItem(DIRTY_KEY) || '';
-      if (localDirty && localDirty > remote.updatedAt) {
-        await uploadSnapshot(userId);
-      } else {
-        apply(remote.data);
-        suppressTracking = true;
-        try { localStorage.setItem(DIRTY_KEY, remote.updatedAt); localStorage.setItem('mission-cloud-last-sync', remote.updatedAt); }
-        finally { suppressTracking = false; }
-      }
+      const merged = mergeEntries(collectEntries(), remote.entries);
+      applyEntries(merged);
+      await uploadSnapshot(userId);
     } else {
       await uploadSnapshot(userId);
     }
