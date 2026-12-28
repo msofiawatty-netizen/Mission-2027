@@ -166,6 +166,7 @@ export async function startCloudSync(userId: string, onStatus: (status: string) 
     if (!navigator.onLine) { status('offline'); return; }
     busy = true; status('syncing');
     try {
+      await migrateLocalImages(userId);
       const { data: row, error } = await supabase.from('user_app_state').select('payload').eq('user_id', userId).eq('state_key', STATE_KEY).maybeSingle();
       if (error) throw error;
       let remoteChangedLocal = false;
