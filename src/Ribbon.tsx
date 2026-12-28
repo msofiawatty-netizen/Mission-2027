@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { supabase } from './lib/supabase';
+import { isMissionMediaReference, missionMediaPath } from './media';
 
 export type RibbonFrame = { title: string; c0: string; c1: string; done: boolean; image?: string };
 
@@ -8,28 +10,32 @@ const prepCache = new Map<string, Promise<Prep>>();
 function prep(src: string): Promise<Prep> {
   let p = prepCache.get(src);
   if (!p) {
-    p = new Promise<Prep>((res, rej) => {
-      const im = new Image();
-      im.onload = () => {
+    p = (async () => {
+      let resolved = src, objectUrl = '';
+      if (isMissionMediaReference(src)) {
+        const { data, error } = await supabase.storage.from('mission-media').download(missionMediaPath(src));
+        if (error || !data) throw error || new Error('image');
+        objectUrl = URL.createObjectURL(data);
+        resolved = objectUrl;
+      }
+      try {
+        const im = new Image();
+        await new Promise<void>((resolve, reject) => { im.onload = () => resolve(); im.onerror = () => reject(new Error('image')); im.src = resolved; });
         const sc = Math.min(1, 640 / im.naturalWidth);
         const w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
         const cx = cv.getContext('2d');
-        if (!cx) { rej(new Error('canvas')); return; }
+        if (!cx) throw new Error('canvas');
         cx.drawImage(im, 0, 0, w, h);
-        cv.toBlob(b1 => {
-          const d = cx.getImageData(0, 0, w, h), a = d.data;
-          for (let i = 0; i < a.length; i += 4) { const v = (0.3 * a[i] + 0.59 * a[i + 1] + 0.11 * a[i + 2]) * 0.92; a[i] = a[i + 1] = a[i + 2] = v; }
-          cx.putImageData(d, 0, 0);
-          cv.toBlob(b2 => {
-            if (!b1 || !b2) { rej(new Error('blob')); return; }
-            res({ color: URL.createObjectURL(b1), gray: URL.createObjectURL(b2), aspect: w / h });
-          }, 'image/jpeg', 0.85);
-        }, 'image/jpeg', 0.85);
-      };
-      im.onerror = () => rej(new Error('image'));
-      im.src = src;
-    });
+        const colorBlob = await new Promise<Blob | null>(resolve => cv.toBlob(resolve, 'image/jpeg', 0.85));
+        const d = cx.getImageData(0, 0, w, h), pixels = d.data;
+        for (let i = 0; i < pixels.length; i += 4) { const v = (0.3 * pixels[i] + 0.59 * pixels[i + 1] + 0.11 * pixels[i + 2]) * 0.92; pixels[i] = pixels[i + 1] = pixels[i + 2] = v; }
+        cx.putImageData(d, 0, 0);
+        const grayBlob = await new Promise<Blob | null>(resolve => cv.toBlob(resolve, 'image/jpeg', 0.85));
+        if (!colorBlob || !grayBlob) throw new Error('blob');
+        return { color: URL.createObjectURL(colorBlob), gray: URL.createObjectURL(grayBlob), aspect: w / h };
+      } finally { if (objectUrl) URL.revokeObjectURL(objectUrl); }
+    })();
     prepCache.set(src, p);
   }
   return p;
