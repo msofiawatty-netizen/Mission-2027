@@ -45,7 +45,7 @@ const STICKER_ASSETS=[
 ];
 function StickerArt({name}:{name:string}){const asset=STICKER_ASSETS.find(a=>a.id===name)||STICKER_ASSETS[5];const Icon=asset.Icon;return <Icon className="sticker-art" strokeWidth={1.6} aria-hidden="true"/>;}
 const daily=['You do not need to solve the whole year today. Just the next step.','A little progress still counts. Pick one thing and give it your attention.','You can be a work in progress and still be proud of yourself.'];
-const missionDayNumber=()=>{const now=new Date();const start=new Date(now.getFullYear(),0,1);const n=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()-start.getTime())/86400000)+1;return Math.max(1,Math.min(365,n))};
+const missionDayNumber=()=>{const now=new Date();const start=new Date(2027,0,1);const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());const n=Math.floor((today.getTime()-start.getTime())/86400000)+1;return Math.max(1,Math.min(365,n))};
 function MissionApp(){
  const [page,setPage]=useState<'home'|'board'|'month'|'journal'|'study'|'xp'|'fitness'|'skills'|'languages'|'discoveries'|'wellbeing'>('home');
  const [journalMode,setJournalMode]=useState<'write'|'reflect'|'scrapbook'>('write');
