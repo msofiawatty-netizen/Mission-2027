@@ -179,7 +179,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           <p className="mission-auth-kicker">ACCOUNT CONNECTED</p>
           <h1>Your account</h1>
           <p className="mission-auth-copy">{session.user.email}</p>
-          <p className="mission-auth-copy" role="status">Cloud data: {cloudStatus === 'synced' ? 'Synced' : cloudStatus === 'syncing' ? 'Syncing…' : cloudStatus === 'offline' ? 'Offline — changes stay on this device until reconnected' : cloudStatus === 'error' ? 'Sync needs attention — your local data is still available' : 'Local only'}</p>
+          <p className="mission-auth-copy" role="status">Cloud data: {cloudStatus === 'synced' ? 'Synced' : cloudStatus === 'syncing' ? 'Syncing…' : cloudStatus === 'offline' ? 'Offline — changes stay on this device until reconnected' : cloudStatus === 'error' ? 'Sync needs attention — your local data is still available' : cloudStatus === 'account-mismatch' ? 'This device is linked to a different Mission account. Export a backup before switching.' : 'Local only'}</p>
           <section className="mission-backup-tools" aria-labelledby="mission-backup-title">
             <h2 id="mission-backup-title">Your data</h2>
             <p>Keep a downloadable copy of your journal, plans, photos and records. Backups are stored on your device after download; account sign-in does not yet sync this data between devices.</p>
