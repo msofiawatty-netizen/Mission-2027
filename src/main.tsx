@@ -6,5 +6,5 @@ ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><
 
 // Register the installable app shell. Registration is intentionally non-blocking.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => { /* offline support is optional when registration is unavailable */ }); });
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/Mission-2027/sw.js', { scope: '/Mission-2027/' }).catch(() => { /* offline support is optional when registration is unavailable */ }); });
 }
