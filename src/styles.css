@@ -6541,3 +6541,17 @@ body,
 .stp.soon .stp-cap em{color:var(--cream)}.stp.soon .stp-cap small{color:var(--c)}
 @media(max-width:700px){.sbk-cards{grid-template-columns:repeat(2,1fr)!important;gap:20px 14px!important}.stp-cap em{font-size:14px}}
 .stp-mark{width:86px!important;right:-8px!important;bottom:56px!important}
+
+/* Stamp artwork */
+.stp-badge{width:68%!important;top:58%!important;font-size:0!important;box-shadow:0 0 0 4px var(--bg),0 0 0 5.5px var(--ink)!important}
+.stp-ico{width:72%;height:72%;color:var(--ink);overflow:visible}
+.stp-ico .f{fill:color-mix(in srgb,currentColor 22%,transparent)}
+.stp-q{width:46%;font-size:0!important;opacity:.8!important}
+.stp-q .stp-ico{width:100%;height:auto;color:var(--c);opacity:.55;stroke-dasharray:1 6}
+.sbk-art{margin-bottom:12px}
+.sbk-art>span{display:block;margin-bottom:6px;font:500 9px 'DM Mono',monospace;letter-spacing:.14em;color:rgba(245,239,198,.65)}
+.sbk-art div{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.sbk-art button{height:44px;padding:6px;background:transparent;border:1px solid rgba(245,239,198,.25);color:rgba(245,239,198,.8);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sbk-art button b{font:500 8px 'DM Mono',monospace;letter-spacing:.1em}
+.sbk-art button .stp-ico{width:100%;height:100%;color:inherit}
+.sbk-art button.on{background:var(--c);color:var(--brown);border-color:var(--c)}
