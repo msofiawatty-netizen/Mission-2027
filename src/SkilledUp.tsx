@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Check, ChevronLeft, ChevronRight, LayoutGrid, Plus, Trash2, X } from 'lucide-react';
 import { safeSet } from './store';
+import { awardXp } from './xp';
 import { LIB, artSrc, hasArt, guess, pickArt } from './stampArt';
 
 type Project={id:string;title:string;date:string;start?:string;art?:string;note?:string;photo?:string;planned?:boolean};
@@ -28,7 +29,7 @@ export default function SkilledUp(){
  const addSkill=()=>{const n=name.trim();if(!n)return;const s:Skill={id:crypto.randomUUID(),name:n,color,since:today(),projects:[]};setSkills(v=>[...v,s]);setName('');setIdx(skills.length)};
  const patch=(sid:string,fn:(s:Skill)=>Skill)=>setSkills(v=>v.map(s=>s.id===sid?fn(s):s));
  const addProject=()=>{if(!open||!pTitle.trim())return;const p:Project={id:crypto.randomUUID(),title:pTitle.trim(),date:today(),art:pickArt(pTitle.trim(),open.name,open.projects.map(q=>q.art)),planned:pPlanned||undefined,photo:pPhoto||undefined};patch(open.id,s=>({...s,projects:[...s.projects,p]}));setPTitle('');setPPhoto('');setPPlanned(false)};
- const markDone=(sid:string,pid:string)=>patch(sid,s=>({...s,projects:s.projects.map(p=>p.id===pid?{...p,planned:undefined,date:today()}:p)}));
+ const markDone=(sid:string,pid:string)=>{patch(sid,s=>({...s,projects:s.projects.map(p=>p.id===pid?{...p,planned:undefined,date:today()}:p)}));awardXp(25,`skill-project:${pid}`,'Skilled Up project completed',today())};
  const removeProject=(sid:string,pid:string)=>{patch(sid,s=>({...s,projects:s.projects.filter(p=>p.id!==pid)}));setView(null)};
  const removeSkill=(sid:string)=>{if(!window.confirm('Remove this skill and its projects?'))return;setSkills(v=>v.filter(s=>s.id!==sid));setIdx(i=>Math.max(0,i-1))};
  const edit=(sid:string,pid:string,ch:Partial<Project>)=>patch(sid,s=>({...s,projects:s.projects.map(p=>p.id===pid?{...p,...ch}:p)}));
