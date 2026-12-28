@@ -165,8 +165,20 @@ export async function startCloudSync(userId: string, onStatus: (status: string) 
     if (busy) { rerun = true; return; }
     if (!navigator.onLine) { status('offline'); return; }
     busy = true; status('syncing');
-    try { await uploadSnapshot(userId); status('synced'); }
-    catch (error) { console.error('Mission cloud sync failed', error); status('error'); }
+    try {
+      const { data: row, error } = await supabase.from('user_app_state').select('payload').eq('user_id', userId).eq('state_key', STATE_KEY).maybeSingle();
+      if (error) throw error;
+      let remoteChangedLocal = false;
+      if (row?.payload?.snapshotPath) {
+        const local = collectEntries();
+        const remote = await downloadSnapshot(row.payload.snapshotPath);
+        const merged = mergeEntries(local, remote.entries);
+        remoteChangedLocal = Object.entries(merged).some(([key, entry]) => JSON.stringify(entry) !== JSON.stringify(local[key]));
+        if (remoteChangedLocal) applyEntries(merged);
+      }
+      await uploadSnapshot(userId);
+      status(remoteChangedLocal ? 'remote-updates' : 'synced');
+    } catch (error) { console.error('Mission cloud sync failed', error); status('error'); }
     finally { busy = false; if (rerun && !stopped) { rerun = false; void sync(); } }
   };
   try {
