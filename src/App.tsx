@@ -4,6 +4,7 @@ import MonthBookshelf from './MonthBookshelf';
 import StudyRoom from './StudyRoom';
 import XPTracker from './XPTracker';
 import HubPage from './HubPage';
+import Languages from './Languages';
 import SkilledUp from './SkilledUp';
 import BeyondCanvas from './BeyondCanvas';
 import DigitalWellbeing from './DigitalWellbeing';
@@ -362,7 +363,7 @@ function MissionApp(){
   {page==='xp'&&<XPTracker/>}
   {page==='fitness'&&<HubPage kind="fitness"/>}
   {page==='skills'&&<SkilledUp/>}
-  {page==='languages'&&<HubPage kind="languages"/>}
+  {page==='languages'&&<Languages/>}
   {page==='discoveries'&&<BeyondCanvas/>}
   {page==='wellbeing'&&<DigitalWellbeing/>} 
   {page==='month'&&<main className="board-page month-page">
