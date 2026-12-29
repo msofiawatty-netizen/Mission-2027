@@ -1,7 +1,7 @@
 const BASE = '/Mission-2027/';
-const CACHE = 'mission-2027-shell-v2';
+const CACHE = 'mission-2027-shell-v3';
 const INDEX = BASE + 'index.html';
-const SHELL = [BASE, INDEX, BASE + 'manifest.webmanifest', BASE + 'mission-icon.svg'];
+const SHELL = [BASE, INDEX, BASE + 'manifest.webmanifest', BASE + 'icon-192.png', BASE + 'icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
