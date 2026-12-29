@@ -27,7 +27,7 @@ export default function Training(){
  const [d,setD]=useState<Data>(load);
  const [sel,setSel]=useState<string>('overview'),[name,setName]=useState(''),[color,setColor]=useState(COLORS[0]);
  const [date,setDate]=useState(today()),[mins,setMins]=useState('30'),[effort,setEffort]=useState<Log['effort']>('Okay'),[note,setNote]=useState('');
- const [restNote,setRestNote]=useState(''),[other,setOther]=useState(false),[toast,setToast]=useState<Log|null>(null),[now,setNow]=useState(Date.now());
+ const [wk,setWk]=useState(0),[cellSel,setCellSel]=useState<{act:string;date:string}|null>(null),[restNote,setRestNote]=useState(''),[other,setOther]=useState(false),[toast,setToast]=useState<Log|null>(null),[now,setNow]=useState(Date.now());
  const [timer,setTimer]=useState<{act:string;start:number}|null>(()=>{try{return JSON.parse(localStorage.getItem('mission-training-timer')||'null')}catch{return null}});
  useEffect(()=>{safeSet('mission-training-timer',JSON.stringify(timer))},[timer]);
  useEffect(()=>{if(!timer)return;const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t)},[timer]);
@@ -42,9 +42,14 @@ export default function Training(){
  const quick=(a:Act)=>{const last=d.logs.find(l=>l.act===a.id&&!l.rest);setToast(commit(a,last?.minutes||30,today(),last?.effort||'Okay'))};
  const stopTimer=()=>{if(!timer)return;const a=act(timer.act);if(a)commit(a,Math.max(1,Math.round((Date.now()-timer.start)/60000)),key(new Date(timer.start)),effort,note.trim());setTimer(null);setNote('')};
  const undo=()=>{if(!toast)return;delLog(toast.id);setToast(null)};
+ const updLog=(id:string,pt:Partial<Log>)=>setD(v=>({...v,logs:v.logs.map(l=>l.id===id?{...l,...pt}:l)}));
  const delLog=(id:string)=>setD(v=>({...v,logs:v.logs.filter(l=>l.id!==id)}));
  const addRest=()=>{const l:Log={id:crypto.randomUUID(),act:'',date:today(),minutes:0,effort:'Easy',note:restNote.trim()||undefined,rest:true};setD(v=>({...v,logs:[l,...v.logs]}));setRestNote('')};
  
+ const weekKeys=useMemo(()=>{const t=new Date();t.setHours(12);const dow=(t.getDay()+6)%7;t.setDate(t.getDate()-dow+wk*7);return Array.from({length:7},(_,i)=>{const x=new Date(t);x.setDate(t.getDate()+i);return key(x)})},[wk]);
+ const dayAct=(a:string,dt:string)=>d.logs.filter(l=>l.act===a&&l.date===dt&&!l.rest);
+ const tapCell=(a:Act,dt:string)=>{if(dt>today())return;if(!dayAct(a.id,dt).length){const last=d.logs.find(l=>l.act===a.id&&!l.rest);commit(a,last?.minutes||30,dt,last?.effort||'Okay')}setCellSel(c=>c&&c.act===a.id&&c.date===dt&&dayAct(a.id,dt).length?null:{act:a.id,date:dt})};
+ const tapRest=(dt:string)=>{if(dt>today())return;const r=d.logs.find(l=>l.rest&&l.date===dt);if(r)delLog(r.id);else setD(v=>({...v,logs:[{id:crypto.randomUUID(),act:'',date:dt,minutes:0,effort:'Easy' as const,rest:true},...v.logs]}))};
  const year=String(new Date().getFullYear());
  const moved=d.logs.filter(l=>!l.rest);
  const yMoved=moved.filter(l=>l.date.startsWith(year));
@@ -60,13 +65,18 @@ export default function Training(){
    <aside className="lg-rail"><button className={'lg-rail-vault'+(sel==='overview'?' on':'')} onClick={()=>setSel('overview')}>OVERVIEW</button>{d.acts.map(a=><button key={a.id} className={'lg-rail-item'+(sel===a.id?' on':'')} style={{'--c':a.color} as React.CSSProperties} onClick={()=>setSel(a.id)}><i/><span>{a.name}</span><em>{moved.filter(l=>l.act===a.id).length||'·'}</em></button>)}<button className={'lg-rail-new'+(sel==='new'?' on':'')} onClick={()=>setSel('new')}><Plus size={13}/> NEW ACTIVITY</button></aside>
    <div className="lg-main">
    {sel==='overview'?<div>
-     <span className="sbk-kick">THE LAST 12 WEEKS</span><h2>Overview</h2>
-     <div className="sbk-label"><span>LOG TODAY, ONE TAP</span><i/></div><div className="tr-quick">{d.acts.map(a=><button key={a.id} style={{'--c':a.color} as React.CSSProperties} onClick={()=>quick(a)}><i/>{a.name}<small>+ {d.logs.find(l=>l.act===a.id&&!l.rest)?.minutes||30} min</small></button>)}</div>
+     <div className="tr-weeknav"><div><span className="sbk-kick">{wk===0?'THIS WEEK':pretty(weekKeys[0]).toUpperCase()+' – '+pretty(weekKeys[6]).toUpperCase()}</span><h2>Overview</h2></div><div className="tr-wk"><button onClick={()=>{setWk(w=>w-1);setCellSel(null)}} aria-label="Previous week">‹</button><button onClick={()=>{setWk(0);setCellSel(null)}} disabled={wk===0}>TODAY</button><button onClick={()=>{setWk(w=>Math.min(0,w+1));setCellSel(null)}} disabled={wk>=0} aria-label="Next week">›</button></div></div>
+     <div className="tr-week">
+      <div className="tr-week-h"><span>ACTIVITY</span>{weekKeys.map((dt,i)=><span key={dt} className={dt===today()?'now':''}>{['M','T','W','T','F','S','S'][i]}<small>{dt.slice(8)}</small></span>)}</div>
+      {d.acts.map(a=><div className="tr-week-r" key={a.id} style={{'--c':a.color} as React.CSSProperties}><b><i/>{a.name}<small>{weekKeys.filter(dt=>dayAct(a.id,dt).length).length}/7</small></b>{weekKeys.map(dt=>{const n=dayAct(a.id,dt).length;return <button key={dt} disabled={dt>today()} aria-label={a.name+', '+dt} aria-pressed={n>0} className={(n?'done ':'')+(dt===today()?'now ':'')+(cellSel&&cellSel.act===a.id&&cellSel.date===dt?'sel':'')} onClick={()=>tapCell(a,dt)}>{n?'✓':''}</button>})}</div>)}
+      <div className="tr-week-r rest"><b><Moon size={13}/> Rest<small>{weekKeys.filter(dt=>d.logs.some(l=>l.rest&&l.date===dt)).length}/7</small></b>{weekKeys.map(dt=>{const n=d.logs.some(l=>l.rest&&l.date===dt);return <button key={dt} disabled={dt>today()} aria-label={'Rest, '+dt} aria-pressed={n} className={(n?'done ':'')+(dt===today()?'now':'')} onClick={()=>tapRest(dt)}>{n?'☾':''}</button>})}</div>
+     </div>
+     {cellSel&&act(cellSel.act)&&<div className="tr-detail" style={{'--c':act(cellSel.act)!.color} as React.CSSProperties}><div className="tr-detail-h"><b>{act(cellSel.act)!.name} · {pretty(cellSel.date)}</b><button className="lg-ghost" onClick={()=>commit(act(cellSel.act)!,30,cellSel.date,'Okay')}>+ ANOTHER SESSION</button></div>{dayAct(cellSel.act,cellSel.date).map(l=><div className="tr-detail-r" key={l.id}><input type="number" min="1" max="600" value={l.minutes} onChange={e=>updLog(l.id,{minutes:Math.max(1,Number(e.target.value)||1)})} aria-label="Minutes"/><span>min</span><div className="lg-levels tr-eff">{EFFORT.map(x=><button key={x} className={l.effort===x?'on':''} onClick={()=>updLog(l.id,{effort:x})}>{x}</button>)}</div><input value={l.note||''} onChange={e=>updLog(l.id,{note:e.target.value||undefined})} placeholder="Note (optional)" aria-label="Note"/><button className="lg-ghost" onClick={()=>{delLog(l.id);if(dayAct(cellSel.act,cellSel.date).length<=1)setCellSel(null)}} aria-label="Delete session"><Trash2 size={14}/></button></div>)}</div>}
+     <div className="sbk-label"><span>THE LAST 12 WEEKS</span><i/></div>
      <div className="tr-grid" aria-label="Days you moved, last 12 weeks">{grid.map(day=><i key={day} title={day} style={cell(day)} className={day>today()?'future':''}/>)}</div>
      <div className="tr-legend">{d.acts.map(a=><span key={a.id}><i style={{background:a.color}}/>{a.name}</span>)}<span><i className="rest"/>Rest</span></div>
-     <div className="lg-add"><input value={restNote} onChange={e=>setRestNote(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addRest()} placeholder="Rest day note (optional)" aria-label="Rest day note"/><button className="lg-ghost" onClick={addRest}><Moon size={14}/> LOG A REST DAY</button></div>
      <div className="sbk-label"><span>RECENT</span><i/></div>
-     {d.logs.length?<ul className="tr-list">{[...d.logs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(row)}</ul>:<p className="lg-none">Nothing logged yet. Pick an activity on the left.</p>}
+     {d.logs.length?<ul className="tr-list">{[...d.logs].sort((x,y)=>y.date.localeCompare(x.date)).slice(0,10).map(row)}</ul>:<p className="lg-none">Tap a day above to log it.</p>}
     </div>
    :A?<div className="lg-lang" style={{'--c':A.color} as React.CSSProperties}>
      <div className="lg-top"><div className="sbk-info"><span className="sbk-kick">ACTIVITY</span><h2>{A.name}</h2><i className="sbk-bar"/><p>{mine.length} sessions · {mine.reduce((n,l)=>n+l.minutes,0)} minutes · {new Set(mine.map(l=>l.date)).size} days</p></div><button className="sb-danger sbk-remove" onClick={delAct} aria-label="Remove activity"><Trash2 size={14}/></button></div>
