@@ -27,7 +27,7 @@ const load0=():Data=>{
 };
 
 const MONTHS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-const THEME:[string,string][]=[['#F5EFC6','#4D0E12'],['#4D0E12','#F5EFC6'],['#A5BCD6','#4D0E12'],['#4A2E27','#F5EFC6'],['#F5EFC6','#4A2E27'],['#231815','#A5BCD6'],['#A5BCD6','#231815'],['#4D0E12','#A5BCD6'],['#9DB38A','#231815'],['#4A2E27','#F0B58A'],['#231815','#F5EFC6'],['#231815','#E3B04B']];
+const THEME:[string,string][]=[['#F5EFC6','#3F63A8'],['#3B0D14','#CF86AC'],['#7E8442','#F5EFC6'],['#A63A30','#2B0A0E'],['#EBC96B','#243B6B'],['#2F6F6A','#F5EFC6'],['#F5EFC6','#4A2E27'],['#84405F','#F3DDB8'],['#26356B','#F5EFC6'],['#3A2018','#D4973F'],['#7F95C9','#F5EFC6'],['#2B0A0E','#E58F7A']];
 const REST:Act={id:'rest',name:'Rest',color:'#F5EFC6'};
 export default function Training(){
  const [d,setD]=useState<Data>(load);
