@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { safeSet } from './store';
 import { awardXp } from './xp';
@@ -26,61 +26,42 @@ const load0=():Data=>{
 };
 
 const REST:Act={id:'rest',name:'Rest',color:'#F5EFC6'};
-const MONTHS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-const THEME:[string,string][]=[['#F5EFC6','#5F8FC4'],['#4D0E12','#E58F7A'],['#6E9A5B','#F5EFC6'],['#B5452F','#231815'],['#E3B04B','#2E4A78'],['#D9694F','#F5EFC6'],['#F5EFC6','#4A2E27'],['#8C4A5E','#231815'],['#2E4A78','#F5EFC6'],['#4A2E27','#D9694F'],['#5F8FC4','#F5EFC6'],['#231815','#D9694F']];
-const stripes=(cs:string[])=>cs.length<2?cs[0]:'linear-gradient(135deg,'+cs.map((c,i)=>`${c} ${(i/cs.length*100).toFixed(1)}% ${((i+1)/cs.length*100).toFixed(1)}%`).join(',')+')';
 export default function Training(){
  const [d,setD]=useState<Data>(load);
  const now=new Date();
- const [yr,setYr]=useState(now.getFullYear()),[mo,setMo]=useState<number|null>(now.getMonth());
- const [brush,setBrush]=useState<string|null>(null),[openDay,setOpenDay]=useState<string|null>(null);
+ const [y,setY]=useState(now.getFullYear()),[m,setM]=useState(now.getMonth());
+ const [pick,setTagId]=useState<string>('');
+ const tagId=pick&&(pick==='rest'||d.acts.some(a=>a.id===pick))?pick:(d.acts[0]?.id||'rest');
  const [adding,setAdding]=useState(false),[name,setName]=useState(''),[color,setColor]=useState(COLORS[0]),[manage,setManage]=useState(false);
- const panel=useRef<HTMLDivElement>(null);
+ const [edit,setEdit]=useState<string|null>(null);
  useEffect(()=>{safeSet(KEY,JSON.stringify(d))},[d]);
  const tags=[...d.acts,REST];
- const tag=(id:string)=>tags.find(t=>t.id===id);
  const tagOf=(l:Log)=>l.rest?REST:d.acts.find(a=>a.id===l.act);
  const byDay=useMemo(()=>{const o:Record<string,Log[]>={};d.logs.forEach(l=>{(o[l.date]=o[l.date]||[]).push(l)});return o},[d.logs]);
  const has=(day:string,id:string)=>(byDay[day]||[]).filter(l=>id==='rest'?l.rest:l.act===id&&!l.rest);
- const addTag=()=>{const n=name.trim();if(!n)return;const id=crypto.randomUUID();setD(v=>({...v,acts:[...v.acts,{id,name:n,color}]}));setName('');setAdding(false);setBrush(id)};
- const delTag=(a:Act)=>{if(!window.confirm('Remove '+a.name+' and all its marks?'))return;setD(v=>({...v,acts:v.acts.filter(x=>x.id!==a.id),logs:v.logs.filter(l=>l.act!==a.id)}));if(brush===a.id)setBrush(null)};
- const mark=(day:string,id:string)=>{const l:Log=id==='rest'?{id:crypto.randomUUID(),act:'',date:day,minutes:0,effort:'Okay',rest:true}:{id:crypto.randomUUID(),act:id,date:day,minutes:0,effort:'Okay'};setD(v=>({...v,logs:[l,...v.logs]}));if(id!=='rest')awardXp(15,`hub:fitness:${l.id}`,`${tag(id)?.name||'Movement'}`,day)};
- const unmark=(day:string,id:string)=>{const ids=new Set(has(day,id).map(l=>l.id));setD(v=>({...v,logs:v.logs.filter(l=>!ids.has(l.id))}))};
+ const addTag=()=>{const n=name.trim();if(!n)return;const id=crypto.randomUUID();setD(v=>({...v,acts:[...v.acts,{id,name:n,color}]}));setName('');setAdding(false);setTagId(id)};
+ const delTag=(a:Act)=>{if(!window.confirm('Remove '+a.name+' and all its marks?'))return;setD(v=>({...v,acts:v.acts.filter(x=>x.id!==a.id),logs:v.logs.filter(l=>l.act!==a.id)}));if(tagId===a.id)setTagId('rest')};
+ const toggle=(day:string)=>{if(day>today())return;const ex=has(day,tagId);if(ex.length){const ids=new Set(ex.map(l=>l.id));setD(v=>({...v,logs:v.logs.filter(l=>!ids.has(l.id))}));return}
+  const rest=tagId==='rest';const l:Log={id:crypto.randomUUID(),act:rest?'':tagId,date:day,minutes:0,effort:'Okay',rest:rest||undefined};setD(v=>({...v,logs:[l,...v.logs]}));if(!rest)awardXp(15,`hub:fitness:${l.id}`,tags.find(t=>t.id===tagId)?.name||'Movement',day)};
  const upd=(id:string,pt:Partial<Log>)=>setD(v=>({...v,logs:v.logs.map(l=>l.id===id?{...l,...pt}:l)}));
- const setNote=(k:string,t:string)=>setD(v=>({...v,notes:{...(v.notes||{}),[k]:t}}));
- const detailed=(l:Log)=>l.minutes>0||!!l.steps||!!l.note;
- const openMonth=(m:number,day?:string)=>{setMo(m);setOpenDay(day||null)};
- const click=(day:string,m:number)=>{if(day>today())return;if(brush){const ex=has(day,brush);if(!ex.length)mark(day,brush);else if(!ex.some(detailed))unmark(day,brush);else openMonth(m,day)}else openMonth(m,day)};
- useEffect(()=>{if(openDay)setTimeout(()=>panel.current?.scrollIntoView({block:'nearest',behavior:'smooth'}),50)},[openDay]);
- const cellsOf=(y:number,m:number)=>{const f=new Date(y,m,1),lead=f.getDay(),n=new Date(y,m+1,0).getDate();const a:(string|null)[]=Array(lead).fill(null);for(let i=1;i<=n;i++)a.push(key(new Date(y,m,i)));while(a.length%7)a.push(null);return a};
- const step=(dv:number)=>{setOpenDay(null);if(mo===null){setYr(y=>y+dv);return}const n=mo+dv;if(n<0){setMo(11);setYr(y=>y-1)}else if(n>11){setMo(0);setYr(y=>y+1)}else setMo(n)};
- useEffect(()=>{const k=(e:KeyboardEvent)=>{const t=e.target as HTMLElement;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)});
- const sx=useRef(0);
- const ys=String(yr);
+ const del=(id:string)=>{setD(v=>({...v,logs:v.logs.filter(l=>l.id!==id)}));setEdit(null)};
+ const step=(dv:number)=>{const n=m+dv;if(n<0){setM(11);setY(v=>v-1)}else if(n>11){setM(0);setY(v=>v+1)}else setM(n)};
+ const cells=useMemo(()=>{const f=new Date(y,m,1),lead=(f.getDay()+6)%7,n=new Date(y,m+1,0).getDate();const a:(string|null)[]=Array(lead).fill(null);for(let i=1;i<=n;i++)a.push(key(new Date(y,m,i)));while(a.length%7)a.push(null);return a},[y,m]);
  const yl=d.logs.filter(l=>!l.rest&&l.date.startsWith(String(now.getFullYear())));
  const daysMoved=new Set(yl.map(l=>l.date)).size,minsYear=yl.reduce((n,l)=>n+l.minutes,0);
- const Card=({m,big}:{m:number;big?:boolean})=>{
-  const [bg,fg]=THEME[m],mk=ys+'-'+String(m+1).padStart(2,'0');
-  const moved=new Set(d.logs.filter(l=>!l.rest&&l.date.startsWith(mk)).map(l=>l.date)).size;
-  return <article className={'tc'+(big?' big':'')} style={{'--bg':bg,'--fg':fg} as React.CSSProperties}>
-   <header onClick={big?undefined:()=>openMonth(m)} role={big?undefined:'button'} tabIndex={big?undefined:0} aria-label={big?undefined:'Open '+MONTHS[m]} onKeyDown={big?undefined:e=>(e.key==='Enter'||e.key===' ')&&openMonth(m)}><h3>{MONTHS[m]}</h3><span className="tc-y">{yr}</span>{big&&moved>0&&<em className="tc-n">{moved} {moved===1?'day':'days'}</em>}</header>
-   <div className="tc-wd">{['S','M','T','W','T','F','S'].map((x,i)=><span key={i}>{x}</span>)}</div>
-   <div className="tc-g">{cellsOf(yr,m).map((day,i)=>{if(!day)return <i key={'x'+i} className="tc-b"/>;const ls=byDay[day]||[];const cols=[...new Set(ls.map(l=>tagOf(l)?.color).filter(Boolean) as string[])];const mini=!big&&cols.length>0;return <div key={day} role="button" tabIndex={day>today()?-1:0} aria-label={pretty(day)} className={'tc-d'+(day===today()?' now':'')+(day>today()?' future':'')+(openDay===day?' sel':'')+(mini?' mk':'')} style={mini?{background:stripes(cols)}:undefined} onClick={()=>click(day,m)} onKeyDown={e=>(e.key==='Enter'||e.key===' ')&&(e.preventDefault(),click(day,m))}><b>{day.slice(8)}</b>{big&&<div className="tr-chips">{ls.map(l=>{const t=tagOf(l);return t?<span key={l.id} className="tr-chip" style={{'--c':t.color} as React.CSSProperties} onClick={e=>{e.stopPropagation();if(day<=today())setOpenDay(day)}}><em>{t.name}</em></span>:null})}</div>}</div>})}</div>
-   <div className="tc-notes"><span>NOTES</span>{big?<textarea value={d.notes?.[mk]||''} onChange={e=>setNote(mk,e.target.value)} placeholder="Month notes" aria-label="Month notes" rows={2}/>:<p onClick={()=>openMonth(m)}>{d.notes?.[mk]||''}</p>}</div>
-  </article>};
- const dayLogs=openDay?(byDay[openDay]||[]):[];
+ const E=edit?d.logs.find(l=>l.id===edit)||null:null,ET=E?tagOf(E):null;
  return <main className="sb lg">
   <header className="sb-head"><div><p>MISSION 2027 / THE TRAINING GROUNDS</p><h1>Get Stronger</h1></div><div className="sb-count"><span><b>{daysMoved}</b>days moved</span><span><b>{minsYear}</b>minutes</span></div></header>
-  <section className="lg-main tr-cal">
-   <div className="tr-tags"><span className="tr-tags-l">TAGS</span>{tags.map(t=><span key={t.id} className="tr-tagwrap"><button className={'tr-tag'+(brush===t.id?' on':'')} style={{'--c':t.color} as React.CSSProperties} aria-pressed={brush===t.id} onClick={()=>setBrush(b=>b===t.id?null:t.id)}><i/>{t.name}</button>{manage&&t.id!=='rest'&&<button className="tr-tag-x" onClick={()=>delTag(t)} aria-label={'Remove '+t.name}><X size={11}/></button>}</span>)}<button className="tr-tag add" onClick={()=>setAdding(v=>!v)}><Plus size={13}/> TAG</button><button className={'tr-tag add'+(manage?' on':'')} onClick={()=>setManage(v=>!v)}>{manage?'DONE':'EDIT'}</button></div>
-   <p className="tr-hint">{brush?<>Painting <b>{tag(brush)?.name}</b>: tap dates to mark them, tap again to clear. Tap the tag to stop.</>:'Pick a tag, then tap dates to mark them. Or tap a month or date to open it and add details.'}</p>
-   {adding&&<div className="sb-new tr-newtag"><input autoFocus value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTag()} placeholder="Tag name" aria-label="Tag name" maxLength={28}/><div className="sb-swatches">{COLORS.map(c=><button key={c} className={c===color?'on':''} style={{background:c}} onClick={()=>setColor(c)} aria-label={'Colour '+c}/>)}</div><button className="sb-go" onClick={addTag}>ADD TAG</button></div>}
-   <div className="tr-monthnav"><div><span className="sbk-kick">{mo===null?'THE WHOLE YEAR':'ONE MONTH'}</span><h2>{mo===null?yr:MONTHS[mo]+' '+yr}</h2></div><div className="tr-wk"><button onClick={()=>{setMo(m=>m===null?now.getMonth():null);setOpenDay(null)}}>{mo===null?'ONE MONTH':'YEAR'}</button><button aria-label="Previous" onClick={()=>step(-1)}>‹</button><button onClick={()=>{setYr(now.getFullYear());setMo(now.getMonth());setOpenDay(null)}} disabled={mo===now.getMonth()&&yr===now.getFullYear()}>TODAY</button><button aria-label="Next" onClick={()=>step(1)}>›</button></div></div>
-   {mo===null?<div className="tc-year">{MONTHS.map((_,m)=><Card key={m} m={m}/>)}</div>:<div className="tc-split"><div className="tc-one" onTouchStart={e=>{sx.current=e.touches[0].clientX}} onTouchEnd={e=>{const dx=e.changedTouches[0].clientX-sx.current;if(Math.abs(dx)>80)step(dx<0?1:-1)}}><Card m={mo} big/></div>
-      {openDay?<div className="tr-panel" ref={panel}><div className="tr-panel-h"><b>{new Date(openDay+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</b><button onClick={()=>setOpenDay(null)} aria-label="Close"><X size={15}/></button></div>
-    <div className="tr-panel-tags">{tags.map(t=>{const on=has(openDay,t.id).length>0;return <button key={t.id} style={{'--c':t.color} as React.CSSProperties} className={'tr-tag'+(on?' on':'')} aria-pressed={on} onClick={()=>on?(has(openDay,t.id).some(detailed)&&!window.confirm('Remove '+t.name+' and its details?')?null:unmark(openDay,t.id)):mark(openDay,t.id)}><i/>{t.name}</button>})}</div>
-    {dayLogs.map(l=>{const t=tagOf(l);if(!t)return null;return <div className="tr-detail" key={l.id} style={{'--c':t.color} as React.CSSProperties}><b>{t.name}</b>{l.rest?<input value={l.note||''} onChange={e=>upd(l.id,{note:e.target.value||undefined})} placeholder="Note (optional)" aria-label="Note"/>:<div className="tr-fields"><label>MIN<input type="number" min="0" max="900" value={l.minutes||''} placeholder="—" onChange={e=>upd(l.id,{minutes:Math.max(0,Number(e.target.value)||0)})}/></label><label>STEPS<input type="number" min="0" value={l.steps||''} placeholder="—" onChange={e=>upd(l.id,{steps:Number(e.target.value)||undefined})}/></label><div className="lg-levels tr-eff" role="group" aria-label="Effort">{EFFORT.map(x=><button key={x} className={l.effort===x?'on':''} aria-pressed={l.effort===x} onClick={()=>upd(l.id,{effort:x})}>{x}</button>)}</div><input className="tr-note" value={l.note||''} onChange={e=>upd(l.id,{note:e.target.value||undefined})} placeholder="Details (optional)" aria-label="Details"/></div>}</div>})}
-    {!dayLogs.length&&<p className="lg-none">Tap a tag to mark this day.</p>}</div>:<div className="tr-panel tr-empty"><b>Pick a date</b><p>Tap any date to add minutes, steps and notes.</p></div>}</div>}
+  <section className="tg">
+   <div className="tg-tags">{tags.map(t=><span key={t.id} className="tg-tw"><button className={'tg-tag'+(tagId===t.id?' on':'')} style={{'--c':t.color} as React.CSSProperties} aria-pressed={tagId===t.id} onClick={()=>setTagId(t.id)}><i/>{t.name}</button>{manage&&t.id!=='rest'&&<button className="tg-x" onClick={()=>delTag(t)} aria-label={'Remove '+t.name}>×</button>}</span>)}<button className="tg-more" onClick={()=>setAdding(v=>!v)}>+ TAG</button><button className="tg-more" onClick={()=>setManage(v=>!v)}>{manage?'DONE':'EDIT'}</button></div>
+   {adding&&<div className="tg-new"><input autoFocus value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTag()} placeholder="Tag name" aria-label="Tag name" maxLength={24}/><div className="tg-sw">{COLORS.map(c=><button key={c} className={c===color?'on':''} style={{background:c}} onClick={()=>setColor(c)} aria-label={'Colour '+c}/>)}</div><button className="tg-add" onClick={addTag}>ADD</button></div>}
+   <div className="tg-nav"><button onClick={()=>step(-1)} aria-label="Previous month">‹</button><h2>{new Date(y,m,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h2><button onClick={()=>step(1)} aria-label="Next month">›</button>{!(y===now.getFullYear()&&m===now.getMonth())&&<button className="tg-today" onClick={()=>{setY(now.getFullYear());setM(now.getMonth())}}>TODAY</button>}</div>
+   <div className="tg-wd">{['MON','TUE','WED','THU','FRI','SAT','SUN'].map(x=><span key={x}>{x}</span>)}</div>
+   <div className="tg-grid">{cells.map((day,i)=>day?<div key={day} role="button" tabIndex={day>today()?-1:0} aria-label={pretty(day)} className={'tg-d'+(day===today()?' now':'')+(day>today()?' future':'')} onClick={()=>toggle(day)} onKeyDown={e=>(e.key==='Enter'||e.key===' ')&&(e.preventDefault(),toggle(day))}><b>{Number(day.slice(8))}</b><div className="tg-c">{(byDay[day]||[]).map(l=>{const t=tagOf(l);return t?<button key={l.id} className="tg-chip" style={{'--c':t.color} as React.CSSProperties} onClick={e=>{e.stopPropagation();setEdit(l.id)}}><em>{t.name}</em>{(l.minutes||l.steps||l.note)?<u/>:null}</button>:null})}</div></div>:<div key={'x'+i} className="tg-d blank"/>)}</div>
+   <p className="tg-hint">Pick a tag, tap a date to mark it. Tap a coloured tag on a date to add minutes, steps or notes.</p>
   </section>
+  {E&&ET&&<div className="sb-back" onClick={()=>setEdit(null)}><article className="sb-modal tg-modal" style={{'--c':ET.color} as React.CSSProperties} onClick={e=>e.stopPropagation()}><button className="sb-x" onClick={()=>setEdit(null)} aria-label="Close"><X size={16}/></button><span className="sbk-kick">{pretty(E.date).toUpperCase()}</span><h3>{ET.name}</h3>
+   {E.rest?<input value={E.note||''} onChange={e=>upd(E.id,{note:e.target.value||undefined})} placeholder="Note" aria-label="Note"/>:<><div className="tg-f"><label>MINUTES<input type="number" min="0" value={E.minutes||''} placeholder="—" onChange={e=>upd(E.id,{minutes:Math.max(0,Number(e.target.value)||0)})}/></label><label>STEPS<input type="number" min="0" value={E.steps||''} placeholder="—" onChange={e=>upd(E.id,{steps:Number(e.target.value)||undefined})}/></label></div><div className="tg-eff">{EFFORT.map(x=><button key={x} className={E.effort===x?'on':''} onClick={()=>upd(E.id,{effort:x})}>{x}</button>)}</div><input value={E.note||''} onChange={e=>upd(E.id,{note:e.target.value||undefined})} placeholder="Note" aria-label="Note"/></>}
+   <button className="sb-danger" onClick={()=>del(E.id)}><Trash2 size={14}/> REMOVE</button></article></div>}
  </main>;
 }
