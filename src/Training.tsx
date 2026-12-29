@@ -25,6 +25,8 @@ const load0=():Data=>{
  return{acts:['Walk','Yoga','Strength','Dance'].map((name,i)=>({id:crypto.randomUUID(),name,color:COLORS[[0,3,1,2][i]]})),logs:[]};
 };
 
+const MONTHS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const THEME:[string,string][]=[['#F5EFC6','#5F8FC4'],['#4D0E12','#E58F7A'],['#6E9A5B','#F5EFC6'],['#B5452F','#231815'],['#E3B04B','#2E4A78'],['#D9694F','#F5EFC6'],['#F5EFC6','#4A2E27'],['#8C4A5E','#231815'],['#2E4A78','#F5EFC6'],['#4A2E27','#D9694F'],['#5F8FC4','#F5EFC6'],['#231815','#D9694F']];
 const REST:Act={id:'rest',name:'Rest',color:'#F5EFC6'};
 export default function Training(){
  const [d,setD]=useState<Data>(load);
@@ -46,18 +48,24 @@ export default function Training(){
  const upd=(id:string,pt:Partial<Log>)=>setD(v=>({...v,logs:v.logs.map(l=>l.id===id?{...l,...pt}:l)}));
  const del=(id:string)=>{setD(v=>({...v,logs:v.logs.filter(l=>l.id!==id)}));setEdit(null)};
  const step=(dv:number)=>{const n=m+dv;if(n<0){setM(11);setY(v=>v-1)}else if(n>11){setM(0);setY(v=>v+1)}else setM(n)};
- const cells=useMemo(()=>{const f=new Date(y,m,1),lead=(f.getDay()+6)%7,n=new Date(y,m+1,0).getDate();const a:(string|null)[]=Array(lead).fill(null);for(let i=1;i<=n;i++)a.push(key(new Date(y,m,i)));while(a.length%7)a.push(null);return a},[y,m]);
+ const cells=useMemo(()=>{const f=new Date(y,m,1),lead=f.getDay(),n=new Date(y,m+1,0).getDate();const a:(string|null)[]=Array(lead).fill(null);for(let i=1;i<=n;i++)a.push(key(new Date(y,m,i)));while(a.length%7)a.push(null);return a},[y,m]);
  const yl=d.logs.filter(l=>!l.rest&&l.date.startsWith(String(now.getFullYear())));
  const daysMoved=new Set(yl.map(l=>l.date)).size,minsYear=yl.reduce((n,l)=>n+l.minutes,0);
+ const mk=y+'-'+String(m+1).padStart(2,'0'),[bg,fg]=THEME[m];
+ const setNote=(t:string)=>setD(v=>({...v,notes:{...(v.notes||{}),[mk]:t}}));
  const E=edit?d.logs.find(l=>l.id===edit)||null:null,ET=E?tagOf(E):null;
  return <main className="sb lg">
   <header className="sb-head"><div><p>MISSION 2027 / THE TRAINING GROUNDS</p><h1>Get Stronger</h1></div><div className="sb-count"><span><b>{daysMoved}</b>days moved</span><span><b>{minsYear}</b>minutes</span></div></header>
   <section className="tg">
    <div className="tg-tags">{tags.map(t=><span key={t.id} className="tg-tw"><button className={'tg-tag'+(tagId===t.id?' on':'')} style={{'--c':t.color} as React.CSSProperties} aria-pressed={tagId===t.id} onClick={()=>setTagId(t.id)}><i/>{t.name}</button>{manage&&t.id!=='rest'&&<button className="tg-x" onClick={()=>delTag(t)} aria-label={'Remove '+t.name}>×</button>}</span>)}<button className="tg-more" onClick={()=>setAdding(v=>!v)}>+ TAG</button><button className="tg-more" onClick={()=>setManage(v=>!v)}>{manage?'DONE':'EDIT'}</button></div>
    {adding&&<div className="tg-new"><input autoFocus value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTag()} placeholder="Tag name" aria-label="Tag name" maxLength={24}/><div className="tg-sw">{COLORS.map(c=><button key={c} className={c===color?'on':''} style={{background:c}} onClick={()=>setColor(c)} aria-label={'Colour '+c}/>)}</div><button className="tg-add" onClick={addTag}>ADD</button></div>}
-   <div className="tg-nav"><button onClick={()=>step(-1)} aria-label="Previous month">‹</button><h2>{new Date(y,m,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h2><button onClick={()=>step(1)} aria-label="Next month">›</button>{!(y===now.getFullYear()&&m===now.getMonth())&&<button className="tg-today" onClick={()=>{setY(now.getFullYear());setM(now.getMonth())}}>TODAY</button>}</div>
-   <div className="tg-wd">{['MON','TUE','WED','THU','FRI','SAT','SUN'].map(x=><span key={x}>{x}</span>)}</div>
-   <div className="tg-grid">{cells.map((day,i)=>day?<div key={day} role="button" tabIndex={day>today()?-1:0} aria-label={pretty(day)} className={'tg-d'+(day===today()?' now':'')+(day>today()?' future':'')} onClick={()=>toggle(day)} onKeyDown={e=>(e.key==='Enter'||e.key===' ')&&(e.preventDefault(),toggle(day))}><b>{Number(day.slice(8))}</b><div className="tg-c">{(byDay[day]||[]).map(l=>{const t=tagOf(l);return t?<button key={l.id} className="tg-chip" style={{'--c':t.color} as React.CSSProperties} onClick={e=>{e.stopPropagation();setEdit(l.id)}}><em>{t.name}</em>{(l.minutes||l.steps||l.note)?<u/>:null}</button>:null})}</div></div>:<div key={'x'+i} className="tg-d blank"/>)}</div>
+   <div className="tg-nav"><button onClick={()=>step(-1)} aria-label="Previous month">‹</button><button onClick={()=>step(1)} aria-label="Next month">›</button>{!(y===now.getFullYear()&&m===now.getMonth())&&<button className="tg-today" onClick={()=>{setY(now.getFullYear());setM(now.getMonth())}}>TODAY</button>}</div>
+   <article className="pc" style={{'--bg':bg,'--fg':fg} as React.CSSProperties}>
+    <header><h3>{MONTHS[m]}</h3><span>{y}</span></header>
+    <div className="pc-wd">{['S','M','T','W','T','F','S'].map((x,i)=><span key={i}>{x}</span>)}</div>
+    <div className="pc-g">{cells.map((day,i)=>day?<div key={day} role="button" tabIndex={day>today()?-1:0} aria-label={pretty(day)} className={'pc-d'+(day===today()?' now':'')+(day>today()?' future':'')} onClick={()=>toggle(day)} onKeyDown={e=>(e.key==='Enter'||e.key===' ')&&(e.preventDefault(),toggle(day))}><b>{String(Number(day.slice(8))).padStart(2,'0')}</b><div className="tg-c">{(byDay[day]||[]).map(l=>{const t=tagOf(l);return t?<button key={l.id} className="tg-chip" style={{'--c':t.color} as React.CSSProperties} onClick={e=>{e.stopPropagation();setEdit(l.id)}}><em>{t.name}</em>{(l.minutes||l.steps||l.note)?<u/>:null}</button>:null})}</div></div>:<div key={'x'+i} className="pc-d blank"/>)}</div>
+    <div className="pc-notes"><span>NOTES</span><textarea value={d.notes?.[mk]||''} onChange={e=>setNote(e.target.value)} placeholder="Notes for the month" aria-label="Month notes" rows={2}/></div>
+   </article>
    <p className="tg-hint">Pick a tag, tap a date to mark it. Tap a coloured tag on a date to add minutes, steps or notes.</p>
   </section>
   {E&&ET&&<div className="sb-back" onClick={()=>setEdit(null)}><article className="sb-modal tg-modal" style={{'--c':ET.color} as React.CSSProperties} onClick={e=>e.stopPropagation()}><button className="sb-x" onClick={()=>setEdit(null)} aria-label="Close"><X size={16}/></button><span className="sbk-kick">{pretty(E.date).toUpperCase()}</span><h3>{ET.name}</h3>

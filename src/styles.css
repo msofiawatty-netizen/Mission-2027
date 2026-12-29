@@ -6719,3 +6719,28 @@ body,
 .tg-eff button{background:transparent;color:var(--cream);border:1px solid rgba(245,239,198,.4);height:38px;padding:0 14px;font:600 11px/1 'DM Mono',monospace;cursor:pointer}
 .tg-eff button.on{background:var(--cream);color:#231815}
 @media(max-width:700px){.tg-d{min-height:56px;padding:4px}.tg-c{flex-direction:row;flex-wrap:wrap}.tg-chip{width:10px;height:10px;padding:0;border-radius:50%}.tg-chip em,.tg-chip u{display:none}.tg-d>b{font-size:11px}.tg-nav h2{min-width:0;flex:1;font-size:26px}.tg-wd span{padding:0 2px 6px;font-size:9px;letter-spacing:.02em}}
+/* Get Stronger: poster month card */
+.tg-nav{margin:16px 0 12px;gap:8px}
+.pc{background:var(--bg);color:var(--fg);padding:14px 16px 16px;max-width:720px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.pc header{display:flex;justify-content:space-between;align-items:flex-start}
+.pc h3{margin:0;font:400 clamp(52px,10vh,104px)/.9 'Archivo Black','Arial Black',Impact,sans-serif;letter-spacing:-.02em;color:var(--fg)}
+.pc header span{writing-mode:vertical-rl;transform:rotate(180deg);font:400 clamp(14px,2vh,20px)/1 'Archivo Black','Arial Black',Impact,sans-serif;color:var(--fg)}
+.pc-wd,.pc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.pc-wd{background:var(--fg)}
+.pc-wd span{text-align:center;color:var(--bg);font:400 13px/1 'Archivo Black','Arial Black',Impact,sans-serif;padding:8px 0}
+.pc-g{border-left:1px solid color-mix(in srgb,var(--fg) 50%,transparent);border-top:1px solid color-mix(in srgb,var(--fg) 50%,transparent);margin-top:-4px}
+.pc-d{border-right:1px solid color-mix(in srgb,var(--fg) 50%,transparent);border-bottom:1px solid color-mix(in srgb,var(--fg) 50%,transparent);min-height:clamp(54px,9.5vh,88px);padding:5px;display:flex;flex-direction:column;gap:4px;cursor:pointer;min-width:0;color:var(--fg)}
+.pc-d.blank{cursor:default}
+.pc-d>b{font:400 12px/1 'Archivo Black','Arial Black',Impact,sans-serif;font-style:italic;align-self:flex-start}
+.pc-d:not(.blank):not(.future):hover{background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.pc-d.now>b{background:var(--fg);color:var(--bg);padding:3px 5px;font-style:normal}
+.pc-d.future{opacity:.5;cursor:default}
+.pc .tg-chip{box-shadow:0 0 0 1px #231815}
+.pc-notes span{display:block;background:var(--fg);color:var(--bg);text-align:center;font:400 11px/1 'Archivo Black','Arial Black',Impact,sans-serif;letter-spacing:.06em;padding:6px 0}
+.pc-notes textarea{width:100%!important;flex:none!important;display:block;box-sizing:border-box;background:transparent;color:var(--fg);border:1px solid color-mix(in srgb,var(--fg) 50%,transparent);border-top:0;padding:8px 10px;font:400 14px/1.4 'DM Sans',sans-serif;resize:none;min-height:56px}
+.pc-notes textarea::placeholder{color:var(--fg);opacity:.5}
+@media(max-width:700px){.pc{padding:10px}.pc h3{font-size:60px}.pc-d{min-height:54px;padding:3px}.pc-d>b{font-size:10px}.pc-wd span{font-size:11px;padding:6px 0}}
+.pc-d{min-height:clamp(50px,8vh,80px)}
+.pc h3{font-size:clamp(48px,8.5vh,96px)}
+.tg-nav{margin:10px 0 8px}
+@media(max-width:700px){.pc-d{min-height:54px}.pc h3{font-size:60px}.tg-nav{margin:12px 0 10px}}
