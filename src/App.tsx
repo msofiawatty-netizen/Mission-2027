@@ -5,6 +5,7 @@ import StudyRoom from './StudyRoom';
 import XPTracker from './XPTracker';
 import HubPage from './HubPage';
 import Languages from './Languages';
+import Training from './Training';
 import SkilledUp from './SkilledUp';
 import BeyondCanvas from './BeyondCanvas';
 import DigitalWellbeing from './DigitalWellbeing';
@@ -361,7 +362,7 @@ function MissionApp(){
   </main>}
   {page==='study'&&<main className="study-page"><StudyRoom/></main>}
   {page==='xp'&&<XPTracker/>}
-  {page==='fitness'&&<HubPage kind="fitness"/>}
+  {page==='fitness'&&<Training/>}
   {page==='skills'&&<SkilledUp/>}
   {page==='languages'&&<Languages/>}
   {page==='discoveries'&&<BeyondCanvas/>}
