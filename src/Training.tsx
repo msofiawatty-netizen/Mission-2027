@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { safeSet } from './store';
 import { awardXp } from './xp';
+import Body from './Body';
 
 type Act={id:string;name:string;color:string};
 type Log={id:string;act:string;date:string;minutes:number;effort:'Easy'|'Okay'|'Hard';steps?:number;note?:string;rest?:boolean};
@@ -66,6 +67,7 @@ export default function Training(){
     <div className="pc-g">{cells.map((day,i)=>day?<div key={day} role="button" tabIndex={day>today()?-1:0} aria-label={pretty(day)} className={'pc-d'+(day===today()?' now':'')+(day>today()?' future':'')} onClick={()=>toggle(day)} onKeyDown={e=>(e.key==='Enter'||e.key===' ')&&(e.preventDefault(),toggle(day))}><b>{String(Number(day.slice(8))).padStart(2,'0')}</b><div className="tg-c">{(byDay[day]||[]).map(l=>{const t=tagOf(l);return t?<button key={l.id} className="tg-chip" style={{'--c':t.color} as React.CSSProperties} onClick={e=>{e.stopPropagation();setEdit(l.id)}}><em>{t.name}</em>{(l.minutes||l.steps||l.note)?<u/>:null}</button>:null})}</div></div>:<div key={'x'+i} className="pc-d blank"/>)}</div>
     <div className="pc-notes"><span>NOTES</span><textarea value={d.notes?.[mk]||''} onChange={e=>setNote(e.target.value)} placeholder="Notes for the month" aria-label="Month notes" rows={2}/></div>
    </article>
+   <Body/>
    <p className="tg-hint">Pick a tag, tap a date to mark it. Tap a coloured tag on a date to add minutes, steps or notes.</p>
   </section>
   {E&&ET&&<div className="sb-back" onClick={()=>setEdit(null)}><article className="sb-modal tg-modal" style={{'--c':ET.color} as React.CSSProperties} onClick={e=>e.stopPropagation()}><button className="sb-x" onClick={()=>setEdit(null)} aria-label="Close"><X size={16}/></button><span className="sbk-kick">{pretty(E.date).toUpperCase()}</span><h3>{ET.name}</h3>
