@@ -27,15 +27,24 @@ export default function Training(){
  const [d,setD]=useState<Data>(load);
  const [sel,setSel]=useState<string>('overview'),[name,setName]=useState(''),[color,setColor]=useState(COLORS[0]);
  const [date,setDate]=useState(today()),[mins,setMins]=useState('30'),[effort,setEffort]=useState<Log['effort']>('Okay'),[note,setNote]=useState('');
- const [restNote,setRestNote]=useState('');
+ const [restNote,setRestNote]=useState(''),[other,setOther]=useState(false),[toast,setToast]=useState<Log|null>(null),[now,setNow]=useState(Date.now());
+ const [timer,setTimer]=useState<{act:string;start:number}|null>(()=>{try{return JSON.parse(localStorage.getItem('mission-training-timer')||'null')}catch{return null}});
+ useEffect(()=>{safeSet('mission-training-timer',JSON.stringify(timer))},[timer]);
+ useEffect(()=>{if(!timer)return;const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t)},[timer]);
+ useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(null),6000);return()=>clearTimeout(t)},[toast]);
  useEffect(()=>{safeSet(KEY,JSON.stringify(d))},[d]);
  const A=d.acts.find(a=>a.id===sel)||null;
  const act=(id:string)=>d.acts.find(a=>a.id===id);
  const addAct=()=>{const n=name.trim();if(!n)return;const id=crypto.randomUUID();setD(v=>({...v,acts:[...v.acts,{id,name:n,color}]}));setName('');setSel(id)};
  const delAct=()=>{if(!A||!window.confirm('Remove '+A.name+' and its sessions?'))return;setD(v=>({acts:v.acts.filter(a=>a.id!==A.id),logs:v.logs.filter(l=>l.act!==A.id)}));setSel('overview')};
- const addLog=()=>{if(!A)return;const m=Number(mins);if(!(m>0))return;const l:Log={id:crypto.randomUUID(),act:A.id,date,minutes:m,effort,note:note.trim()||undefined};setD(v=>({...v,logs:[l,...v.logs]}));awardXp(15,`hub:fitness:${l.id}`,`${A.name} · ${m} min`,date);setNote('')};
- const addRest=()=>{const l:Log={id:crypto.randomUUID(),act:'',date:today(),minutes:0,effort:'Easy',note:restNote.trim()||undefined,rest:true};setD(v=>({...v,logs:[l,...v.logs]}));setRestNote('')};
+ const commit=(a:Act,m:number,dt:string,ef:Log['effort'],nt?:string)=>{const l:Log={id:crypto.randomUUID(),act:a.id,date:dt,minutes:m,effort:ef,note:nt||undefined};setD(v=>({...v,logs:[l,...v.logs]}));awardXp(15,`hub:fitness:${l.id}`,`${a.name} · ${m} min`,dt);return l};
+ const addLog=()=>{if(!A)return;const m=Number(mins);if(!(m>0))return;commit(A,m,other?date:today(),effort,note.trim());setNote('');setOther(false);setDate(today())};
+ const quick=(a:Act)=>{const last=d.logs.find(l=>l.act===a.id&&!l.rest);setToast(commit(a,last?.minutes||30,today(),last?.effort||'Okay'))};
+ const stopTimer=()=>{if(!timer)return;const a=act(timer.act);if(a)commit(a,Math.max(1,Math.round((Date.now()-timer.start)/60000)),key(new Date(timer.start)),effort,note.trim());setTimer(null);setNote('')};
+ const undo=()=>{if(!toast)return;delLog(toast.id);setToast(null)};
  const delLog=(id:string)=>setD(v=>({...v,logs:v.logs.filter(l=>l.id!==id)}));
+ const addRest=()=>{const l:Log={id:crypto.randomUUID(),act:'',date:today(),minutes:0,effort:'Easy',note:restNote.trim()||undefined,rest:true};setD(v=>({...v,logs:[l,...v.logs]}));setRestNote('')};
+ 
  const year=String(new Date().getFullYear());
  const moved=d.logs.filter(l=>!l.rest);
  const yMoved=moved.filter(l=>l.date.startsWith(year));
@@ -52,6 +61,7 @@ export default function Training(){
    <div className="lg-main">
    {sel==='overview'?<div>
      <span className="sbk-kick">THE LAST 12 WEEKS</span><h2>Overview</h2>
+     <div className="sbk-label"><span>LOG TODAY, ONE TAP</span><i/></div><div className="tr-quick">{d.acts.map(a=><button key={a.id} style={{'--c':a.color} as React.CSSProperties} onClick={()=>quick(a)}><i/>{a.name}<small>+ {d.logs.find(l=>l.act===a.id&&!l.rest)?.minutes||30} min</small></button>)}</div>
      <div className="tr-grid" aria-label="Days you moved, last 12 weeks">{grid.map(day=><i key={day} title={day} style={cell(day)} className={day>today()?'future':''}/>)}</div>
      <div className="tr-legend">{d.acts.map(a=><span key={a.id}><i style={{background:a.color}}/>{a.name}</span>)}<span><i className="rest"/>Rest</span></div>
      <div className="lg-add"><input value={restNote} onChange={e=>setRestNote(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addRest()} placeholder="Rest day note (optional)" aria-label="Rest day note"/><button className="lg-ghost" onClick={addRest}><Moon size={14}/> LOG A REST DAY</button></div>
@@ -60,12 +70,14 @@ export default function Training(){
     </div>
    :A?<div className="lg-lang" style={{'--c':A.color} as React.CSSProperties}>
      <div className="lg-top"><div className="sbk-info"><span className="sbk-kick">ACTIVITY</span><h2>{A.name}</h2><i className="sbk-bar"/><p>{mine.length} sessions · {mine.reduce((n,l)=>n+l.minutes,0)} minutes · {new Set(mine.map(l=>l.date)).size} days</p></div><button className="sb-danger sbk-remove" onClick={delAct} aria-label="Remove activity"><Trash2 size={14}/></button></div>
-     <div className="lg-add tr-log"><input type="date" value={date} onChange={e=>setDate(e.target.value)} aria-label="Date"/><input type="number" min="1" max="600" value={mins} onChange={e=>setMins(e.target.value)} aria-label="Minutes"/><span className="tr-unit">min</span><div className="lg-levels tr-eff" role="group" aria-label="Effort">{EFFORT.map(x=><button key={x} className={effort===x?'on':''} aria-pressed={effort===x} onClick={()=>setEffort(x)}>{x}</button>)}</div><input value={note} onChange={e=>setNote(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addLog()} placeholder="Note (optional)" aria-label="Note"/><button onClick={addLog} disabled={!(Number(mins)>0)}><Plus size={14}/> LOG IT</button></div>
+     {timer&&timer.act===A.id?<div className="tr-timer on"><b>{String(Math.floor((now-timer.start)/3600000)).padStart(2,'0')}:{String(Math.floor((now-timer.start)/60000)%60).padStart(2,'0')}:{String(Math.floor((now-timer.start)/1000)%60).padStart(2,'0')}</b><button onClick={stopTimer}>STOP AND LOG</button><button className="lg-ghost" onClick={()=>setTimer(null)}>DISCARD</button></div>:<div className="tr-timer"><button onClick={()=>setTimer({act:A.id,start:Date.now()})} disabled={!!timer}>START A SESSION</button><span>{timer?'Another timer is running.':'Starts now and logs the minutes when you stop.'}</span></div>}
+     <div className="lg-add tr-log"><input type="number" min="1" max="600" value={mins} onChange={e=>setMins(e.target.value)} aria-label="Minutes"/><span className="tr-unit">min</span><div className="lg-levels tr-eff" role="group" aria-label="Effort">{EFFORT.map(x=><button key={x} className={effort===x?'on':''} aria-pressed={effort===x} onClick={()=>setEffort(x)}>{x}</button>)}</div><input value={note} onChange={e=>setNote(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addLog()} placeholder="Note (optional)" aria-label="Note"/><button onClick={addLog} disabled={!(Number(mins)>0)}><Plus size={14}/> LOG IT</button><button className={'lg-ghost'+(other?' on':'')} onClick={()=>setOther(v=>!v)}>OTHER DAY</button>{other&&<input type="date" value={date} max={today()} onChange={e=>setDate(e.target.value)} aria-label="Date"/>}</div>
      <div className="sbk-label"><span>HISTORY</span><i/></div>
      {mine.length?<ul className="tr-list">{[...mine].sort((a,b)=>b.date.localeCompare(a.date)).map(row)}</ul>:<p className="lg-none">No sessions yet.</p>}
     </div>
    :<div className="lg-newpage"><span className="sbk-kick">SOMETHING NEW TO TRAIN</span><h2>New activity</h2><div className="sb-new"><input autoFocus value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addAct()} placeholder="Activity name" aria-label="Activity name" maxLength={28}/><div className="sb-swatches">{COLORS.map(c=><button key={c} className={c===color?'on':''} style={{background:c}} onClick={()=>setColor(c)} aria-label={'Colour '+c}/>)}</div><button className="sb-go" onClick={addAct}>ADD ACTIVITY</button></div></div>}
    </div>
   </section>
+ {toast&&<div className="tr-toast" role="status">Logged {act(toast.act)?.name} · {toast.minutes} min <button onClick={undo}>UNDO</button></div>}
  </main>;
 }
