@@ -12,7 +12,9 @@ const EFFORT=['Easy','Okay','Hard'] as const;
 const key=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const today=()=>key(new Date());
 const pretty=(s:string)=>new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
-const load=():Data=>{
+const clean=(v:any):Data=>{const acts:Act[]=(Array.isArray(v?.acts)?v.acts:[]).filter((a:any)=>a&&a.id&&a.name).map((a:any)=>({id:String(a.id),name:String(a.name),color:a.color||COLORS[0]}));const logs:Log[]=(Array.isArray(v?.logs)?v.logs:[]).filter((l:any)=>l&&typeof l.date==='string'&&/^\d{4}-\d{2}-\d{2}/.test(l.date)).map((l:any)=>({id:String(l.id||crypto.randomUUID()),act:String(l.act||''),date:l.date.slice(0,10),minutes:Number(l.minutes)||0,effort:EFFORT.includes(l.effort)?l.effort:'Okay',steps:Number(l.steps)||undefined,note:l.note||undefined,rest:!!l.rest}));return{acts,logs,notes:v?.notes&&typeof v.notes==='object'?v.notes:{}}};
+const load=():Data=>{const r=load0();return clean(r)};
+const load0=():Data=>{
  try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.acts))return v}catch{}
  let old:any[]=[];try{old=JSON.parse(localStorage.getItem('mission-hub-fitness')||'[]')}catch{}
  if(old.length){
