@@ -6784,3 +6784,6 @@ body,
 .tg-chip em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tg-c{gap:2px}
 @media(max-width:700px){.tg-chip em{display:none!important}.tg-c{flex-direction:row;flex-wrap:wrap;gap:3px}.tg-chip::before{width:9px;height:9px}}
+.dw-day{margin:14px 0 14px;font-size:14px;opacity:.85}
+.dw-day small{display:block;font:500 10px/1 'DM Mono',monospace;letter-spacing:.14em;opacity:.6;margin-bottom:6px}
+.tg-feel{margin:-4px 0 0;font:500 12px/1.4 'DM Mono',monospace;opacity:.7;letter-spacing:.02em}

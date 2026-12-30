@@ -54,6 +54,7 @@ export default function Training(){
  const daysMoved=new Set(yl.map(l=>l.date)).size,minsYear=yl.reduce((n,l)=>n+l.minutes,0);
  const mk=y+'-'+String(m+1).padStart(2,'0'),[bg,fg]=THEME[m];
  const setNote=(t:string)=>setD(v=>({...v,notes:{...(v.notes||{}),[mk]:t}}));
+ const feel=(()=>{if(!edit)return '';const e=d.logs.find(l=>l.id===edit);if(!e)return '';try{const r=(JSON.parse(localStorage.getItem('mission-digital-wellbeing-2027')||'[]') as {date:string;mood?:string;energy?:string;sleep?:string;water?:number}[]).find(x=>x.date===e.date);if(!r)return '';return [r.mood&&'Mood '+r.mood.toLowerCase(),r.energy&&'energy '+r.energy.toLowerCase(),r.sleep&&'sleep '+r.sleep.toLowerCase(),r.water?r.water*200+' ml water':''].filter(Boolean).join(' · ')}catch{return ''}})();
  const E=edit?d.logs.find(l=>l.id===edit)||null:null,ET=E?tagOf(E):null;
  return <main className="sb lg">
   <header className="sb-head"><div><p>MISSION 2027 / THE TRAINING GROUNDS</p><h1>Get Stronger</h1></div><div className="sb-count"><span><b>{daysMoved}</b>days moved</span><span><b>{minsYear}</b>minutes</span></div></header>
@@ -70,7 +71,7 @@ export default function Training(){
    <Body/>
    <p className="tg-hint">Pick a tag, tap a date to mark it. Tap a coloured tag on a date to add minutes, steps or notes.</p>
   </section>
-  {E&&ET&&<div className="sb-back" onClick={()=>setEdit(null)}><article className="sb-modal tg-modal" style={{'--c':ET.color} as React.CSSProperties} onClick={e=>e.stopPropagation()}><button className="sb-x" onClick={()=>setEdit(null)} aria-label="Close"><X size={16}/></button><span className="sbk-kick">{pretty(E.date).toUpperCase()}</span><h3>{ET.name}</h3>
+  {E&&ET&&<div className="sb-back" onClick={()=>setEdit(null)}><article className="sb-modal tg-modal" style={{'--c':ET.color} as React.CSSProperties} onClick={e=>e.stopPropagation()}><button className="sb-x" onClick={()=>setEdit(null)} aria-label="Close"><X size={16}/></button><span className="sbk-kick">{pretty(E.date).toUpperCase()}</span><h3>{ET.name}</h3>{feel&&<p className="tg-feel">{feel}</p>}
    {E.rest?<input value={E.note||''} onChange={e=>upd(E.id,{note:e.target.value||undefined})} placeholder="Note" aria-label="Note"/>:<><div className="tg-f"><label>MINUTES<input type="number" min="0" value={E.minutes||''} placeholder="—" onChange={e=>upd(E.id,{minutes:Math.max(0,Number(e.target.value)||0)})}/></label><label>STEPS<input type="number" min="0" value={E.steps||''} placeholder="—" onChange={e=>upd(E.id,{steps:Number(e.target.value)||undefined})}/></label></div><div className="tg-eff">{EFFORT.map(x=><button key={x} className={E.effort===x?'on':''} onClick={()=>upd(E.id,{effort:x})}>{x}</button>)}</div><input value={E.note||''} onChange={e=>upd(E.id,{note:e.target.value||undefined})} placeholder="Note" aria-label="Note"/></>}
    <button className="sb-danger" onClick={()=>del(E.id)}><Trash2 size={14}/> REMOVE</button></article></div>}
  </main>;
