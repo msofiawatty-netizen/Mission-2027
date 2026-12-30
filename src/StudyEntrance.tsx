@@ -1,0 +1,88 @@
+import { useState, type Dispatch, type SetStateAction } from 'react';
+import { Trash2, Play } from 'lucide-react';
+import { awardXp } from './xp';
+import { type Data,type Subject,type Session,type Track,type Chapter,uid,today,fmt,pdate,daysTo } from './studyShared';
+
+const STATUS=['Not started','Learning','Practised','Revised'];
+type P={data:Data;setData:Dispatch<SetStateAction<Data>>;track:Track;subs:Subject[];sessions:Session[];weekKeys:string[];logSession:(s:string,m:number,n:string)=>void;startTimer:(id:string)=>void;timerOn:boolean;addSubjects:(n:string[])=>void;delSub:(id:string)=>void;patchSub:(id:string,p:Partial<Subject>)=>void};
+
+export function Entrance({data,setData,track,subs,sessions,weekKeys,logSession,startTimer,timerOn,addSubjects,delSub,patchSub}:P){
+ const ids=subs.map(s=>s.id),inV=(id:string)=>ids.includes(id);
+ const sub=(id:string)=>subs.find(s=>s.id===id);
+ const nm=(id:string)=>sub(id)?.name||'—';
+ const dflt=subs[0]?.id||'';
+ const [manage,setManage]=useState(false),[subName,setSubName]=useState('');
+ const [logFor,setLogFor]=useState<string|null>(null),[lm,setLm]=useState('60'),[ln,setLn]=useState('');
+ const [chS,setChS]=useState<string>('all'),[chN,setChN]=useState('');
+ const [pS,setPS]=useState(''),[pSolved,setPSolved]=useState(''),[pRight,setPRight]=useState(''),[pCh,setPCh]=useState('');
+ const [mN,setMN]=useState(''),[mD,setMD]=useState(today()),[mSc,setMSc]=useState(''),[mOut,setMOut]=useState('300'),[mPc,setMPc]=useState('');
+ const [rS,setRS]=useState(''),[rT,setRT]=useState('');
+ const chapters=data.chapters.filter(c=>inV(c.subject));
+ const practice=data.practice.filter(x=>inV(x.subject));
+ const mocks=data.mocks.filter(m=>m.track===track.id).sort((a,b)=>a.date.localeCompare(b.date));
+ const revise=data.revise.filter(x=>inV(x.subject));
+ const wk=practice.filter(x=>weekKeys.includes(x.date));
+ const wkSolved=wk.reduce((n,x)=>n+x.solved,0),wkRight=wk.reduce((n,x)=>n+x.correct,0);
+ const mp=(m:{score:number;outOf:number})=>Math.round(m.score/m.outOf*100);
+ const lastM=mocks[mocks.length-1],best=mocks.length?Math.max(...mocks.map(mp)):null;
+ const perDay=weekKeys.map(k=>sessions.filter(x=>x.date===k).reduce((n,x)=>n+x.minutes,0)),maxDay=Math.max(60,...perDay);
+ const weekMin=perDay.reduce((a,b)=>a+b,0);
+ const setTrack=(p:Partial<Track>)=>setData(d=>({...d,tracks:d.tracks.map(t=>t.id===track.id?{...t,...p}:t)}));
+ const chDone=(id:string)=>chapters.filter(c=>c.subject===id&&c.status>=3).length;
+ const chAll=(id:string)=>chapters.filter(c=>c.subject===id).length;
+ const acc=(id:string)=>{const xs=practice.filter(x=>x.subject===id);const a=xs.reduce((n,x)=>n+x.solved,0);return a?Math.round(xs.reduce((n,x)=>n+x.correct,0)/a*100):null};
+ const addChapters=()=>{const names=chN.split('\n').map(x=>x.trim()).filter(Boolean);const sid=chS==='all'?dflt:chS;if(!names.length||!sid)return;setData(d=>({...d,chapters:[...d.chapters,...names.map(n=>({id:uid(),subject:sid,name:n,status:0 as const}))]}));setChN('')};
+ const cycle=(c:Chapter)=>setData(d=>({...d,chapters:d.chapters.map(x=>x.id===c.id?{...x,status:((x.status+1)%4) as Chapter['status']}:x)}));
+ const addPractice=()=>{const n=Number(pSolved),ok=Number(pRight||0);const sid=pS||dflt;if(!sid||!(n>0)||ok<0||ok>n)return;const id=uid();setData(d=>({...d,practice:[...d.practice,{id,subject:sid,date:today(),solved:n,correct:ok,chapter:pCh.trim()||undefined}]}));awardXp(Math.floor(n/20)*5,`practice:${id}`,'Practice questions',today());setPSolved('');setPRight('');setPCh('')};
+ const addMock=()=>{const sc=Number(mSc),out=Number(mOut),pc=mPc===''?undefined:Number(mPc);if(!mN.trim()||!Number.isFinite(sc)||!(out>0)||sc>out)return;const id=uid();setData(d=>({...d,mocks:[...d.mocks,{id,track:track.id,name:mN.trim(),date:mD,score:sc,outOf:out,percentile:pc}]}));awardXp(25,`mock:${id}`,'Mock test',mD);setMN('');setMSc('');setMPc('')};
+ const addRev=()=>{if(!rT.trim())return;setData(d=>({...d,revise:[...d.revise,{id:uid(),subject:rS||dflt,text:rT.trim(),done:false}]}));setRT('')};
+ const rm=(f:'chapters'|'practice'|'mocks'|'revise',id:string)=>setData(d=>({...d,[f]:(d[f] as {id:string}[]).filter(x=>x.id!==id)}));
+ const saveLog=()=>{if(!logFor)return;logSession(logFor,Math.max(1,Number(lm)||0),ln.trim());setLogFor(null);setLn('')};
+ const gap=lastM&&track.targetPct?track.targetPct-mp(lastM):null;
+ const spark=()=>{if(mocks.length<2)return null;const pts=mocks.slice(-10).map(mp);const lo=Math.min(...pts),hi=Math.max(...pts),r=Math.max(5,hi-lo);const d=pts.map((v,i)=>`${i?'L':'M'}${i/(pts.length-1)*120+2},${34-((v-lo)/r)*28}`).join(' ');return <svg viewBox="0 0 124 38" className="sd-spark big" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="2"/></svg>};
+ const shownCh=chapters.filter(c=>chS==='all'||c.subject===chS);
+ return <>
+  <section className="sd-stats">
+   <div><small>DAYS TO EXAM</small><b>{track.examDate?Math.max(0,daysTo(track.examDate)):'—'}</b><em>{track.examDate?pdate(track.examDate):'Set the date in Targets'}</em></div>
+   <div><small>MOCKS TAKEN</small><b>{mocks.length}</b><em>{best===null?'None yet':`best ${best}%`}</em></div>
+   <div><small>LATEST MOCK</small><b>{lastM?mp(lastM)+'%':'—'}</b><em>{lastM?`${lastM.score}/${lastM.outOf}${lastM.percentile!==undefined?` · ${lastM.percentile} percentile`:''}`:'Add one below'}</em></div>
+   <div><small>QUESTIONS THIS WEEK</small><b>{wkSolved}</b><em>{wkSolved?`${Math.round(wkRight/wkSolved*100)}% correct`:'Log a practice set'}</em></div>
+   <div><small>STUDIED THIS WEEK</small><b>{fmt(weekMin)}</b><em>{chapters.filter(c=>c.status>=3).length}/{chapters.length} chapters revised</em></div>
+  </section>
+  <div className="sd-grid">
+   <section className="sd-p sd-w8"><div className="sd-h"><h2>Subjects</h2><button className="sd-link" onClick={()=>setManage(v=>!v)}>{manage?'DONE':'EDIT'}</button></div>
+    {!subs.length&&<div className="sd-inline"><span className="none">No subjects yet.</span><button onClick={()=>addSubjects(['Physics','Chemistry','Mathematics'])}>ADD PHYSICS, CHEMISTRY, MATHS</button></div>}
+    {!!subs.length&&<div className="sd-tr sd-e sd-th"><span>SUBJECT</span><span>THIS WEEK</span><span>CHAPTERS</span><span>ACCURACY</span><span/></div>}
+    {subs.map(s=>{const mins=sessions.filter(x=>x.subject===s.id&&weekKeys.includes(x.date)).reduce((n,x)=>n+x.minutes,0),p=Math.min(100,mins/(s.target*60)*100),a=acc(s.id),n=chAll(s.id);
+     return <div key={s.id}><div className="sd-tr sd-e"><span className="sd-sub"><i style={{background:s.color}}/>{s.name}</span><span><div className="sd-bar"><em style={{width:p+'%',background:s.color}}/></div><small>{fmt(mins)} / {s.target}h</small></span><span><div className="sd-bar"><em style={{width:(n?chDone(s.id)/n*100:0)+'%',background:s.color}}/></div><small>{chDone(s.id)}/{n} revised</small></span><span className="sd-mk">{a===null?'—':a+'%'}</span><span className="sd-act">{manage?<button onClick={()=>delSub(s.id)} aria-label={'Remove '+s.name}><Trash2 size={13}/></button>:<><button onClick={()=>{setLogFor(logFor===s.id?null:s.id);setLn('')}}>LOG</button><button className="ghost" onClick={()=>startTimer(s.id)} disabled={timerOn} aria-label={'Start timer for '+s.name}><Play size={12}/></button></>}</span></div>
+      {manage&&<div className="sd-inline"><label>HRS / WEEK<input type="number" min="1" value={s.target} onChange={e=>patchSub(s.id,{target:Math.max(1,Number(e.target.value)||1)})}/></label></div>}
+      {logFor===s.id&&<div className="sd-inline"><label>MINUTES<input type="number" min="1" value={lm} onChange={e=>setLm(e.target.value)}/></label><input className="grow" value={ln} onChange={e=>setLn(e.target.value)} onKeyDown={e=>e.key==='Enter'&&saveLog()} placeholder="What did you work on? (optional)" aria-label="What did you work on"/><button onClick={saveLog}>SAVE</button></div>}</div>})}
+    {manage&&<div className="sd-inline"><input className="grow" value={subName} onChange={e=>setSubName(e.target.value)} placeholder="New subject" aria-label="New subject"/><button onClick={()=>{if(subName.trim()){addSubjects([subName.trim()]);setSubName('')}}}>ADD</button></div>}
+   </section>
+   <section className="sd-p sd-w4"><div className="sd-h"><h2>Targets</h2></div>
+    <div className="sd-form"><label>EXAM DATE<input type="date" value={track.examDate||''} onChange={e=>setTrack({examDate:e.target.value||undefined})}/></label><label>TARGET SCORE %<input type="number" min="1" max="100" value={track.targetPct??''} onChange={e=>setTrack({targetPct:e.target.value===''?undefined:Math.min(100,Number(e.target.value))})}/></label></div>
+    <p className="sd-note">{gap===null?'Add a target and a mock to see the gap.':gap>0?`${gap} points to go from your latest mock.`:'Latest mock is at or above target.'}</p>
+   </section>
+   <section className="sd-p sd-w8"><div className="sd-h"><h2>Chapters</h2><small>{chapters.length} total</small></div>
+    <div className="sd-views sm"><button className={chS==='all'?'on':''} onClick={()=>setChS('all')}>All</button>{subs.map(s=><button key={s.id} className={chS===s.id?'on':''} onClick={()=>setChS(s.id)}>{s.name}</button>)}</div>
+    <ul className="sd-list sd-scroll">{shownCh.map(c=><li key={c.id}><i style={{background:sub(c.subject)?.color}}/><div><b>{c.name}</b><small>{nm(c.subject)}</small></div><button className={'sd-st s'+c.status} onClick={()=>cycle(c)} aria-label={`${c.name}: ${STATUS[c.status]}. Tap to change`}>{STATUS[c.status]}</button><button onClick={()=>rm('chapters',c.id)} aria-label="Delete chapter"><Trash2 size={13}/></button></li>)}{!shownCh.length&&<li className="none">No chapters yet. Paste a list below, one per line.</li>}</ul>
+    <div className="sd-inline col"><textarea value={chN} onChange={e=>setChN(e.target.value)} placeholder="Add chapters, one per line" rows={2} aria-label="Chapters"/><div className="row"><button onClick={addChapters} disabled={!subs.length}>ADD TO {(chS==='all'?nm(dflt):nm(chS)).toUpperCase()}</button></div></div>
+   </section>
+   <section className="sd-p sd-w4"><div className="sd-h"><h2>Practice</h2><small>{wkSolved} this week</small></div>
+    <ul className="sd-list">{[...practice].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map(x=><li key={x.id}><i style={{background:sub(x.subject)?.color}}/><div><b>{x.solved} questions</b><small>{nm(x.subject)} · {pdate(x.date)}{x.chapter?' · '+x.chapter:''}</small></div><em>{Math.round(x.correct/x.solved*100)}%</em><button onClick={()=>rm('practice',x.id)} aria-label="Delete"><Trash2 size={13}/></button></li>)}{!practice.length&&<li className="none">Nothing logged yet.</li>}</ul>
+    <div className="sd-inline col"><div className="row"><select value={pS||dflt} onChange={e=>setPS(e.target.value)} aria-label="Subject">{subs.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><input value={pCh} onChange={e=>setPCh(e.target.value)} placeholder="Chapter (optional)" aria-label="Chapter"/></div><div className="row"><input type="number" min="1" value={pSolved} onChange={e=>setPSolved(e.target.value)} placeholder="Solved" aria-label="Solved"/><input type="number" min="0" value={pRight} onChange={e=>setPRight(e.target.value)} placeholder="Correct" aria-label="Correct"/><button onClick={addPractice}>ADD</button></div></div>
+   </section>
+   <section className="sd-p sd-w6"><div className="sd-h"><h2>Mock tests</h2>{spark()}</div>
+    <ul className="sd-list">{[...mocks].reverse().slice(0,6).map(m=><li key={m.id}><div><b>{m.name}</b><small>{pdate(m.date)}{m.percentile!==undefined?` · ${m.percentile} percentile`:''}</small></div><em>{m.score}/{m.outOf} · {mp(m)}%</em><button onClick={()=>rm('mocks',m.id)} aria-label="Delete mock"><Trash2 size={13}/></button></li>)}{!mocks.length&&<li className="none">No mocks yet.</li>}</ul>
+    <div className="sd-inline col"><div className="row"><input className="grow" value={mN} onChange={e=>setMN(e.target.value)} placeholder="Test name, e.g. Full mock 1" aria-label="Mock name"/><input type="date" value={mD} onChange={e=>setMD(e.target.value)} aria-label="Date"/></div><div className="row"><input type="number" value={mSc} onChange={e=>setMSc(e.target.value)} placeholder="Score" aria-label="Score"/><input type="number" min="1" value={mOut} onChange={e=>setMOut(e.target.value)} placeholder="Out of" aria-label="Out of"/><input type="number" min="0" max="100" value={mPc} onChange={e=>setMPc(e.target.value)} placeholder="Percentile" aria-label="Percentile"/><button onClick={addMock}>ADD</button></div></div>
+   </section>
+   <section className="sd-p sd-w6"><div className="sd-h"><h2>Revise list</h2><small>{revise.filter(x=>!x.done).length} open</small></div>
+    <ul className="sd-list">{revise.map(x=><li key={x.id}><button className={'sd-chk'+(x.done?' on':'')} onClick={()=>setData(d=>({...d,revise:d.revise.map(y=>y.id===x.id?{...y,done:!y.done}:y)}))} aria-label={(x.done?'Reopen ':'Mark done: ')+x.text}/><div><b style={x.done?{textDecoration:'line-through',opacity:.5}:undefined}>{x.text}</b><small>{nm(x.subject)}</small></div><button onClick={()=>rm('revise',x.id)} aria-label="Delete"><Trash2 size={13}/></button></li>)}{!revise.length&&<li className="none">Mistakes and weak topics to revisit go here.</li>}</ul>
+    <div className="sd-inline col"><input value={rT} onChange={e=>setRT(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addRev()} placeholder="Weak topic or mistake to revisit" aria-label="Revise item"/><div className="row"><select value={rS||dflt} onChange={e=>setRS(e.target.value)} aria-label="Subject">{subs.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><button onClick={addRev}>ADD</button></div></div>
+   </section>
+   <section className="sd-p sd-w12"><div className="sd-h"><h2>This week</h2><small>{fmt(weekMin)}</small></div>
+    <div className="sd-days">{weekKeys.map((k,i)=><div key={k} className={k===today()?'now':''}><div className="col" title={fmt(perDay[i])}><em style={{height:Math.max(2,perDay[i]/maxDay*100)+'%'}}/></div><small>{['M','T','W','T','F','S','S'][i]}</small><b>{perDay[i]?fmt(perDay[i]):''}</b></div>)}</div>
+   </section>
+  </div>
+ </>;
+}

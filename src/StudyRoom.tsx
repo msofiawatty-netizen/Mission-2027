@@ -1,33 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2, Play, Square, X } from 'lucide-react';
-import { localDateKey } from './date';
+import { Entrance } from './StudyEntrance';
+import { type Subject,type Task,type Exam,type Slot,type Session,type Mark,type Data,KEY,TIMER,boardExams,colors,uid,today,DAYS,load,fmt,pdate,daysTo,monday,keyOf } from './studyShared';
 import { awardXp } from './xp';
 import { safeSet } from './store';
 
-type Subject={id:string;name:string;color:string;target:number;track?:string;done?:number;total?:number;goal?:number};
-type Task={id:string;title:string;subject:string;due:string;done:boolean;priority?:'High'|'Medium'|'Low'};
-type Exam={id:string;title:string;subject:string;date:string;notes:string};
-type Slot={id:string;day:string;time:string;subject:string;topic:string};
-type Session={id:string;subject:string;date:string;minutes:number;note:string};
-type Mark={id:string;subject:string;exam:string;date:string;score:number;outOf:number};
-type Track={id:string;name:string};
-type Data={tracks:Track[];subjects:Subject[];tasks:Task[];exams:Exam[];slots:Slot[];sessions:Session[];marks:Mark[]};
-const KEY='mission-nerd-alert-v1',TIMER='mission-study-timer-v1';
-const colors=['#D9694F','#5F8FC4','#9DB38A','#E3B04B','#8C4A5E','#F0B58A','#6E9A5B','#E58F7A'];
-const uid=()=>globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random());
-const today=()=>localDateKey();
-const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-const initialSubjects:Subject[]=[{id:'physics',name:'Physics',color:colors[1],target:6},{id:'chemistry',name:'Chemistry',color:colors[2],target:6},{id:'math',name:'Mathematics',color:colors[0],target:8},{id:'english',name:'English Core',color:colors[3],target:3},{id:'pe',name:'Physical Education',color:colors[4],target:3}];
-const boardExams:Exam[]=[{id:'cbse-2027-physics',title:'CBSE Board Examination',subject:'physics',date:'2027-02-16',notes:''},{id:'cbse-2027-pe',title:'CBSE Board Examination',subject:'pe',date:'2027-02-18',notes:''},{id:'cbse-2027-chemistry',title:'CBSE Board Examination',subject:'chemistry',date:'2027-02-27',notes:''},{id:'cbse-2027-english',title:'CBSE Board Examination',subject:'english',date:'2027-03-05',notes:''},{id:'cbse-2027-mathematics',title:'CBSE Board Examination',subject:'math',date:'2027-03-09',notes:''}];
-const defTracks:Track[]=[{id:'board',name:'Class 12'},{id:'jee',name:'JEE'}];
-const empty:Data={tracks:defTracks,subjects:initialSubjects,tasks:[],exams:boardExams,slots:[],sessions:[],marks:[]};
-const arr=<T,>(v:unknown):T[]=>Array.isArray(v)?v as T[]:[];
-const load=():Data=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');const subjects=arr<Subject>(v.subjects).filter(s=>s&&s.id&&s.name);const exams=arr<Exam>(v.exams).filter(e=>e&&e.date);const tracks=arr<Track>(v.tracks).filter(t=>t&&t.id&&t.name);return{tracks:tracks.length?tracks:defTracks,subjects:subjects.length?subjects:initialSubjects,tasks:arr<Task>(v.tasks).filter(t=>t&&t.title),exams:exams.length?exams:boardExams,slots:arr<Slot>(v.slots),sessions:arr<Session>(v.sessions).filter(s=>s&&typeof s.date==='string'),marks:arr<Mark>(v.marks).filter(m=>m&&typeof m.date==='string')}}catch{return empty}};
-const fmt=(m:number)=>m>=60?`${Math.floor(m/60)}h${m%60?` ${m%60}m`:''}`:`${m}m`;
-const pdate=(s:string)=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
-const daysTo=(d:string)=>Math.round((new Date(d+'T00:00:00').getTime()-new Date(today()+'T00:00:00').getTime())/86400000);
-const monday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
-const keyOf=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 
 export default function StudyRoom(){
  const [data,setData]=useState<Data>(load);
@@ -43,16 +20,18 @@ export default function StudyRoom(){
  const [mS,setMS]=useState(''),[mE,setME]=useState(''),[mSc,setMSc]=useState(''),[mOut,setMOut]=useState('100'),[mD,setMD]=useState(today());
  const [slD,setSlD]=useState('Monday'),[slT,setSlT]=useState('16:00'),[slS,setSlS]=useState(''),[slP,setSlP]=useState('');
  const [subName,setSubName]=useState(''),[subTarget,setSubTarget]=useState('5'),[manage,setManage]=useState(false);
- const [view,setViewS]=useState<string>(()=>{try{return localStorage.getItem('mission-study-view-v1')||'all'}catch{return'all'}});
+ const [view,setViewS]=useState<string>(()=>{try{return localStorage.getItem('mission-study-view-v1')||''}catch{return''}});
  const setView=(v:string)=>{setViewS(v);try{localStorage.setItem('mission-study-view-v1',v)}catch{/* ignore */}};
- const curView=view==='all'||data.tracks.some(t=>t.id===view)?view:'all';
+ const curView=data.tracks.some(t=>t.id===view)?view:data.tracks[0].id;
+ const curTrack=data.tracks.find(t=>t.id===curView)||data.tracks[0];
  const trackOf=(x:Subject)=>x.track&&data.tracks.some(t=>t.id===x.track)?x.track:data.tracks[0].id;
- const subs=curView==='all'?data.subjects:data.subjects.filter(x=>trackOf(x)===curView);
- const inV=(id:string)=>curView==='all'||subs.some(x=>x.id===id);
+ const subs=data.subjects.filter(x=>trackOf(x)===curView);
+ const inV=(id:string)=>subs.some(x=>x.id===id);
  const vSessions=data.sessions.filter(x=>inV(x.subject)),vTasks=data.tasks.filter(x=>inV(x.subject)),vExams=data.exams.filter(x=>inV(x.subject)),vMarks=data.marks.filter(x=>inV(x.subject)),vSlots=data.slots.filter(x=>inV(x.subject));
- const addTrack=()=>{const n=window.prompt('Name this view (e.g. JEE, College, Olympiad)');if(!n||!n.trim())return;const id=uid();setData(d=>({...d,tracks:[...d.tracks,{id,name:n.trim()}]}));setView(id)};
+ const [newOpen,setNewOpen]=useState(false),[newName,setNewName]=useState(''),[newKind,setNewKind]=useState<'school'|'entrance'>('school');
+ const addTrack=()=>{const n=newName.trim();if(!n)return;const id=uid();setData(d=>({...d,tracks:[...d.tracks,{id,name:n,kind:newKind}]}));setView(id);setNewName('');setNewOpen(false)};
  const renameTrack=()=>{const t=data.tracks.find(x=>x.id===curView);if(!t)return;const n=window.prompt('Rename view',t.name);if(!n||!n.trim())return;setData(d=>({...d,tracks:d.tracks.map(x=>x.id===t.id?{...x,name:n.trim()}:x)}))};
- const delTrack=()=>{const t=data.tracks.find(x=>x.id===curView);if(!t||data.tracks.length<2)return;if(subs.length){window.alert('Move or remove this view\'s subjects first.');return}if(!window.confirm('Remove the view "'+t.name+'"?'))return;setData(d=>({...d,tracks:d.tracks.filter(x=>x.id!==t.id)}));setView('all')};
+ const delTrack=()=>{const t=data.tracks.find(x=>x.id===curView);if(!t||data.tracks.length<2)return;if(subs.length){window.alert('Remove this view\'s subjects first.');return}if(!window.confirm('Remove the view "'+t.name+'"?'))return;setData(d=>({...d,tracks:d.tracks.filter(x=>x.id!==t.id)}));setView('')};
  const sub=(id:string)=>subs.find(s=>s.id===id);
  const subName_=(id:string)=>sub(id)?.name||'General';
  const dflt=subs[0]?.id||'';
@@ -78,7 +57,7 @@ export default function StudyRoom(){
  const addExam=()=>{if(!exT.trim()||!exD)return;setData(d=>({...d,exams:[...d.exams,{id:uid(),title:exT.trim(),subject:exS||dflt,date:exD,notes:''}]}));setExT('');setExD('')};
  const addMark=()=>{const sc=Number(mSc),out=Number(mOut);if(!mE.trim()||!Number.isFinite(sc)||!(out>0)||sc<0||sc>out)return;setData(d=>({...d,marks:[...d.marks,{id:uid(),subject:mS||dflt,exam:mE.trim(),date:mD,score:sc,outOf:out}]}));setME('');setMSc('')};
  const addSlot=()=>{if(!slP.trim())return;setData(d=>({...d,slots:[...d.slots,{id:uid(),day:slD,time:slT,subject:slS||dflt,topic:slP.trim()}]}));setSlP('')};
- const addSub=()=>{const n=subName.trim();if(!n)return;setData(d=>({...d,subjects:[...d.subjects,{id:uid(),name:n,track:curView==='all'?d.tracks[0].id:curView,color:colors[d.subjects.length%colors.length],target:Math.max(1,Number(subTarget)||1)}]}));setSubName('')};
+ const addSub=()=>{const n=subName.trim();if(!n)return;setData(d=>({...d,subjects:[...d.subjects,{id:uid(),name:n,track:curView,color:colors[d.subjects.length%colors.length],target:Math.max(1,Number(subTarget)||1)}]}));setSubName('')};
  const delSub=(id:string)=>{if(!window.confirm('Remove this subject? Its past sessions stay in the log.'))return;setData(d=>({...d,subjects:d.subjects.filter(s=>s.id!==id)}))};
  const perDay=weekKeys.map(k=>vSessions.filter(s=>s.date===k).reduce((n,s)=>n+s.minutes,0));
  const maxDay=Math.max(60,...perDay);
@@ -91,7 +70,9 @@ export default function StudyRoom(){
  return <div className="sd">
   <header className="sd-head"><div><span>MISSION 2027 · ACADEMICS</span><h1>Study dashboard</h1></div>
    {running&&<div className="sd-timer" role="status"><i style={{background:running.color}}/><b>{running.name}</b><time>{String(Math.floor(el/3600)).padStart(2,'0')}:{String(Math.floor(el/60)%60).padStart(2,'0')}:{String(el%60).padStart(2,'0')}</time><button onClick={stopTimer}><Square size={13}/> STOP AND LOG</button><button className="ghost" onClick={()=>setTimer(null)} aria-label="Discard timer"><X size={14}/></button></div>}</header>
-  <nav className="sd-views" aria-label="Study views"><button className={curView==='all'?'on':''} onClick={()=>setView('all')}>All</button>{data.tracks.map(t=><button key={t.id} className={curView===t.id?'on':''} onClick={()=>setView(t.id)}>{t.name}</button>)}<button className="add" onClick={addTrack} aria-label="Add a view">+ VIEW</button>{curView!=='all'&&<span className="sd-vact"><button onClick={renameTrack}>RENAME</button><button onClick={delTrack}>REMOVE</button></span>}</nav>
+  <nav className="sd-views" aria-label="Study views">{data.tracks.map(t=><button key={t.id} className={curView===t.id?'on':''} onClick={()=>setView(t.id)}>{t.name}</button>)}<button className="add" onClick={()=>setNewOpen(v=>!v)} aria-label="Add a view">+ VIEW</button>{data.tracks.length>1&&<span className="sd-vact"><button onClick={renameTrack}>RENAME</button><button onClick={delTrack}>REMOVE</button></span>}</nav>
+  {newOpen&&<div className="sd-inline sd-newview"><input className="grow" value={newName} onChange={e=>setNewName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTrack()} placeholder="Name, e.g. NEET, College, Olympiad" aria-label="View name"/><select value={newKind} onChange={e=>setNewKind(e.target.value as 'school'|'entrance')} aria-label="Layout"><option value="school">School / boards layout</option><option value="entrance">Entrance exam layout (JEE-style)</option></select><button onClick={addTrack}>CREATE</button></div>}
+  {curTrack.kind==='entrance'?<Entrance data={data} setData={setData} track={curTrack} subs={subs} sessions={vSessions} weekKeys={weekKeys} logSession={logSession} startTimer={startTimer} timerOn={!!timer} addSubjects={(names:string[])=>setData(d=>({...d,subjects:[...d.subjects,...names.map((n,i)=>({id:uid(),name:n,track:curView,color:colors[(d.subjects.length+i)%colors.length],target:6}))]}))} delSub={delSub} patchSub={patchSub}/>:<>
   <section className="sd-stats">
    <div><small>DAYS TO FIRST PAPER</small><b>{next?daysTo(next.date):'—'}</b><em>{next?`${subName_(next.subject)} · ${pdate(next.date)}`:'No exams added'}</em></div>
    <div><small>STUDIED TODAY</small><b>{fmt(todayMin)}</b></div>
@@ -132,5 +113,6 @@ export default function StudyRoom(){
     <div className="sd-inline col"><div className="row"><select value={slD} onChange={e=>setSlD(e.target.value)} aria-label="Day">{DAYS.map(d=><option key={d}>{d}</option>)}</select><input type="time" value={slT} onChange={e=>setSlT(e.target.value)} aria-label="Time"/><select value={slS||dflt} onChange={e=>setSlS(e.target.value)} aria-label="Subject">{subs.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div><div className="row"><input className="grow" value={slP} onChange={e=>setSlP(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addSlot()} placeholder="Topic" aria-label="Topic"/><button onClick={addSlot}>ADD</button></div></div>
    </section>
   </div>
+  </>}
  </div>;
 }
