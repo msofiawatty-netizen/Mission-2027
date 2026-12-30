@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Clip, CutoutTitle, Sticker, paperFor, type StickerName } from './Scrap';
 import { useYearData, LAYERS } from './YearRings';
+import { readMissionActivities } from './activitySources';
 import './MonthScrap.css';
 
 export type MonthEntry = { kind: string; content: string; image?: string };
@@ -18,8 +19,8 @@ type Props = {
 };
 
 const YEAR = 2027;
-const xpRate: Record<string, number> = { Study: 10, Reading: 5, 'Skill practice': 8, Movement: 5, 'Creative time': 6, Rest: 2, 'Screen time': 0, Other: 2 };
-const catColor: Record<string, string> = { Study: '#7185a8', Reading: '#b18a4e', 'Skill practice': '#a66a4e', Movement: '#668b83', 'Creative time': '#96769c', Rest: '#b08d98', Other: '#8c7b6e' };
+const xpRate: Record<string, number> = { 'Language practice': 8, Study: 10, Reading: 5, 'Skill practice': 8, Movement: 5, 'Creative time': 6, Rest: 2, 'Screen time': 0, Other: 2 };
+const catColor: Record<string, string> = { 'Language practice': '#5F8FC4', Study: '#7185a8', Reading: '#b18a4e', 'Skill practice': '#a66a4e', Movement: '#668b83', 'Creative time': '#96769c', Rest: '#b08d98', Other: '#8c7b6e' };
 const prompts = ['What made this month feel like yours?', 'What do you want to remember about these weeks?', 'What did you let go of?', 'What are you proud of, however small?', 'What would you tell yourself at the start of this month?', 'What surprised you?'];
 
 const read = <T,>(k: string, fallback: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; } };
@@ -69,7 +70,10 @@ export default function MonthBook(p: Props) {
   const lead = (new Date(YEAR, p.index, 1).getDay() + 6) % 7;
   const info = useMemo(() => {
     const claim = read<Record<string, boolean>>('mission-claim-log', {});
-    const xe = read<XpEntry[]>('mission-xp-expenses-v1', []).filter(e => e.kind === 'time' && e.date.startsWith(prefix));
+    const prod = read<{ date: string; section: string; category: string; amount: number }[]>('mission-xp-expenses-v2', []).filter(e => e.section === 'productivity' && e.category !== 'Screen time').map(e => ({ date: e.date, kind: 'time', category: e.category, amount: e.amount }));
+    const hub = readMissionActivities().filter(e => e.minutes && (e.kind !== 'fitness' || e.status === 'Completed')).map(e => ({ date: e.date, kind: 'time', category: e.kind === 'fitness' ? 'Movement' : e.kind === 'skills' ? 'Skill practice' : e.kind === 'languages' ? 'Language practice' : 'Reading', amount: e.minutes || 0 }));
+    const study = (read<{ sessions?: { date: string; minutes: number }[] }>('mission-nerd-alert-v1', {}).sessions || []).map(s => ({ date: s.date, kind: 'time', category: 'Study', amount: s.minutes }));
+    const xe: XpEntry[] = [...prod, ...hub, ...study].filter(e => e.date && e.date.startsWith(prefix));
     const days = new Set<number>();
     Object.keys(claim).filter(k => k.startsWith(prefix) && claim[k]).forEach(k => days.add(Number(k.slice(8))));
     xe.forEach(e => days.add(Number(e.date.slice(8))));
