@@ -6859,3 +6859,9 @@ body,
 .sd-chap small button{background:none;border:1px solid rgba(245,239,198,.35);color:var(--cream);width:20px;height:20px;padding:0;cursor:pointer;font-size:13px;line-height:1}
 .sd-edit{display:flex;align-items:center;gap:4px}
 .sd-edit input{width:44px!important;flex:none!important;padding:0 4px;height:30px}
+.sd-views{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.sd-views>button{background:none;border:1px solid rgba(245,239,198,.35);color:var(--cream);height:34px;padding:0 14px;font:600 11px/1 'DM Mono',monospace;letter-spacing:.08em;cursor:pointer}
+.sd-views>button.on{background:var(--cream);color:#231815;border-color:var(--cream)}
+.sd-views>button.add{border-style:dashed;opacity:.8}
+.sd-vact{margin-left:auto;display:flex;gap:6px}
+.sd-vact button{background:none;border:0;color:var(--cream);opacity:.6;font:500 10px/1 'DM Mono',monospace;letter-spacing:.1em;cursor:pointer}
