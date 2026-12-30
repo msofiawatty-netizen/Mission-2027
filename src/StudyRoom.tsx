@@ -4,8 +4,8 @@ import { localDateKey } from './date';
 import { awardXp } from './xp';
 import { safeSet } from './store';
 
-type Subject={id:string;name:string;color:string;target:number};
-type Task={id:string;title:string;subject:string;due:string;done:boolean};
+type Subject={id:string;name:string;color:string;target:number;done?:number;total?:number;goal?:number};
+type Task={id:string;title:string;subject:string;due:string;done:boolean;priority?:'High'|'Medium'|'Low'};
 type Exam={id:string;title:string;subject:string;date:string;notes:string};
 type Slot={id:string;day:string;time:string;subject:string;topic:string};
 type Session={id:string;subject:string;date:string;minutes:number;note:string};
@@ -36,7 +36,7 @@ export default function StudyRoom(){
  useEffect(()=>{safeSet(TIMER,JSON.stringify(timer))},[timer]);
  useEffect(()=>{if(!timer)return;const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t)},[timer]);
  const [logFor,setLogFor]=useState<string|null>(null),[lm,setLm]=useState('45'),[ln,setLn]=useState('');
- const [taskT,setTaskT]=useState(''),[taskS,setTaskS]=useState(''),[taskD,setTaskD]=useState('');
+ const [taskP,setTaskP]=useState<'High'|'Medium'|'Low'>('Medium'),[taskT,setTaskT]=useState(''),[taskS,setTaskS]=useState(''),[taskD,setTaskD]=useState('');
  const [exT,setExT]=useState(''),[exS,setExS]=useState(''),[exD,setExD]=useState('');
  const [mS,setMS]=useState(''),[mE,setME]=useState(''),[mSc,setMSc]=useState(''),[mOut,setMOut]=useState('100'),[mD,setMD]=useState(today());
  const [slD,setSlD]=useState('Monday'),[slT,setSlT]=useState('16:00'),[slS,setSlS]=useState(''),[slP,setSlP]=useState('');
@@ -52,6 +52,8 @@ export default function StudyRoom(){
  const upcoming=[...data.exams].filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date));
  const next=upcoming[0];
  const pending=data.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+ const patchSub=(id:string,p:Partial<Subject>)=>setData(d=>({...d,subjects:d.subjects.map(x=>x.id===id?{...x,...p}:x)}));
+ const chap=(s:Subject,n:number)=>patchSub(s.id,{done:Math.max(0,Math.min(s.total||0,(s.done||0)+n))});
  const pct=(m:Mark)=>Math.round(m.score/m.outOf*100);
  const marksBy=(id:string)=>data.marks.filter(m=>m.subject===id).sort((a,b)=>a.date.localeCompare(b.date));
  const avg=data.marks.length?Math.round(data.marks.reduce((n,m)=>n+pct(m),0)/data.marks.length):null;
@@ -61,7 +63,7 @@ export default function StudyRoom(){
  const stopTimer=()=>{if(!timer)return;logSession(timer.subject,Math.max(1,Math.round((Date.now()-timer.start)/60000)),'Timer session',keyOf(new Date(timer.start)));setTimer(null)};
  const saveLog=()=>{if(!logFor)return;logSession(logFor,Math.max(1,Number(lm)||0),ln.trim());setLogFor(null);setLn('')};
  const rm=(f:keyof Data,id:string)=>setData(d=>({...d,[f]:(d[f] as {id:string}[]).filter(x=>x.id!==id)}));
- const addTask=()=>{if(!taskT.trim())return;setData(d=>({...d,tasks:[...d.tasks,{id:uid(),title:taskT.trim(),subject:taskS||dflt,due:taskD,done:false}]}));setTaskT('');setTaskD('')};
+ const addTask=()=>{if(!taskT.trim())return;setData(d=>({...d,tasks:[...d.tasks,{id:uid(),title:taskT.trim(),subject:taskS||dflt,due:taskD,done:false,priority:taskP}]}));setTaskT('');setTaskD('')};
  const addExam=()=>{if(!exT.trim()||!exD)return;setData(d=>({...d,exams:[...d.exams,{id:uid(),title:exT.trim(),subject:exS||dflt,date:exD,notes:''}]}));setExT('');setExD('')};
  const addMark=()=>{const sc=Number(mSc),out=Number(mOut);if(!mE.trim()||!Number.isFinite(sc)||!(out>0)||sc<0||sc>out)return;setData(d=>({...d,marks:[...d.marks,{id:uid(),subject:mS||dflt,exam:mE.trim(),date:mD,score:sc,outOf:out}]}));setME('');setMSc('')};
  const addSlot=()=>{if(!slP.trim())return;setData(d=>({...d,slots:[...d.slots,{id:uid(),day:slD,time:slT,subject:slS||dflt,topic:slP.trim()}]}));setSlP('')};
@@ -87,9 +89,9 @@ export default function StudyRoom(){
   </section>
   <div className="sd-grid">
    <section className="sd-p sd-w8"><div className="sd-h"><h2>Subjects</h2><button className="sd-link" onClick={()=>setManage(v=>!v)}>{manage?'DONE':'EDIT'}</button></div>
-    <div className="sd-table"><div className="sd-tr sd-th"><span>SUBJECT</span><span>THIS WEEK</span><span>LAST STUDIED</span><span>LATEST MARK</span><span>NEXT PAPER</span><span/></div>
+    <div className="sd-table"><div className="sd-tr sd-th"><span>SUBJECT</span><span>THIS WEEK</span><span>LAST STUDIED</span><span>LATEST MARK</span><span>SYLLABUS</span><span/></div>
      {subs.map(s=>{const mins=weekSessions.filter(x=>x.subject===s.id).reduce((n,x)=>n+x.minutes,0),p=Math.min(100,mins/(s.target*60)*100),ms=marksBy(s.id),last=lastStudied(s.id),nx=upcoming.find(e=>e.subject===s.id);
-      return <div key={s.id}><div className="sd-tr"><span className="sd-sub"><i style={{background:s.color}}/>{s.name}</span><span><div className="sd-bar"><em style={{width:p+'%',background:s.color}}/></div><small>{fmt(mins)} / {s.target}h</small></span><span>{last?pdate(last):'—'}</span><span className="sd-mk">{ms.length?pct(ms[ms.length-1])+'%':'—'}{spark(ms)}</span><span>{nx?`${pdate(nx.date)} · ${daysTo(nx.date)}d`:'—'}</span><span className="sd-act">{manage?<button onClick={()=>delSub(s.id)} aria-label={'Remove '+s.name}><Trash2 size={13}/></button>:<><button onClick={()=>{setLogFor(logFor===s.id?null:s.id);setLn('')}}>LOG</button><button className="ghost" onClick={()=>startTimer(s.id)} disabled={!!timer} aria-label={'Start timer for '+s.name}><Play size={12}/></button></>}</span></div>
+      return <div key={s.id}><div className="sd-tr"><span className="sd-sub"><i style={{background:s.color}}/>{s.name}</span><span><div className="sd-bar"><em style={{width:p+'%',background:s.color}}/></div><small>{fmt(mins)} / {s.target}h</small></span><span>{last?pdate(last):'—'}</span><span className="sd-mk">{ms.length?pct(ms[ms.length-1])+'%':'—'}{spark(ms)}{s.goal?<small>goal {s.goal}%</small>:null}</span><span>{manage?<span className="sd-edit"><input type="number" min="0" aria-label={s.name+' chapters done'} value={s.done??0} onChange={e=>patchSub(s.id,{done:Math.max(0,Number(e.target.value)||0)})}/>/<input type="number" min="0" aria-label={s.name+' total chapters'} value={s.total??0} onChange={e=>patchSub(s.id,{total:Math.max(0,Number(e.target.value)||0)})}/><input type="number" min="0" max="100" aria-label={s.name+' goal percent'} placeholder="goal %" value={s.goal??''} onChange={e=>patchSub(s.id,{goal:e.target.value===''?undefined:Math.min(100,Number(e.target.value))})}/></span>:s.total?<span className="sd-chap"><div className="sd-bar"><em style={{width:Math.min(100,(s.done||0)/s.total*100)+'%',background:s.color}}/></div><small><button onClick={()=>chap(s,-1)} aria-label={'One chapter less in '+s.name}>−</button> {s.done||0}/{s.total} ch <button onClick={()=>chap(s,1)} aria-label={'One chapter more in '+s.name}>+</button></small></span>:<small>set in EDIT</small>}</span><span className="sd-act">{manage?<button onClick={()=>delSub(s.id)} aria-label={'Remove '+s.name}><Trash2 size={13}/></button>:<><button onClick={()=>{setLogFor(logFor===s.id?null:s.id);setLn('')}}>LOG</button><button className="ghost" onClick={()=>startTimer(s.id)} disabled={!!timer} aria-label={'Start timer for '+s.name}><Play size={12}/></button></>}</span></div>
        {logFor===s.id&&<div className="sd-inline"><label>MINUTES<input type="number" min="1" value={lm} onChange={e=>setLm(e.target.value)}/></label><input className="grow" value={ln} onChange={e=>setLn(e.target.value)} onKeyDown={e=>e.key==='Enter'&&saveLog()} placeholder="What did you work on? (optional)" aria-label="What did you work on"/><button onClick={saveLog}>SAVE</button></div>}</div>})}
     </div>
     {manage&&<div className="sd-inline"><input className="grow" value={subName} onChange={e=>setSubName(e.target.value)} placeholder="New subject" aria-label="New subject"/><label>HRS / WEEK<input type="number" min="1" value={subTarget} onChange={e=>setSubTarget(e.target.value)}/></label><button onClick={addSub}>ADD</button></div>}
@@ -99,8 +101,8 @@ export default function StudyRoom(){
     <div className="sd-inline col"><input value={exT} onChange={e=>setExT(e.target.value)} placeholder="School test or exam" aria-label="Exam name"/><div className="row"><select value={exS||dflt} onChange={e=>setExS(e.target.value)} aria-label="Subject">{subs.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><input type="date" value={exD} onChange={e=>setExD(e.target.value)} aria-label="Date"/><button onClick={addExam}>ADD</button></div></div>
    </section>
    <section className="sd-p sd-w6"><div className="sd-h"><h2>Assignments</h2><small>{pending.length} open</small></div>
-    <ul className="sd-list">{pending.map(t=>{const od=t.due&&t.due<today();return <li key={t.id}><button className="sd-chk" onClick={()=>setData(d=>({...d,tasks:d.tasks.map(x=>x.id===t.id?{...x,done:true}:x)}))} aria-label={'Mark '+t.title+' done'}/><div><b>{t.title}</b><small>{subName_(t.subject)}</small></div><em className={od?'soon':''}>{t.due?pdate(t.due):'No date'}</em><button onClick={()=>rm('tasks',t.id)} aria-label="Delete"><Trash2 size={13}/></button></li>})}{!pending.length&&<li className="none">Nothing open.</li>}</ul>
-    <div className="sd-inline col"><input value={taskT} onChange={e=>setTaskT(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTask()} placeholder="Add an assignment or revision task" aria-label="Task"/><div className="row"><select value={taskS||dflt} onChange={e=>setTaskS(e.target.value)} aria-label="Subject">{subs.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><input type="date" value={taskD} onChange={e=>setTaskD(e.target.value)} aria-label="Due date"/><button onClick={addTask}>ADD</button></div></div>
+    <ul className="sd-list">{pending.map(t=>{const od=t.due&&t.due<today();return <li key={t.id}><button className="sd-chk" onClick={()=>setData(d=>({...d,tasks:d.tasks.map(x=>x.id===t.id?{...x,done:true}:x)}))} aria-label={'Mark '+t.title+' done'}/><div><b>{t.title}</b><small>{subName_(t.subject)}{t.priority==='High'?' · high priority':t.priority==='Low'?' · low':''}</small></div><em className={od?'soon':''}>{t.due?pdate(t.due):'No date'}</em><button onClick={()=>rm('tasks',t.id)} aria-label="Delete"><Trash2 size={13}/></button></li>})}{!pending.length&&<li className="none">Nothing open.</li>}</ul>
+    <div className="sd-inline col"><input value={taskT} onChange={e=>setTaskT(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTask()} placeholder="Add an assignment or revision task" aria-label="Task"/><div className="row"><select value={taskS||dflt} onChange={e=>setTaskS(e.target.value)} aria-label="Subject">{subs.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><select value={taskP} onChange={e=>setTaskP(e.target.value as 'High'|'Medium'|'Low')} aria-label="Priority"><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select><input type="date" value={taskD} onChange={e=>setTaskD(e.target.value)} aria-label="Due date"/><button onClick={addTask}>ADD</button></div></div>
    </section>
    <section className="sd-p sd-w6"><div className="sd-h"><h2>Marks</h2><small>{data.marks.length} {data.marks.length===1?'result':'results'}</small></div>
     <ul className="sd-list">{[...data.marks].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map(m=><li key={m.id}><i style={{background:sub(m.subject)?.color||'#999'}}/><div><b>{m.exam}</b><small>{subName_(m.subject)} · {pdate(m.date)}</small></div><em>{m.score}/{m.outOf} · {pct(m)}%</em><button onClick={()=>rm('marks',m.id)} aria-label="Delete"><Trash2 size={13}/></button></li>)}{!data.marks.length&&<li className="none">No results yet.</li>}</ul>

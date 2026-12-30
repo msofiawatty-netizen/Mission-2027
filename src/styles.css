@@ -6854,3 +6854,8 @@ body,
 @media(max-width:700px){.sd{padding:16px 14px 40px}.sd-stats{grid-template-columns:repeat(2,1fr)}.sd-tr{grid-template-columns:1fr 1fr;row-gap:6px}.sd-th{display:none}.sd-tr>span:first-child{grid-column:1/-1}.sd-act{grid-column:1/-1;justify-content:flex-start}}
 .sd-inline.col>input{flex:none!important;width:100%}
 .sd-grid{align-items:start}
+.sd-mk small{font-size:10px;opacity:.6;font-weight:400}
+.sd-chap .sd-bar{margin-bottom:4px}
+.sd-chap small button{background:none;border:1px solid rgba(245,239,198,.35);color:var(--cream);width:20px;height:20px;padding:0;cursor:pointer;font-size:13px;line-height:1}
+.sd-edit{display:flex;align-items:center;gap:4px}
+.sd-edit input{width:44px!important;flex:none!important;padding:0 4px;height:30px}
