@@ -6880,3 +6880,10 @@ body,
 .sd-chk.on{background:var(--cream)!important}
 .sd-newview{margin-bottom:14px}
 @media(max-width:700px){.sd-tr.sd-e{grid-template-columns:1fr 1fr}}
+.sd-chh,.sd-list li.sd-ch{display:grid;grid-template-columns:9px 1fr repeat(4,64px) 24px;gap:8px;align-items:center}
+.sd-chh{padding:0 0 6px 0;font:500 9px/1 'DM Mono',monospace;letter-spacing:.1em;opacity:.65;text-align:center;grid-template-columns:9px 1fr repeat(4,64px) 24px}
+.sd-chh b{font-weight:500;grid-column:auto}
+.sd-chh>span:first-child{grid-column:1/3}
+.sd-ch .sd-chk{justify-self:center}
+
+@media(max-width:700px){.sd-chh,.sd-list li.sd-ch{grid-template-columns:9px 1fr repeat(4,38px) 22px;gap:4px}.sd-chh{font-size:8px;letter-spacing:0}}

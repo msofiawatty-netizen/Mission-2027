@@ -1,9 +1,9 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Trash2, Play } from 'lucide-react';
 import { awardXp } from './xp';
-import { type Data,type Subject,type Session,type Track,type Chapter,uid,today,fmt,pdate,daysTo } from './studyShared';
+import { type Data,type Subject,type Session,type Track,type Chapter,type Ticks,ticksOf,uid,today,fmt,pdate,daysTo } from './studyShared';
 
-const STATUS=['Not started','Learning','Practised','Revised'];
+const COLS:[keyof Ticks,string][]=[['learned','Learned'],['revised','Revised'],['m1','Mock 1'],['m2','Mock 2']];
 type P={data:Data;setData:Dispatch<SetStateAction<Data>>;track:Track;subs:Subject[];sessions:Session[];weekKeys:string[];logSession:(s:string,m:number,n:string)=>void;startTimer:(id:string)=>void;timerOn:boolean;addSubjects:(n:string[])=>void;delSub:(id:string)=>void;patchSub:(id:string,p:Partial<Subject>)=>void};
 
 export function Entrance({data,setData,track,subs,sessions,weekKeys,logSession,startTimer,timerOn,addSubjects,delSub,patchSub}:P){
@@ -28,11 +28,11 @@ export function Entrance({data,setData,track,subs,sessions,weekKeys,logSession,s
  const perDay=weekKeys.map(k=>sessions.filter(x=>x.date===k).reduce((n,x)=>n+x.minutes,0)),maxDay=Math.max(60,...perDay);
  const weekMin=perDay.reduce((a,b)=>a+b,0);
  const setTrack=(p:Partial<Track>)=>setData(d=>({...d,tracks:d.tracks.map(t=>t.id===track.id?{...t,...p}:t)}));
- const chDone=(id:string)=>chapters.filter(c=>c.subject===id&&c.status>=3).length;
+ const chDone=(id:string)=>chapters.filter(c=>c.subject===id&&ticksOf(c).revised).length;
  const chAll=(id:string)=>chapters.filter(c=>c.subject===id).length;
  const acc=(id:string)=>{const xs=practice.filter(x=>x.subject===id);const a=xs.reduce((n,x)=>n+x.solved,0);return a?Math.round(xs.reduce((n,x)=>n+x.correct,0)/a*100):null};
  const addChapters=()=>{const names=chN.split('\n').map(x=>x.trim()).filter(Boolean);const sid=chS==='all'?dflt:chS;if(!names.length||!sid)return;setData(d=>({...d,chapters:[...d.chapters,...names.map(n=>({id:uid(),subject:sid,name:n,status:0 as const}))]}));setChN('')};
- const cycle=(c:Chapter)=>setData(d=>({...d,chapters:d.chapters.map(x=>x.id===c.id?{...x,status:((x.status+1)%4) as Chapter['status']}:x)}));
+ const tick=(c:Chapter,k:keyof Ticks)=>setData(d=>({...d,chapters:d.chapters.map(x=>x.id===c.id?{...x,t:{...ticksOf(x),[k]:!ticksOf(x)[k]}}:x)}));
  const addPractice=()=>{const n=Number(pSolved),ok=Number(pRight||0);const sid=pS||dflt;if(!sid||!(n>0)||ok<0||ok>n)return;const id=uid();setData(d=>({...d,practice:[...d.practice,{id,subject:sid,date:today(),solved:n,correct:ok,chapter:pCh.trim()||undefined}]}));awardXp(Math.floor(n/20)*5,`practice:${id}`,'Practice questions',today());setPSolved('');setPRight('');setPCh('')};
  const addMock=()=>{const sc=Number(mSc),out=Number(mOut),pc=mPc===''?undefined:Number(mPc);if(!mN.trim()||!Number.isFinite(sc)||!(out>0)||sc>out)return;const id=uid();setData(d=>({...d,mocks:[...d.mocks,{id,track:track.id,name:mN.trim(),date:mD,score:sc,outOf:out,percentile:pc}]}));awardXp(25,`mock:${id}`,'Mock test',mD);setMN('');setMSc('');setMPc('')};
  const addRev=()=>{if(!rT.trim())return;setData(d=>({...d,revise:[...d.revise,{id:uid(),subject:rS||dflt,text:rT.trim(),done:false}]}));setRT('')};
@@ -47,7 +47,7 @@ export function Entrance({data,setData,track,subs,sessions,weekKeys,logSession,s
    <div><small>MOCKS TAKEN</small><b>{mocks.length}</b><em>{best===null?'None yet':`best ${best}%`}</em></div>
    <div><small>LATEST MOCK</small><b>{lastM?mp(lastM)+'%':'—'}</b><em>{lastM?`${lastM.score}/${lastM.outOf}${lastM.percentile!==undefined?` · ${lastM.percentile} percentile`:''}`:'Add one below'}</em></div>
    <div><small>QUESTIONS THIS WEEK</small><b>{wkSolved}</b><em>{wkSolved?`${Math.round(wkRight/wkSolved*100)}% correct`:'Log a practice set'}</em></div>
-   <div><small>STUDIED THIS WEEK</small><b>{fmt(weekMin)}</b><em>{chapters.filter(c=>c.status>=3).length}/{chapters.length} chapters revised</em></div>
+   <div><small>STUDIED THIS WEEK</small><b>{fmt(weekMin)}</b><em>{chapters.filter(c=>ticksOf(c).revised).length}/{chapters.length} chapters revised</em></div>
   </section>
   <div className="sd-grid">
    <section className="sd-p sd-w8"><div className="sd-h"><h2>Subjects</h2><button className="sd-link" onClick={()=>setManage(v=>!v)}>{manage?'DONE':'EDIT'}</button></div>
@@ -65,7 +65,8 @@ export function Entrance({data,setData,track,subs,sessions,weekKeys,logSession,s
    </section>
    <section className="sd-p sd-w8"><div className="sd-h"><h2>Chapters</h2><small>{chapters.length} total</small></div>
     <div className="sd-views sm"><button className={chS==='all'?'on':''} onClick={()=>setChS('all')}>All</button>{subs.map(s=><button key={s.id} className={chS===s.id?'on':''} onClick={()=>setChS(s.id)}>{s.name}</button>)}</div>
-    <ul className="sd-list sd-scroll">{shownCh.map(c=><li key={c.id}><i style={{background:sub(c.subject)?.color}}/><div><b>{c.name}</b><small>{nm(c.subject)}</small></div><button className={'sd-st s'+c.status} onClick={()=>cycle(c)} aria-label={`${c.name}: ${STATUS[c.status]}. Tap to change`}>{STATUS[c.status]}</button><button onClick={()=>rm('chapters',c.id)} aria-label="Delete chapter"><Trash2 size={13}/></button></li>)}{!shownCh.length&&<li className="none">No chapters yet. Paste a list below, one per line.</li>}</ul>
+    <div className="sd-chh"><span/>{COLS.map(([k,l])=><b key={k}>{l}</b>)}<span/></div>
+    <ul className="sd-list sd-scroll">{shownCh.map(c=>{const t=ticksOf(c);return <li key={c.id} className="sd-ch"><i style={{background:sub(c.subject)?.color}}/><div><b>{c.name}</b><small>{nm(c.subject)}</small></div>{COLS.map(([k,l])=><button key={k} className={'sd-chk'+(t[k]?' on':'')} onClick={()=>tick(c,k)} aria-label={`${c.name}: ${l}`} aria-pressed={!!t[k]}/>)}<button onClick={()=>rm('chapters',c.id)} aria-label="Delete chapter"><Trash2 size={13}/></button></li>})}{!shownCh.length&&<li className="none">No chapters yet. Paste a list below, one per line.</li>}</ul>
     <div className="sd-inline col"><textarea value={chN} onChange={e=>setChN(e.target.value)} placeholder="Add chapters, one per line" rows={2} aria-label="Chapters"/><div className="row"><button onClick={addChapters} disabled={!subs.length}>ADD TO {(chS==='all'?nm(dflt):nm(chS)).toUpperCase()}</button></div></div>
    </section>
    <section className="sd-p sd-w4"><div className="sd-h"><h2>Practice</h2><small>{wkSolved} this week</small></div>
