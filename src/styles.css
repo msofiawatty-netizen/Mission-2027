@@ -6887,3 +6887,38 @@ body,
 .sd-ch .sd-chk{justify-self:center}
 
 @media(max-width:700px){.sd-chh,.sd-list li.sd-ch{grid-template-columns:9px 1fr repeat(4,38px) 22px;gap:4px}.sd-chh{font-size:8px;letter-spacing:0}}
+/* Nerd Alert: its own full-screen corner under the site header */
+.study-page{padding:0!important;min-height:0!important;background:#17100e}
+.sd{max-width:none!important;padding:0!important;display:grid;grid-template-columns:236px minmax(0,1fr);overflow:hidden}
+.sd:has(.sd-side.mini){grid-template-columns:64px minmax(0,1fr)}
+.sd-side{background:rgba(35,24,21,.9);border-right:1px solid rgba(245,239,198,.18);padding:16px 12px;overflow:auto;display:flex;flex-direction:column;gap:4px;min-height:0}
+.sd-brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 4px}
+.sd-brand b{font:600 22px/1 'Playfair Display',serif}
+.sd-brand button{background:none;border:0;color:var(--cream);opacity:.6;cursor:pointer;padding:4px}
+.sd-sl{margin:14px 4px 6px;font:500 9px/1 'DM Mono',monospace;letter-spacing:.16em;opacity:.55}
+.sd-vs{display:flex;flex-direction:column;gap:4px}
+.sd-vs button,.sd-nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid transparent;color:var(--cream);padding:9px 10px;font:500 14px/1.2 'Inter',system-ui,sans-serif;cursor:pointer}
+.sd-vs button:hover,.sd-nav button:hover{background:rgba(245,239,198,.07)}
+.sd-vs button.on,.sd-nav button.on{background:var(--cream);color:#231815}
+.sd-vs button i{font:700 9px/1 'DM Mono',monospace;font-style:normal;width:22px;height:22px;border:1px solid currentColor;display:grid;place-items:center;flex:none}
+.sd-vs button.add{opacity:.7}
+.sd-side .sd-vact{margin:4px 4px 0;gap:10px}
+.sd-side.mini .sd-brand b,.sd-side.mini .sd-sl,.sd-side.mini span,.sd-side.mini .sd-vact{display:none}
+.sd-side.mini .sd-brand{justify-content:center}.sd-side.mini button{justify-content:center}
+.sd-main{overflow:auto;padding:22px clamp(16px,2.4vw,40px) 40px;min-width:0}
+.sd-mviews{display:none}
+.sd-grid.sec-subjects>.sd-p,.sd-grid.sec-tasks>.sd-p,.sd-grid.sec-practice>.sd-p,.sd-grid.sec-learn>.sd-p,.sd-grid>.sd-wide{grid-column:span 12!important}
+.sd-grid.sec-home>.sd-p,.sd-grid.sec-exams>.sd-p,.sd-grid.sec-plan>.sd-p,.sd-grid.sec-tests>.sd-p{grid-column:span 6}
+.sd-grid.sec-home>.sd-wide{grid-column:span 12!important}
+.sd-scroll{max-height:none!important}
+@media(max-width:800px){
+ .sd{grid-template-columns:1fr!important}
+ .sd-side{position:fixed;left:0;right:0;bottom:0;z-index:90;flex-direction:row;border-right:0;border-top:1px solid rgba(245,239,198,.25);padding:6px;gap:2px;overflow-x:auto;background:rgba(35,24,21,.98)}
+ .sd-side .sd-brand,.sd-side .sd-sl,.sd-side .sd-vs,.sd-side .sd-vact{display:none}
+ .sd-nav{display:flex;gap:2px;width:100%}
+ .sd-nav button{flex-direction:column;gap:4px;padding:6px 4px;font-size:10px;text-align:center;justify-content:center;min-width:64px;flex:1}
+ .sd-main{padding:16px 14px 90px}
+ .sd-mviews{display:block;margin-bottom:12px}.sd-mviews .sd-vs{flex-direction:row;flex-wrap:wrap}
+ .sd-mviews .sd-vs button{width:auto}
+ .sd-grid>.sd-p{grid-column:span 12!important}
+}

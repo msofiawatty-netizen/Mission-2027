@@ -4,9 +4,10 @@ import { awardXp } from './xp';
 import { type Data,type Subject,type Session,type Track,type Chapter,type Ticks,ticksOf,uid,today,fmt,pdate,daysTo } from './studyShared';
 
 const COLS:[keyof Ticks,string][]=[['learned','Learned'],['revised','Revised'],['m1','Mock 1'],['m2','Mock 2']];
-type P={data:Data;setData:Dispatch<SetStateAction<Data>>;track:Track;subs:Subject[];sessions:Session[];weekKeys:string[];logSession:(s:string,m:number,n:string)=>void;startTimer:(id:string)=>void;timerOn:boolean;addSubjects:(n:string[])=>void;delSub:(id:string)=>void;patchSub:(id:string,p:Partial<Subject>)=>void};
+type P={sec:string;data:Data;setData:Dispatch<SetStateAction<Data>>;track:Track;subs:Subject[];sessions:Session[];weekKeys:string[];logSession:(s:string,m:number,n:string)=>void;startTimer:(id:string)=>void;timerOn:boolean;addSubjects:(n:string[])=>void;delSub:(id:string)=>void;patchSub:(id:string,p:Partial<Subject>)=>void};
 
-export function Entrance({data,setData,track,subs,sessions,weekKeys,logSession,startTimer,timerOn,addSubjects,delSub,patchSub}:P){
+export function Entrance({sec,data,setData,track,subs,sessions,weekKeys,logSession,startTimer,timerOn,addSubjects,delSub,patchSub}:P){
+ const on=(...a:string[])=>a.includes(sec);
  const ids=subs.map(s=>s.id),inV=(id:string)=>ids.includes(id);
  const sub=(id:string)=>subs.find(s=>s.id===id);
  const nm=(id:string)=>sub(id)?.name||'—';
@@ -42,15 +43,15 @@ export function Entrance({data,setData,track,subs,sessions,weekKeys,logSession,s
  const spark=()=>{if(mocks.length<2)return null;const pts=mocks.slice(-10).map(mp);const lo=Math.min(...pts),hi=Math.max(...pts),r=Math.max(5,hi-lo);const d=pts.map((v,i)=>`${i?'L':'M'}${i/(pts.length-1)*120+2},${34-((v-lo)/r)*28}`).join(' ');return <svg viewBox="0 0 124 38" className="sd-spark big" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="2"/></svg>};
  const shownCh=chapters.filter(c=>chS==='all'||c.subject===chS);
  return <>
-  <section className="sd-stats">
+  {on('home')&&<section className="sd-stats">
    <div><small>DAYS TO EXAM</small><b>{track.examDate?Math.max(0,daysTo(track.examDate)):'—'}</b><em>{track.examDate?pdate(track.examDate):'Set the date in Targets'}</em></div>
    <div><small>MOCKS TAKEN</small><b>{mocks.length}</b><em>{best===null?'None yet':`best ${best}%`}</em></div>
    <div><small>LATEST MOCK</small><b>{lastM?mp(lastM)+'%':'—'}</b><em>{lastM?`${lastM.score}/${lastM.outOf}${lastM.percentile!==undefined?` · ${lastM.percentile} percentile`:''}`:'Add one below'}</em></div>
    <div><small>QUESTIONS THIS WEEK</small><b>{wkSolved}</b><em>{wkSolved?`${Math.round(wkRight/wkSolved*100)}% correct`:'Log a practice set'}</em></div>
    <div><small>STUDIED THIS WEEK</small><b>{fmt(weekMin)}</b><em>{chapters.filter(c=>ticksOf(c).revised).length}/{chapters.length} chapters revised</em></div>
-  </section>
-  <div className="sd-grid">
-   <section className="sd-p sd-w8"><div className="sd-h"><h2>Subjects</h2><button className="sd-link" onClick={()=>setManage(v=>!v)}>{manage?'DONE':'EDIT'}</button></div>
+  </section>}
+  <div className={"sd-grid sec-"+sec}>
+   {on('home','learn')&&<section className="sd-p sd-w8 sd-wide"><div className="sd-h"><h2>Subjects</h2><button className="sd-link" onClick={()=>setManage(v=>!v)}>{manage?'DONE':'EDIT'}</button></div>
     {!subs.length&&<div className="sd-inline"><span className="none">No subjects yet.</span><button onClick={()=>addSubjects(['Physics','Chemistry','Mathematics'])}>ADD PHYSICS, CHEMISTRY, MATHS</button></div>}
     {!!subs.length&&<div className="sd-tr sd-e sd-th"><span>SUBJECT</span><span>THIS WEEK</span><span>CHAPTERS</span><span>ACCURACY</span><span/></div>}
     {subs.map(s=>{const mins=sessions.filter(x=>x.subject===s.id&&weekKeys.includes(x.date)).reduce((n,x)=>n+x.minutes,0),p=Math.min(100,mins/(s.target*60)*100),a=acc(s.id),n=chAll(s.id);
@@ -58,32 +59,32 @@ export function Entrance({data,setData,track,subs,sessions,weekKeys,logSession,s
       {manage&&<div className="sd-inline"><label>HRS / WEEK<input type="number" min="1" value={s.target} onChange={e=>patchSub(s.id,{target:Math.max(1,Number(e.target.value)||1)})}/></label></div>}
       {logFor===s.id&&<div className="sd-inline"><label>MINUTES<input type="number" min="1" value={lm} onChange={e=>setLm(e.target.value)}/></label><input className="grow" value={ln} onChange={e=>setLn(e.target.value)} onKeyDown={e=>e.key==='Enter'&&saveLog()} placeholder="What did you work on? (optional)" aria-label="What did you work on"/><button onClick={saveLog}>SAVE</button></div>}</div>})}
     {manage&&<div className="sd-inline"><input className="grow" value={subName} onChange={e=>setSubName(e.target.value)} placeholder="New subject" aria-label="New subject"/><button onClick={()=>{if(subName.trim()){addSubjects([subName.trim()]);setSubName('')}}}>ADD</button></div>}
-   </section>
-   <section className="sd-p sd-w4"><div className="sd-h"><h2>Targets</h2></div>
+   </section>}
+   {on('home','plan')&&<section className="sd-p sd-w4"><div className="sd-h"><h2>Targets</h2></div>
     <div className="sd-form"><label>EXAM DATE<input type="date" value={track.examDate||''} onChange={e=>setTrack({examDate:e.target.value||undefined})}/></label><label>TARGET SCORE %<input type="number" min="1" max="100" value={track.targetPct??''} onChange={e=>setTrack({targetPct:e.target.value===''?undefined:Math.min(100,Number(e.target.value))})}/></label></div>
     <p className="sd-note">{gap===null?'Add a target and a mock to see the gap.':gap>0?`${gap} points to go from your latest mock.`:'Latest mock is at or above target.'}</p>
-   </section>
-   <section className="sd-p sd-w8"><div className="sd-h"><h2>Chapters</h2><small>{chapters.length} total</small></div>
+   </section>}
+   {on('learn')&&<section className="sd-p sd-w8"><div className="sd-h"><h2>Chapters</h2><small>{chapters.length} total</small></div>
     <div className="sd-views sm"><button className={chS==='all'?'on':''} onClick={()=>setChS('all')}>All</button>{subs.map(s=><button key={s.id} className={chS===s.id?'on':''} onClick={()=>setChS(s.id)}>{s.name}</button>)}</div>
-    <div className="sd-chh"><span/>{COLS.map(([k,l])=><b key={k}>{l}</b>)}<span/></div>
+    {!!shownCh.length&&<div className="sd-chh"><span/>{COLS.map(([k,l])=><b key={k}>{l}</b>)}<span/></div>}
     <ul className="sd-list sd-scroll">{shownCh.map(c=>{const t=ticksOf(c);return <li key={c.id} className="sd-ch"><i style={{background:sub(c.subject)?.color}}/><div><b>{c.name}</b><small>{nm(c.subject)}</small></div>{COLS.map(([k,l])=><button key={k} className={'sd-chk'+(t[k]?' on':'')} onClick={()=>tick(c,k)} aria-label={`${c.name}: ${l}`} aria-pressed={!!t[k]}/>)}<button onClick={()=>rm('chapters',c.id)} aria-label="Delete chapter"><Trash2 size={13}/></button></li>})}{!shownCh.length&&<li className="none">No chapters yet. Paste a list below, one per line.</li>}</ul>
     <div className="sd-inline col"><textarea value={chN} onChange={e=>setChN(e.target.value)} placeholder="Add chapters, one per line" rows={2} aria-label="Chapters"/><div className="row"><button onClick={addChapters} disabled={!subs.length}>ADD TO {(chS==='all'?nm(dflt):nm(chS)).toUpperCase()}</button></div></div>
-   </section>
-   <section className="sd-p sd-w4"><div className="sd-h"><h2>Practice</h2><small>{wkSolved} this week</small></div>
+   </section>}
+   {on('practice')&&<section className="sd-p sd-w4"><div className="sd-h"><h2>Practice</h2><small>{wkSolved} this week</small></div>
     <ul className="sd-list">{[...practice].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map(x=><li key={x.id}><i style={{background:sub(x.subject)?.color}}/><div><b>{x.solved} questions</b><small>{nm(x.subject)} · {pdate(x.date)}{x.chapter?' · '+x.chapter:''}</small></div><em>{Math.round(x.correct/x.solved*100)}%</em><button onClick={()=>rm('practice',x.id)} aria-label="Delete"><Trash2 size={13}/></button></li>)}{!practice.length&&<li className="none">Nothing logged yet.</li>}</ul>
     <div className="sd-inline col"><div className="row"><select value={pS||dflt} onChange={e=>setPS(e.target.value)} aria-label="Subject">{subs.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><input value={pCh} onChange={e=>setPCh(e.target.value)} placeholder="Chapter (optional)" aria-label="Chapter"/></div><div className="row"><input type="number" min="1" value={pSolved} onChange={e=>setPSolved(e.target.value)} placeholder="Solved" aria-label="Solved"/><input type="number" min="0" value={pRight} onChange={e=>setPRight(e.target.value)} placeholder="Correct" aria-label="Correct"/><button onClick={addPractice}>ADD</button></div></div>
-   </section>
-   <section className="sd-p sd-w6"><div className="sd-h"><h2>Mock tests</h2>{spark()}</div>
+   </section>}
+   {on('tests')&&<section className="sd-p sd-w6"><div className="sd-h"><h2>Mock tests</h2>{spark()}</div>
     <ul className="sd-list">{[...mocks].reverse().slice(0,6).map(m=><li key={m.id}><div><b>{m.name}</b><small>{pdate(m.date)}{m.percentile!==undefined?` · ${m.percentile} percentile`:''}</small></div><em>{m.score}/{m.outOf} · {mp(m)}%</em><button onClick={()=>rm('mocks',m.id)} aria-label="Delete mock"><Trash2 size={13}/></button></li>)}{!mocks.length&&<li className="none">No mocks yet.</li>}</ul>
     <div className="sd-inline col"><div className="row"><input className="grow" value={mN} onChange={e=>setMN(e.target.value)} placeholder="Test name, e.g. Full mock 1" aria-label="Mock name"/><input type="date" value={mD} onChange={e=>setMD(e.target.value)} aria-label="Date"/></div><div className="row"><input type="number" value={mSc} onChange={e=>setMSc(e.target.value)} placeholder="Score" aria-label="Score"/><input type="number" min="1" value={mOut} onChange={e=>setMOut(e.target.value)} placeholder="Out of" aria-label="Out of"/><input type="number" min="0" max="100" value={mPc} onChange={e=>setMPc(e.target.value)} placeholder="Percentile" aria-label="Percentile"/><button onClick={addMock}>ADD</button></div></div>
-   </section>
-   <section className="sd-p sd-w6"><div className="sd-h"><h2>Revise list</h2><small>{revise.filter(x=>!x.done).length} open</small></div>
+   </section>}
+   {on('home','tests')&&<section className="sd-p sd-w6"><div className="sd-h"><h2>Revise list</h2><small>{revise.filter(x=>!x.done).length} open</small></div>
     <ul className="sd-list">{revise.map(x=><li key={x.id}><button className={'sd-chk'+(x.done?' on':'')} onClick={()=>setData(d=>({...d,revise:d.revise.map(y=>y.id===x.id?{...y,done:!y.done}:y)}))} aria-label={(x.done?'Reopen ':'Mark done: ')+x.text}/><div><b style={x.done?{textDecoration:'line-through',opacity:.5}:undefined}>{x.text}</b><small>{nm(x.subject)}</small></div><button onClick={()=>rm('revise',x.id)} aria-label="Delete"><Trash2 size={13}/></button></li>)}{!revise.length&&<li className="none">Mistakes and weak topics to revisit go here.</li>}</ul>
     <div className="sd-inline col"><input value={rT} onChange={e=>setRT(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addRev()} placeholder="Weak topic or mistake to revisit" aria-label="Revise item"/><div className="row"><select value={rS||dflt} onChange={e=>setRS(e.target.value)} aria-label="Subject">{subs.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><button onClick={addRev}>ADD</button></div></div>
-   </section>
-   <section className="sd-p sd-w12"><div className="sd-h"><h2>This week</h2><small>{fmt(weekMin)}</small></div>
+   </section>}
+   {on('home','plan')&&<section className="sd-p sd-w12"><div className="sd-h"><h2>This week</h2><small>{fmt(weekMin)}</small></div>
     <div className="sd-days">{weekKeys.map((k,i)=><div key={k} className={k===today()?'now':''}><div className="col" title={fmt(perDay[i])}><em style={{height:Math.max(2,perDay[i]/maxDay*100)+'%'}}/></div><small>{['M','T','W','T','F','S','S'][i]}</small><b>{perDay[i]?fmt(perDay[i]):''}</b></div>)}</div>
-   </section>
+   </section>}
   </div>
  </>;
 }
