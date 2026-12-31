@@ -6922,3 +6922,18 @@ body,
  .sd-mviews .sd-vs button{width:auto}
  .sd-grid>.sd-p{grid-column:span 12!important}
 }
+/* sidebar stands out on laptop; views become a toggle on phone */
+.sd-side{background:linear-gradient(180deg,#4A2E27 0%,#3a231f 100%)!important;border-right:1px solid rgba(245,239,198,.32)!important;box-shadow:6px 0 28px rgba(0,0,0,.45)}
+.sd-brand{padding-bottom:12px;border-bottom:1px solid rgba(245,239,198,.2)}
+.sd-nav button.on,.sd-vs button.on{box-shadow:0 2px 0 var(--red,#4D0E12)}
+.sd-side .sd-sl{opacity:.75}
+@media(max-width:800px){
+ .sd-mviews .sd-vs{display:inline-flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:0;border:1px solid rgba(245,239,198,.5);padding:3px;background:rgba(245,239,198,.06);max-width:100%;overflow-x:auto}
+ .sd-mviews .sd-vs button{width:auto!important;flex:none;padding:9px 18px;border:0;font:600 13px/1 'DM Mono',monospace;letter-spacing:.04em}
+ .sd-mviews .sd-vs button i{display:none}
+ .sd-mviews .sd-vs button.add{padding:9px 14px;opacity:.7}
+ .sd-mviews .sd-vs button.add span{display:none}
+ .sd-mviews .sd-vs button.add i{display:inline;border:0;width:auto;height:auto;font-size:15px}
+ .sd-mviews .sd-vs button.on{background:var(--cream);color:#231815;box-shadow:none}
+ .sd-side{box-shadow:0 -8px 24px rgba(0,0,0,.4)}
+}
