@@ -19,7 +19,8 @@ export default function SkilledUp(){
  const [skills,setSkills]=useState<Skill[]>(load);
  const [idx,setIdx]=useState(0),[name,setName]=useState(''),[color,setColor]=useState(COLORS[0]);
  const touch=useRef(0);
- const [all,setAll]=useState(false);
+ const [all,setAll]=useState(false),[addOpen,setAddOpen]=useState(false);
+ useEffect(()=>{setAddOpen(false)},[skills.reduce((n,k)=>n+k.projects.length,0),idx]);
  const [pTitle,setPTitle]=useState(''),[pPlanned,setPPlanned]=useState(false),[pPhoto,setPPhoto]=useState('');
  const [view,setView]=useState<{sid:string;pid:string}|null>(null);
  const file=useRef<HTMLInputElement>(null);
@@ -49,11 +50,10 @@ export default function SkilledUp(){
     <div className="sbk-top">
      
      <div className="sbk-info"><span className="sbk-kick">SKILL {String(at+1).padStart(2,'0')} · SINCE {pretty(open.since).toUpperCase()}</span><h2>{open.name}</h2><i className="sbk-bar"/><p>{done(open).length} built{open.projects.length>done(open).length?` · ${open.projects.length-done(open).length} coming`:''}</p>
-      <div className="sbk-addrow"><input value={pTitle} onChange={e=>setPTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addProject()} placeholder="Add a project" aria-label="Project title" maxLength={40}/><button className={'sb-chip'+(pPlanned?' on':'')} onClick={()=>setPPlanned(v=>!v)} aria-pressed={pPlanned}>COMING SOON</button><button className={'sb-chip'+(pPhoto?' on':'')} onClick={()=>file.current?.click()} aria-label="Add photo"><Camera size={14}/>{pPhoto?'PHOTO ✓':'PHOTO'}</button><button className="sb-go" onClick={addProject}>ADD</button><input ref={file} type="file" accept="image/*" hidden onChange={async e=>{const f=e.target.files?.[0];if(f)setPPhoto(await shrink(f));e.target.value=''}}/></div>
      </div>
      <button className="sb-danger sbk-remove" onClick={()=>removeSkill(open.id)} aria-label="Remove skill"><Trash2 size={14}/></button>
     </div>
-    {open.projects.length>0&&<><div className="sbk-label"><span>QUEST CARDS</span><i/></div><div className="sbk-cards">{open.projects.map((p,i)=>card(open,p,i+1))}</div></>}
+    <div className="sbk-label"><span>QUEST CARDS</span><i/><button className={"sd-plus"+(addOpen?" on":"")} onClick={()=>setAddOpen(v=>!v)} aria-expanded={addOpen} aria-label="Add a project" title="Add"><Plus size={16}/></button></div>{addOpen&&<div className="sbk-addrow"><input autoFocus value={pTitle} onChange={e=>setPTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addProject()} placeholder="Add a project" aria-label="Project title" maxLength={40}/><button className={'sb-chip'+(pPlanned?' on':'')} onClick={()=>setPPlanned(v=>!v)} aria-pressed={pPlanned}>COMING SOON</button><button className={'sb-chip'+(pPhoto?' on':'')} onClick={()=>file.current?.click()} aria-label="Add photo"><Camera size={14}/>{pPhoto?'PHOTO ✓':'PHOTO'}</button><button className="sb-go" onClick={addProject}>ADD</button><input ref={file} type="file" accept="image/*" hidden onChange={async e=>{const f=e.target.files?.[0];if(f)setPPhoto(await shrink(f));e.target.value=''}}/></div>}{open.projects.length>0&&<><div className="sbk-cards">{open.projects.map((p,i)=>card(open,p,i+1))}</div></>}
    </div>:
    <div className="sbk-page-body sbk-newpage"><span className="sbk-kick">A NEW PAGE IN THE BOOK</span><h2>New skill</h2><div className="sb-new"><input autoFocus={skills.length>0} value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addSkill()} placeholder="Skill name" aria-label="Skill name" maxLength={28}/><div className="sb-swatches">{COLORS.map(c=><button key={c} aria-label={'Colour '+c} className={c===color?'on':''} style={{background:c}} onClick={()=>setColor(c)}/>)}</div><button className="sb-go" onClick={addSkill}>ADD SKILL</button></div></div>}
   </section>

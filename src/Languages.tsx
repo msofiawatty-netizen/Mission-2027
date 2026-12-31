@@ -31,8 +31,10 @@ export default function Languages(){
  const [open,setOpen]=useState<string|null>(null);
  const [deck,setDeck]=useState<Word[]|null>(null),[di,setDi]=useState(0),[flip,setFlip]=useState(false),[good,setGood]=useState(0);
  const [mins,setMins]=useState('15');
+ const [openF,setOpenF]=useState('');
   useEffect(()=>{safeSet(KEY,JSON.stringify(langs))},[langs]);
  const L=langs.find(l=>l.id===sel)||null;
+ useEffect(()=>{setOpenF('')},[L?.id,L?.words.length]);
  const patch=(id:string,fn:(l:Lang)=>Lang)=>setLangs(v=>v.map(l=>l.id===id?fn(l):l));
  const addLang=()=>{const n=name.trim();if(!n)return;const id=crypto.randomUUID();setLangs(v=>[...v,{id,name:n,color,since:today(),words:[],days:{}}]);setName('');setSel(id)};
  const addWord=()=>{if(!L||!term.trim()||!meaning.trim())return;const w:Word={id:crypto.randomUUID(),term:term.trim(),meaning:meaning.trim(),example:example.trim()||undefined,level:0,added:today()};patch(L.id,l=>({...l,words:[w,...l.words]}));setTerm('');setMeaning('');setExample('')};
@@ -67,9 +69,10 @@ export default function Languages(){
      </div>
      <button className="sb-danger sbk-remove" onClick={delLang} aria-label="Remove language"><Trash2 size={14}/></button>
     </div>
-    <div className="lg-add"><input value={term} onChange={e=>setTerm(e.target.value)} placeholder="Word or phrase" aria-label="Word or phrase"/><input value={meaning} onChange={e=>setMeaning(e.target.value)} placeholder="Meaning" aria-label="Meaning"/><input value={example} onChange={e=>setExample(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addWord()} placeholder="Example (optional)" aria-label="Example"/><button onClick={addWord} disabled={!term.trim()||!meaning.trim()}><Plus size={14}/> ADD</button><button className={'lg-ghost'+(paste?' on':'')} onClick={()=>setPaste(v=>!v)}><ClipboardPaste size={14}/> PASTE A LIST</button></div>
-    {paste&&<div className="lg-bulk"><textarea value={bulk} onChange={e=>setBulk(e.target.value)} placeholder={'One per line: word, meaning\nhallo, hello\ndanke = thank you'} rows={5}/><button onClick={addBulk}>ADD ALL</button></div>}
-    {L.words.length>0&&<><div className="sbk-label"><span>WORD VAULT</span><i/></div>
+    <div className="sbk-label"><span>WORD VAULT</span><i/><button className={"sd-plus"+(openF==="word"?" on":"")} onClick={()=>setOpenF(openF==="word"?"":"word")} aria-expanded={openF==="word"} aria-label="Add to word vault" title="Add"><Plus size={16}/></button></div>
+    {openF==="word"&&<>    <div className="lg-add"><input autoFocus value={term} onChange={e=>setTerm(e.target.value)} placeholder="Word or phrase" aria-label="Word or phrase"/><input value={meaning} onChange={e=>setMeaning(e.target.value)} placeholder="Meaning" aria-label="Meaning"/><input value={example} onChange={e=>setExample(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addWord()} placeholder="Example (optional)" aria-label="Example"/><button onClick={addWord} disabled={!term.trim()||!meaning.trim()}><Plus size={14}/> ADD</button><button className={'lg-ghost'+(paste?' on':'')} onClick={()=>setPaste(v=>!v)}><ClipboardPaste size={14}/> PASTE A LIST</button></div>
+    {paste&&<div className="lg-bulk"><textarea value={bulk} onChange={e=>setBulk(e.target.value)} placeholder={'One per line: word, meaning\nhallo, hello\ndanke = thank you'} rows={5}/><button onClick={addBulk}>ADD ALL</button></div>}</>}
+    {L.words.length>0&&<>
      <div className="lg-filter"><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search words" aria-label="Search words"/>{(['all',0,1,2] as const).map(v=><button key={String(v)} className={lvl===v?'on':''} onClick={()=>setLvl(v)}>{v==='all'?'All':LEVELS[v]}</button>)}</div>
      <div className="lg-grid">{shown.map(w=><button key={w.id} className={'lg-card l'+w.level} onClick={()=>setOpen(w.id)}><small>{LEVELS[w.level].toUpperCase()}</small><b>{w.term}</b><span>{w.meaning}</span></button>)}{!shown.length&&<p className="lg-none">Nothing matches.</p>}</div></>}
    </div>:

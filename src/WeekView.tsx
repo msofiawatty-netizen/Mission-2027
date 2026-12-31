@@ -83,10 +83,12 @@ export default function WeekView(p: Props) {
   });
   const [bossDraft, setBossDraft] = useState('');
   const [stepDraft, setStepDraft] = useState('');
+  const [openF, setOpenF] = useState('');
   const [sent, setSent] = useState(false);
   const [editing, setEditing] = useState<Ev | null>(null);
   const datesRef = useRef<HTMLElement | null>(null);
   const openEditor = (ev?: Ev, date?: string) => { setEditing(ev ? { ...ev } : { id: crypto.randomUUID(), title: '', date: date || '' }); setTimeout(() => datesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30); };
+  useEffect(() => { setOpenF(''); }, [boss.steps.length]);
   useEffect(() => { safeSet('mission-week-boss', JSON.stringify(boss)); }, [boss]);
 
   const update = (next: Boss) => {
@@ -146,7 +148,7 @@ export default function WeekView(p: Props) {
       {/* Boss */}
       <section className={`wk-boss ${defeated ? 'is-defeated' : ''}`}>
         <div className="wk-boss-main">
-          <span className="wk-eyebrow">BOSS OF THE WEEK</span>
+          <div className="wk-boss-head"><span className="wk-eyebrow">BOSS OF THE WEEK</span>{boss.name && <button type="button" className={"sd-plus" + (openF === 'atk' ? ' on' : '')} onClick={() => setOpenF(openF === 'atk' ? '' : 'atk')} aria-expanded={openF === 'atk'} aria-label="Add an attack" title="Add"><Plus size={16} /></button>}</div>
           {!boss.name ? (
             <form className="wk-summon" onSubmit={e => { e.preventDefault(); if (bossDraft.trim()) { setBoss({ ...boss, name: bossDraft.trim() }); setBossDraft(''); } }}>
               <h2>Who is the boss this week?</h2>
@@ -169,9 +171,9 @@ export default function WeekView(p: Props) {
                   </li>
                 ))}
               </ul>
-              <form className="wk-add-attack" onSubmit={e => { e.preventDefault(); if (stepDraft.trim()) { setBoss({ ...boss, steps: [...boss.steps, { id: crypto.randomUUID(), text: stepDraft.trim(), done: false }] }); setStepDraft(''); } }}>
-                <Plus size={15} /><input value={stepDraft} onChange={e => setStepDraft(e.target.value)} placeholder="Add an attack (a small step)" maxLength={70} />
-              </form>
+              {openF === 'atk' && <form className="wk-add-attack" onSubmit={e => { e.preventDefault(); if (stepDraft.trim()) { setBoss({ ...boss, steps: [...boss.steps, { id: crypto.randomUUID(), text: stepDraft.trim(), done: false }] }); setStepDraft(''); } }}>
+                <Plus size={15} /><input autoFocus value={stepDraft} onChange={e => setStepDraft(e.target.value)} placeholder="Add an attack (a small step)" maxLength={70} />
+              </form>}
               <div className="wk-boss-tools"><span>Tap the name or any attack to edit it.</span><button className="wk-rename" onClick={() => setBoss({ ...boss, name: '', steps: [] })}>retire this boss</button></div>
             </>
           )}

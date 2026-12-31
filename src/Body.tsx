@@ -19,7 +19,9 @@ const load=():Data=>{
 export default function Body(){
  const [d,setD]=useState<Data>(load);
  const [date,setDate]=useState(today()),[w,setW]=useState(''),[h,setH]=useState(''),[qt,setQt]=useState('');
+ const [openF,setOpenF]=useState('');
  useEffect(()=>{safeSet(KEY,JSON.stringify(d))},[d]);
+ useEffect(()=>{setOpenF('')},[d.entries.length,d.quests.length]);
  const sorted=[...d.entries].sort((a,b)=>a.date.localeCompare(b.date));
  const ws=sorted.filter(e=>e.weight);
  const lastW=ws[ws.length-1],firstW=ws[0];
@@ -37,16 +39,16 @@ export default function Body(){
  const doneN=d.quests.filter(q=>q.done).length;
  return <div className="bd">
   <section className="bd-p">
-   <span className="sbk-kick">BODY</span><h2>Weight and height</h2>
+   <div className="bd-h"><div><span className="sbk-kick">BODY</span><h2>Weight and height</h2></div><button className={"sd-plus"+(openF==="wh"?" on":"")} onClick={()=>setOpenF(openF==="wh"?"":"wh")} aria-expanded={openF==="wh"} aria-label="Add weight or height" title="Add"><Plus size={16}/></button></div>
    <div className="bd-now"><div><small>WEIGHT</small><b>{lastW?lastW.weight+' kg':'—'}</b>{dw!==null&&<em>{dw>0?'+':''}{dw} kg since {pretty(firstW!.date)}</em>}</div><div><small>HEIGHT</small><b>{lastH?lastH.height+' cm':'—'}</b></div></div>
    {path&&<svg className="bd-line" viewBox="0 0 300 80" role="img" aria-label="Weight over time"><path d={path} fill="none" stroke="#E3B04B" strokeWidth="2"/>{pts.map((p,i)=><circle key={p.id} cx={(i/(pts.length-1))*280+10} cy={70-((p.weight!-min)/rng)*56} r="3" fill="#E3B04B"/>)}</svg>}
-   <div className="bd-add"><input type="date" value={date} max={today()} onChange={e=>setDate(e.target.value)} aria-label="Date"/><input type="number" step="0.1" min="0" placeholder="kg" value={w} onChange={e=>setW(e.target.value)} aria-label="Weight in kg"/><input type="number" step="0.1" min="0" placeholder="cm" value={h} onChange={e=>setH(e.target.value)} onKeyDown={e=>e.key==='Enter'&&add()} aria-label="Height in cm"/><button onClick={add} disabled={!(Number(w)>0)&&!(Number(h)>0)}><Plus size={14}/> ADD</button></div>
+   {openF==="wh"&&<div className="bd-add"><input autoFocus type="date" value={date} max={today()} onChange={e=>setDate(e.target.value)} aria-label="Date"/><input type="number" step="0.1" min="0" placeholder="kg" value={w} onChange={e=>setW(e.target.value)} aria-label="Weight in kg"/><input type="number" step="0.1" min="0" placeholder="cm" value={h} onChange={e=>setH(e.target.value)} onKeyDown={e=>e.key==='Enter'&&add()} aria-label="Height in cm"/><button onClick={add} disabled={!(Number(w)>0)&&!(Number(h)>0)}><Plus size={14}/> ADD</button></div>}
    {sorted.length>0&&<ul className="bd-list">{[...sorted].reverse().slice(0,6).map(e=><li key={e.id}><span>{pretty(e.date)}</span><b>{e.weight?e.weight+' kg':''}</b><b>{e.height?e.height+' cm':''}</b><button onClick={()=>delE(e.id)} aria-label="Delete entry"><Trash2 size={13}/></button></li>)}</ul>}
   </section>
   <section className="bd-p">
-   <span className="sbk-kick">{doneN} OF {d.quests.length} DONE</span><h2>Physical quests</h2>
+   <div className="bd-h"><div><span className="sbk-kick">{doneN} OF {d.quests.length} DONE</span><h2>Physical quests</h2></div><button className={"sd-plus"+(openF==="pq"?" on":"")} onClick={()=>setOpenF(openF==="pq"?"":"pq")} aria-expanded={openF==="pq"} aria-label="Add a physical quest" title="Add"><Plus size={16}/></button></div>
    <ul className="bd-q">{d.quests.map(q=><li key={q.id} className={q.done?'on':''}>{q.done?<button className="bd-stamp" onClick={()=>undo(q.id)} aria-label={'Undo '+q.title} title="Tap to undo"><Check size={14}/></button>:<button className="bd-do" onClick={()=>done(q)}>DONE</button>}<span>{q.title}{q.done&&<small>{pretty(q.done)}</small>}</span><button className="bd-del" onClick={()=>delQ(q.id)} aria-label={'Delete '+q.title}><Trash2 size={13}/></button></li>)}</ul>
-   <div className="bd-add bd-addq"><input value={qt} onChange={e=>setQt(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addQ()} placeholder="Add a quest, e.g. 10 pushups in a row" aria-label="New physical quest" maxLength={80}/><button onClick={addQ} disabled={!qt.trim()}><Plus size={14}/> ADD</button></div>
+   {openF==="pq"&&<div className="bd-add bd-addq"><input autoFocus value={qt} onChange={e=>setQt(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addQ()} placeholder="Add a quest, e.g. 10 pushups in a row" aria-label="New physical quest" maxLength={80}/><button onClick={addQ} disabled={!qt.trim()}><Plus size={14}/> ADD</button></div>}
   </section>
  </div>;
 }

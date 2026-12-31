@@ -6961,3 +6961,24 @@ body,
 .sd-plus:hover{background:rgba(245,239,198,.12)}
 .sd-plus.on{background:var(--cream);color:#231815;transform:rotate(45deg)}
 .sd-h .sd-plus:only-child,.sd-h h2+.sd-plus{margin-left:auto}
+/* plus-fit: Body */
+.bd-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.bd-h .sd-plus{margin-left:auto}
+/* plus-fit: Languages */
+.sbk-label .sd-plus{margin-left:0}
+/* plus-fit: DigitalWellbeing */
+.dw-period-head{flex-wrap:nowrap}.dw-period-head>div:first-child{flex:1;min-width:0}.dw-period-head .sd-plus{border-color:#4A2E27;color:#4A2E27;margin-left:0}.dw-period-head .sd-plus.on{background:#4A2E27;color:#F5EFC6}
+@media(max-width:680px){.dw-period-head{display:flex;flex-wrap:wrap}.dw-period-head .sd-plus{margin-left:auto}.dw-period-nav{order:3;width:100%;margin-top:6px}}
+/* plus-fit: XPTracker */
+.xp2-qe-tools{display:flex;align-items:center;gap:10px}.xp2-quickexp .sd-plus{margin-left:0;border-color:#231815;color:#231815}.xp2-quickexp .sd-plus:hover{background:rgba(35,24,21,.1)}.xp2-quickexp .sd-plus.on{background:#231815;color:#F5EFC6}
+.xp-habits-panel .xp-subhead .sd-plus,.xp-productivity-form .xp-subhead .sd-plus{margin-left:auto}
+
+/* plus-fit: c (YearView feels, goals; WeekView boss) */
+.yr-feels{position:relative}
+.yr-feels .yr-feels-plus{position:absolute;top:14px;right:14px;margin:0;border-color:rgba(74,46,39,.55);color:#4D0E12}
+.yr-feels .yr-feels-plus:hover{background:rgba(77,14,18,.1)}
+.yr-feels .yr-feels-plus.on{background:#4D0E12;color:#F5EFC6}
+.yr-feels .yr-feels-form{grid-column:1/-1}
+.yr-goals-head .sd-plus{margin-left:10px;align-self:flex-start}
+.wk-boss-head{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:560px}
+.wk-boss-head .sd-plus{margin-left:auto}

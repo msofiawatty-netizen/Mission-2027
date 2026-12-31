@@ -27,6 +27,8 @@ export default function YearView(p:Props) {
  const [feelings,setFeelings]=useState<string[]>(()=>read('mission-year-feels-2027',[]));
  const [goals,setGoals]=useState<Goal[]>(()=>read('mission-year-goals-2027',[]));
  const [goalDraft,setGoalDraft]=useState('');
+ const [openF,setOpenF]=useState('');
+ useEffect(()=>{setOpenF('')},[feelings.length,goals.length]);
  useEffect(()=>{safeSet('mission-year-goals-2027',JSON.stringify(goals));},[goals]);
  const goalsDone=goals.filter(g=>g.done).length;
  const datesRef=useRef<HTMLElement|null>(null);
@@ -48,10 +50,11 @@ export default function YearView(p:Props) {
 
   <section className="yr-feels">
    <div className="yr-feels-copy"><span className="wk-eyebrow">A FEW WORDS FOR THE YEAR</span><h2>How 2027 Feels</h2><p>Little words for a whole year.</p></div>
-   <form className="yr-feels-form" onSubmit={e=>{e.preventDefault();addFeeling();}}>
-    <input aria-label="Add a word or feeling" value={feelingDraft} onChange={e=>setFeelingDraft(e.target.value)} placeholder=""/>
+   <button type="button" className={"sd-plus yr-feels-plus"+(openF==="feel"?" on":"")} onClick={()=>setOpenF(openF==="feel"?"":"feel")} aria-expanded={openF==="feel"} aria-label="Add to how the year feels" title="Add"><Plus size={16}/></button>
+   {openF==="feel"&&<form className="yr-feels-form" onSubmit={e=>{e.preventDefault();addFeeling();}}>
+    <input autoFocus aria-label="Add a word or feeling" value={feelingDraft} onChange={e=>setFeelingDraft(e.target.value)} placeholder=""/>
     <button type="submit" disabled={!feelingDraft.trim()}>ADD</button>
-   </form>
+   </form>}
    <div className="yr-feels-words">{feelings.map((word,i)=><span key={i}>{word}<button type="button" aria-label={`Remove ${word}`} onClick={()=>setFeelings(v=>v.filter((_,j)=>j!==i))}><Trash2 size={12}/></button></span>)}</div>
   </section>
 
@@ -70,12 +73,12 @@ export default function YearView(p:Props) {
     {upcoming.length?<ul className="wk-date-list">{upcoming.map(e=>{const d=new Date(e.date+'T00:00:00');return <li key={e.id}><button className="wk-date-row" onClick={()=>openEditor(e)} aria-label={`Edit ${e.title}`}><span className="wk-date-tile"><small>{d.toLocaleDateString('en-IN',{month:'short'}).toUpperCase()}</small><b>{d.getDate()}</b></span><span className="wk-date-body"><b>{e.title}</b><em>{d.toLocaleDateString('en-IN',{weekday:'long',year:'numeric'})}</em></span><i>{p.eventCountdown(e.date).replace(/^1 days/i,'1 day')}</i></button></li>;})}</ul>:!editing&&<p className="wk-dates-empty">Nothing coming up yet. Add a date when one matters.</p>}
    </section>
    <section className="yr-goals">
-    <div className="yr-goals-head"><div><span className="wk-eyebrow">WHAT I'M AIMING FOR</span><h2>Goals for <u>{YEAR}</u></h2></div>{goals.length>0&&<span className="yr-goals-count">{goalsDone}<small>/{goals.length} done</small></span>}</div>
+    <div className="yr-goals-head"><div><span className="wk-eyebrow">WHAT I'M AIMING FOR</span><h2>Goals for <u>{YEAR}</u></h2></div>{goals.length>0&&<span className="yr-goals-count">{goalsDone}<small>/{goals.length} done</small></span>}<button type="button" className={"sd-plus"+(openF==="goal"?" on":"")} onClick={()=>setOpenF(openF==="goal"?"":"goal")} aria-expanded={openF==="goal"} aria-label="Add to goals" title="Add"><Plus size={16}/></button></div>
     {goals.length>0&&<div className="yr-goals-pips" aria-hidden="true">{goals.map(g=><i key={g.id} className={g.done?'on':''}/>)}</div>}
     <ul>{goals.map((g,i)=><li key={g.id} className={(g.done?'done ':'')+'c'+(i%5)}><em className="yr-goal-no">{String(i+1).padStart(2,'0')}</em><button type="button" role="checkbox" aria-checked={g.done} aria-label={g.text} className="yr-goal-box" onClick={()=>setGoals(v=>v.map(x=>x.id===g.id?{...x,done:!x.done}:x))}>{g.done&&<Check size={13}/>}</button><span>{g.text}</span>{g.done&&<b className="yr-goal-stamp">DONE</b>}<button type="button" className="yr-goal-del" aria-label={`Remove ${g.text}`} onClick={()=>setGoals(v=>v.filter(x=>x.id!==g.id))}><Trash2 size={13}/></button></li>)}</ul>
-    <form onSubmit={e=>{e.preventDefault();const t=goalDraft.trim();if(!t)return;setGoals(v=>[...v,{id:crypto.randomUUID(),text:t,done:false}]);setGoalDraft('');}}>
-     <input aria-label="Add a goal" value={goalDraft} onChange={e=>setGoalDraft(e.target.value)} placeholder="Add a goal for the year"/><button type="submit" disabled={!goalDraft.trim()}>ADD</button>
-    </form>
+    {openF==="goal"&&<form onSubmit={e=>{e.preventDefault();const t=goalDraft.trim();if(!t)return;setGoals(v=>[...v,{id:crypto.randomUUID(),text:t,done:false}]);setGoalDraft('');}}>
+     <input autoFocus aria-label="Add a goal" value={goalDraft} onChange={e=>setGoalDraft(e.target.value)} placeholder="Add a goal for the year"/><button type="submit" disabled={!goalDraft.trim()}>ADD</button>
+    </form>}
    </section>
   </div>
   <div className="yr-note"><span>A SNAPSHOT, NOT A SCORECARD</span><p>Progress looks different in every area. Blank days are just days.</p><button onClick={p.goToday}>BACK TO TODAY →</button></div>
