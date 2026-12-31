@@ -6956,3 +6956,8 @@ body,
 .sd-fl{display:flex;flex-direction:column;gap:6px;margin-top:14px;font:500 9px/1 'DM Mono',monospace;letter-spacing:.12em}
 @media(max-width:1000px){.sd-nowg,.sd-rev{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.sd-chh,.sd-list li.sd-ch{grid-template-columns:9px 1fr 30px repeat(4,34px) 22px}.sd-pr{width:26px}}
+.sd-h{gap:12px}.sd-h small{margin-left:auto}
+.sd-plus{margin-left:10px;width:30px;height:30px;display:inline-grid;place-items:center;background:none;border:1px solid rgba(245,239,198,.45);color:var(--cream);cursor:pointer;flex:none;padding:0;transition:transform .15s,background .15s}
+.sd-plus:hover{background:rgba(245,239,198,.12)}
+.sd-plus.on{background:var(--cream);color:#231815;transform:rotate(45deg)}
+.sd-h .sd-plus:only-child,.sd-h h2+.sd-plus{margin-left:auto}
