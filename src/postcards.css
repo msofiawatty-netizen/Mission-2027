@@ -116,3 +116,23 @@ html body .app.pg-discoveries .bc-canvas p.bc-empty{color:#4A2E27}
 
 /* home: caption under the empty film strip */
 .film-caption.film-caption-blank{font-size:19px;font-style:italic;opacity:.65}
+
+/* ---------- workout log: activity on the calendar with the workout underneath ---------- */
+.app.pg-fitness .tg-c{flex-direction:column;flex-wrap:nowrap;gap:3px;width:100%}
+.app.pg-fitness .pc .tg-chip{flex-wrap:wrap;align-content:flex-start;row-gap:0;width:100%!important;min-width:0;text-align:left}
+.app.pg-fitness .pc .tg-chip em{display:block!important;flex:1;min-width:0}
+.app.pg-fitness .pc .tg-chip small{flex-basis:100%;min-width:0;padding-left:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 10px/1.35 'DM Sans',sans-serif;opacity:.85}
+.tg-exl{list-style:none;margin:0;padding:0;width:100%;color:var(--cream)}
+.tg-exl li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed #F5EFC640}
+.tg-exl span{flex:1;min-width:0;overflow-wrap:anywhere}
+.tg-exl button{background:none;border:0;color:inherit;cursor:pointer;padding:4px}
+.tg-f3{width:100%}.tg-f3 label{flex:1;min-width:0}.tg-modal .tg-f3 input{width:100%!important}
+.tg-actions{display:flex;gap:10px;align-items:center}
+.tg-actions .tg-add:disabled{opacity:.45;cursor:default}
+@media(max-width:600px){
+ .app.pg-fitness .pc .tg-chip{gap:2px}
+ .app.pg-fitness .pc .tg-chip::before{width:5px;height:5px}
+ .app.pg-fitness .pc .tg-chip em{font-size:8px!important}
+ .app.pg-fitness .pc .tg-chip small{padding-left:0;font-size:8px}
+}
+.tg-modal .tg-f input[type=date]{width:170px!important}
