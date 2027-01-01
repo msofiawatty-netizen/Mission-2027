@@ -113,3 +113,6 @@ html body .app.pg-discoveries .bc-canvas p.bc-empty{color:#4A2E27}
  .app.pg-board .board-stage-wrap::before,.app.pg-board .board-stage-wrap::after,.app.pg-month .mb-stage::before,.app.pg-month .mb-stage::after{display:none}
  .app.pg-discoveries .bc-canvas::before,.app.pg-discoveries .bc-canvas::after,.app.pg-languages .lg-vault::after{width:52px;height:64px}
 }
+
+/* home: caption under the empty film strip */
+.film-caption.film-caption-blank{font-size:19px;font-style:italic;opacity:.65}
