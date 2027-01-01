@@ -8,7 +8,7 @@ function readLedger(): Ledger {
     const raw = localStorage.getItem(KEY);
     if (raw) { const parsed = JSON.parse(raw) as Ledger; if (parsed.version === 1 && Array.isArray(parsed.events)) return parsed; }
   } catch { /* initialize from the legacy total below */ }
-  const baseline = Math.max(0, Number(localStorage.getItem('mission-total-xp') || 20));
+  const baseline = Math.max(0, Number(localStorage.getItem('mission-total-xp') || 0));
   const ledger: Ledger = { version: 1, baseline, events: [] };
   safeSet(KEY, JSON.stringify(ledger));
   return ledger;

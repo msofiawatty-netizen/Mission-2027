@@ -10,7 +10,7 @@ const KEY='mission-body-v1';
 const pad=(n:number)=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const pretty=(s:string)=>new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
-const SEED=['My first pushup','My first pull-up','Hold a plank for 1 minute','Run 5 km without stopping','Touch my toes'];
+const SEED:string[]=[];
 const load=():Data=>{
  try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.entries)&&Array.isArray(v.quests))return{entries:v.entries.filter((e:any)=>e&&typeof e.date==='string'),quests:v.quests.filter((q:any)=>q&&q.title)}}catch{}
  return{entries:[],quests:SEED.map(title=>({id:crypto.randomUUID(),title}))};

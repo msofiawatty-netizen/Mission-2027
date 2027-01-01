@@ -3,7 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, AUTH_REDIRECT_URL } from './lib/supabase';
 import './AuthGate.css';
 import { exportMissionBackup, restoreMissionBackup } from './backup';
-import { startCloudSync } from './cloudSync';
+import { releaseDevice, startCloudSync } from './cloudSync';
 
 type Mode = 'signin' | 'signup';
 
@@ -19,7 +19,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   const [error, setError] = useState('');
   const [backupMessage, setBackupMessage] = useState('');
   const [backupBusy, setBackupBusy] = useState(false);
-  const [cloudReady, setCloudReady] = useState(false);
+  const [readyFor, setReadyFor] = useState('');
   const [cloudStatus, setCloudStatus] = useState('local');
 
   useEffect(() => {
@@ -52,17 +52,18 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!session?.user?.id) { setCloudReady(true); setCloudStatus('local'); return; }
+    const userId = session?.user?.id;
+    if (!userId) { setReadyFor(''); setCloudStatus('local'); return; }
     let active = true;
     let stop: (() => void) | undefined;
-    setCloudReady(false);
-    startCloudSync(session.user.id, setCloudStatus).then(cleanup => {
+    setReadyFor('');
+    startCloudSync(userId, setCloudStatus).then(cleanup => {
       stop = cleanup;
-      if (active) setCloudReady(true);
+      if (active) setReadyFor(userId);
       else cleanup();
     }).catch(error => {
       console.error('Mission cloud sync could not start', error);
-      if (active) { setCloudStatus('error'); setCloudReady(true); }
+      if (active) { setCloudStatus('error'); setReadyFor(userId); }
     });
     return () => { active = false; stop?.(); };
   }, [session?.user?.id]);
@@ -161,11 +162,14 @@ export default function AuthGate({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     setError('');
+    const userId = session?.user?.id;
     const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) setError(signOutError.message);
+    if (signOutError) { setError(signOutError.message); return; }
+    if (userId) releaseDevice(userId);
+    window.location.reload();
   };
 
-  if (checking || (session && !cloudReady)) {
+  if (checking || (session && readyFor !== session.user.id)) {
     return <div className="mission-auth-loading"><span className="mission-auth-mark">M</span><p>Preparing your Mission…</p></div>;
   }
 
@@ -179,10 +183,10 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           <p className="mission-auth-kicker">ACCOUNT CONNECTED</p>
           <h1>Your account</h1>
           <p className="mission-auth-copy">{session.user.email}</p>
-          <p className="mission-auth-copy" role="status">Cloud data: {cloudStatus === 'synced' ? 'Synced' : cloudStatus === 'syncing' ? 'Syncing…' : cloudStatus === 'offline' ? 'Offline — changes stay on this device until reconnected' : cloudStatus === 'error' ? 'Sync needs attention — your local data is still available' : cloudStatus === 'account-mismatch' ? 'This device is linked to a different Mission account. Export a backup before switching.' : cloudStatus === 'remote-updates' ? 'New changes arrived from another device. Refresh Mission 2027 to load them.' : 'Local only'}</p>
+          <p className="mission-auth-copy" role="status">Cloud data: {cloudStatus === 'synced' ? 'Synced' : cloudStatus === 'syncing' ? 'Syncing…' : cloudStatus === 'offline' ? 'Offline — changes stay on this device until reconnected' : cloudStatus === 'error' ? 'Sync needs attention — your local data is still available' : cloudStatus === 'remote-updates' ? 'New changes arrived from another device. Refresh Mission 2027 to load them.' : 'Local only'}</p>
           <section className="mission-backup-tools" aria-labelledby="mission-backup-title">
             <h2 id="mission-backup-title">Your data</h2>
-            <p>Keep a downloadable copy of your journal, plans, photos and records. Backups are stored on your device after download; account sign-in does not yet sync this data between devices.</p>
+            <p>Keep a downloadable copy of your journal, plans, photos and records. Backups are stored on your device after download; signing in with this email also syncs your data between devices.</p>
             <button className="mission-backup-button" type="button" onClick={downloadBackup}>Download a backup</button>
             <label className="mission-backup-button secondary">Restore from backup<input type="file" accept="application/json,.json" disabled={backupBusy} onChange={e => { void importBackup(e.target.files?.[0]); e.currentTarget.value = ''; }} /></label>
             {backupMessage && <p className="mission-backup-status" role="status">{backupMessage}</p>}
@@ -193,7 +197,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           <h1>{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h1>
           <p className="mission-auth-copy">
             {mode === 'signup'
-              ? 'Create an account to prepare for keeping your Mission in sync across devices.'
+              ? 'Create an account to save your Mission under your email and use it on any device.'
               : 'Sign in to your Mission 2027 account.'}
           </p>
           <button className="mission-auth-google" type="button" onClick={signInWithGoogle} disabled={busy}>
@@ -220,7 +224,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
               {mode === 'signin' ? 'Create an account' : 'Sign in'}
             </button>
           </div>
-          <p className="mission-auth-privacy">Your journal, photos and plans stay on this device until cloud sync is implemented.</p>
+          <p className="mission-auth-privacy">Sign in to save your journal, photos and plans to your own account.</p>
         </>}
       </section>
     </div>}

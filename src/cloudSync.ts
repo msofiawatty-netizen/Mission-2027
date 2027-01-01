@@ -10,6 +10,37 @@ type Entry = { value: string | null; updatedAt: string };
 type Snapshot = { version: 2; updatedAt: string; entries: Record<string, Entry> };
 let suppressTracking = false;
 let installed = false;
+// Data of accounts that are not signed in right now. The prefix keeps it out of sync and backups.
+const STASH_PREFIX = 'stash-mission:';
+
+function missionKeys(): string[] {
+  const keys: string[] = [];
+  for (let i = 0; i < localStorage.length; i += 1) { const key = localStorage.key(i); if (key?.startsWith('mission-')) keys.push(key); }
+  return keys;
+}
+function moveKey(from: string, to: string) {
+  const value = localStorage.getItem(from);
+  if (value === null) return;
+  localStorage.removeItem(from);
+  try { localStorage.setItem(to, value); } catch (error) { localStorage.setItem(from, value); throw error; }
+}
+// Put one account's data aside on this device, so the next person starts with a blank app.
+export function releaseDevice(userId: string) {
+  suppressTracking = true;
+  try { missionKeys().forEach(key => moveKey(key, STASH_PREFIX + userId + ':' + key)); }
+  finally { suppressTracking = false; }
+}
+function claimDevice(userId: string) {
+  const owner = localStorage.getItem(OWNER_KEY);
+  if (owner && owner !== userId) releaseDevice(owner);
+  const prefix = STASH_PREFIX + userId + ':';
+  const stashed: string[] = [];
+  for (let i = 0; i < localStorage.length; i += 1) { const key = localStorage.key(i); if (key?.startsWith(prefix)) stashed.push(key); }
+  if (!stashed.length) return;
+  suppressTracking = true;
+  try { stashed.forEach(key => moveKey(key, key.slice(prefix.length))); }
+  finally { suppressTracking = false; }
+}
 
 function readTimes(): Record<string, string> {
   try { return JSON.parse(localStorage.getItem(TIMES_KEY) || '{}'); } catch { return {}; }
@@ -62,12 +93,14 @@ export function installLocalStorageTracking() {
     window.dispatchEvent(new CustomEvent('mission-local-change'));
   };
   proto.setItem = function(key: string, value: string) {
+    const previous = this.getItem(key);
     originalSet.call(this, key, value);
-    mark(this, key, value);
+    if (previous !== String(value)) mark(this, key, value);
   };
   proto.removeItem = function(key: string) {
+    const existed = this.getItem(key) !== null;
     originalRemove.call(this, key);
-    mark(this, key, null);
+    if (existed) mark(this, key, null);
   };
 }
 async function migrateLocalImages(userId: string) {
@@ -109,9 +142,17 @@ async function migrateLocalImages(userId: string) {
     }
   } finally { suppressTracking = false; }
 }
+function keepRecoveryCopy(userId: string, local: Record<string, Entry>, remote: Record<string, Entry>) {
+  const replaced = Object.fromEntries(Object.entries(local).filter(([key, entry]) => remote[key] && remote[key].value !== entry.value));
+  if (!Object.keys(replaced).length) return;
+  try { localStorage.setItem('recovery-mission:' + userId, JSON.stringify(replaced)); } catch (error) { console.warn('No space for a recovery copy.', error); }
+}
 async function uploadSnapshot(userId: string) {
   const now = new Date().toISOString();
   const entries = collectEntries();
+  // Signing out empties this device; never upload that emptiness over the account.
+  if (localStorage.getItem(OWNER_KEY) && localStorage.getItem(OWNER_KEY) !== userId) return;
+  if (!Object.keys(entries).length) return;
   const times = readTimes();
   let changedTimes = false;
   Object.keys(entries).forEach(key => {
@@ -146,11 +187,12 @@ async function downloadSnapshot(path: string): Promise<Snapshot> {
   if (parsed.version !== 2 || !parsed.entries || typeof parsed.entries !== 'object') throw new Error('The cloud backup has an unsupported format.');
   return parsed as Snapshot;
 }
-function mergeEntries(local: Record<string, Entry>, remote: Record<string, Entry>) {
+function mergeEntries(local: Record<string, Entry>, remote: Record<string, Entry>, firstLink: boolean) {
   const merged: Record<string, Entry> = { ...remote };
   Object.entries(local).forEach(([key, entry]) => {
     const cloud = remote[key];
-    if (!cloud || (entry.updatedAt && entry.updatedAt > cloud.updatedAt)) merged[key] = entry;
+    // A device that has never synced this account must not overwrite what the account already holds.
+    if (!cloud || (!firstLink && entry.updatedAt && entry.updatedAt > cloud.updatedAt)) merged[key] = entry;
   });
   return merged;
 }
@@ -173,7 +215,9 @@ export async function startCloudSync(userId: string, onStatus: (status: string) 
       if (row?.payload?.snapshotPath) {
         const local = collectEntries();
         const remote = await downloadSnapshot(row.payload.snapshotPath);
-        const merged = mergeEntries(local, remote.entries);
+        const firstLink = localStorage.getItem(OWNER_KEY) !== userId;
+        if (firstLink) keepRecoveryCopy(userId, local, remote.entries);
+        const merged = mergeEntries(local, remote.entries, firstLink);
         remoteChangedLocal = Object.entries(merged).some(([key, entry]) => JSON.stringify(entry) !== JSON.stringify(local[key]));
         if (remoteChangedLocal) applyEntries(merged);
       }
@@ -185,14 +229,16 @@ export async function startCloudSync(userId: string, onStatus: (status: string) 
   };
   try {
     status('syncing');
-    const existingOwner = localStorage.getItem(OWNER_KEY);
-    if (existingOwner && existingOwner !== userId) { status('account-mismatch'); return () => { stopped = true; }; }
+    claimDevice(userId);
     await migrateLocalImages(userId);
     const { data: row, error } = await supabase.from('user_app_state').select('payload,updated_at').eq('user_id', userId).eq('state_key', STATE_KEY).maybeSingle();
     if (error) throw error;
     if (row?.payload?.snapshotPath) {
       const remote = await downloadSnapshot(row.payload.snapshotPath);
-      const merged = mergeEntries(collectEntries(), remote.entries);
+      const local = collectEntries();
+      const firstLink = localStorage.getItem(OWNER_KEY) !== userId;
+      if (firstLink) keepRecoveryCopy(userId, local, remote.entries);
+      const merged = mergeEntries(local, remote.entries, firstLink);
       applyEntries(merged);
       await uploadSnapshot(userId);
     } else {

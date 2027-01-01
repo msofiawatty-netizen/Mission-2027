@@ -33,8 +33,8 @@ const cycleStart=(date:string)=>{const d=new Date(date+'T00:00:00');if(d.getDate
 const shortDate=(d:Date,year=false)=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short',...(year?{year:'numeric'}:{})});
 const cycleLabel=(key:string)=>{const s=new Date(key+'T00:00:00');const e=new Date(s.getFullYear(),s.getMonth()+1,25);return shortDate(s)+' – '+shortDate(e,true)};
 const read=<T,>(key:string,fallback:T):T=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
-const readAllow=():Allow=>{const a=read<Partial<Allow>>(ALLOW,{});return {def:Number(a.def)>=0&&a.def!==undefined?Number(a.def):3000,by:a.by||{}}};
-const activityCategories=['Study','German practice','Personal project','Skill practice','Reading','Movement','Rest','Meals','Sleep','Other'];
+const readAllow=():Allow=>{const a=read<Partial<Allow>>(ALLOW,{});return {def:Number(a.def)>=0&&a.def!==undefined?Number(a.def):0,by:a.by||{}}};
+const activityCategories=['Study','Language practice','Personal project','Skill practice','Reading','Movement','Rest','Meals','Sleep','Other'];
 const platforms=['Instagram','YouTube','Pinterest','Other'];
 const expenseChips=['Food','Travel','Books','Snacks','Fun','Other'];
 const noXp=['Rest','Meals','Sleep','Other'];
