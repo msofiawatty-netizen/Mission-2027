@@ -71,19 +71,6 @@
 .app.pg-skills .sbk-newpage svg{color:var(--pc-red);stroke:var(--pc-red)}
 .app.pg-skills .sbk-newpage::after{content:'';position:absolute;left:28px;bottom:16px;width:230px;height:121px;background:var(--pc-mark-red) center/contain no-repeat;opacity:.35;rotate:-8deg;pointer-events:none}
 
-/* ---------- Nerd Alert: index cards and library tickets ---------- */
-.app.pg-study .sd-stats>div{background:var(--pc-grain),var(--pc-paper);color:var(--pc-ink);border-radius:4px;border-width:5px 0 0;box-shadow:0 10px 20px #0007;
- -webkit-mask:radial-gradient(circle at 0 62%,#0000 8px,#000 8.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 62%,#0000 8px,#000 8.5px) right/51% 100% no-repeat;mask:radial-gradient(circle at 0 62%,#0000 8px,#000 8.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 62%,#0000 8px,#000 8.5px) right/51% 100% no-repeat}
-.app.pg-study .sd-stats>div :is(small,b,em,span){color:var(--pc-ink)}
-.app.pg-study .sd-grid>.sd-p{position:relative;color:var(--pc-ink);border:0;border-radius:4px;box-shadow:0 16px 30px #0007,6px 7px 0 #A5BCD6;
- background:linear-gradient(transparent 50px,#b9555377 50px 51px,transparent 51px),repeating-linear-gradient(transparent 0 27px,#6F8FB530 27px 28px),var(--pc-grain),#F7F1CE}
-.app.pg-study .sd-grid>.sd-p:nth-child(even){box-shadow:0 16px 30px #0007,6px 7px 0 #8C4A5E}
-.app.pg-study .sd-grid>.sd-p::before{content:'';position:absolute;top:-10px;left:50%;width:84px;height:21px;translate:-50% 0;rotate:-2deg;background:#E3B04Bcc}
-.app.pg-study .sd-grid>.sd-p :is(h2,h3,p,small,b,em,span,li,td,th,label,div){color:var(--pc-ink)}
-.app.pg-study .sd-grid>.sd-p .sd-plus{color:var(--pc-paper);background:var(--pc-red);border-color:var(--pc-red);border-radius:50%}
-.app.pg-study .sd-grid>.sd-p :is(input,select,textarea){background:#fffbe6;color:var(--pc-ink);border:1px solid #23181544}
-.app.pg-study .sd-days .col{background:#4A2E271f}
-
 /* ---------- Get Stronger: the two cards become training tickets ---------- */
 .app.pg-fitness .bd-p{position:relative;border:0;border-radius:10px;color:var(--pc-ink);box-shadow:0 16px 30px #0008;
  background:var(--pc-mark-red) right -20px bottom -6px/190px no-repeat,var(--pc-grain),linear-gradient(160deg,#F5EFC6,#E8DCA6)}
