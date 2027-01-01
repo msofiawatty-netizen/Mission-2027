@@ -136,3 +136,7 @@ html body .app.pg-discoveries .bc-canvas p.bc-empty{color:#4A2E27}
  .app.pg-fitness .pc .tg-chip small{padding-left:0;font-size:8px}
 }
 .tg-modal .tg-f input[type=date]{width:170px!important}
+.tg-past{display:flex;flex-wrap:wrap;gap:7px;width:100%}
+.tg-past button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:transparent;color:var(--cream);border:1px solid #F5EFC655;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer;text-align:left}
+.tg-past button small{font-size:10px;opacity:.75}
+.tg-past button.on{background:#F5EFC6;color:#231815}

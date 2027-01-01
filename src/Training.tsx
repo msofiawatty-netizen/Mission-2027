@@ -58,6 +58,8 @@ export default function Training(){
   setXn('');setXs('');setXr('');setXm('')};
  const delEx=(logId:string,exId:string)=>setD(v=>({...v,logs:v.logs.map(l=>l.id===logId?{...l,ex:(l.ex||[]).filter(x=>x.id!==exId)}:l)}));
  const W=work?d.acts.find(a=>a.id===work)||null:null,WL=W?has(wd,W.id)[0]:undefined;
+ // Workouts logged before under this activity, each with its latest numbers.
+ const past=W?[...new Map([...d.logs].filter(l=>l.act===W.id).sort((a,b)=>a.date.localeCompare(b.date)).flatMap(l=>l.ex||[]).map(x=>[x.name.toLowerCase(),x])).values()]:[];
  const upd=(id:string,pt:Partial<Log>)=>setD(v=>({...v,logs:v.logs.map(l=>l.id===id?{...l,...pt}:l)}));
  const del=(id:string)=>{setD(v=>({...v,logs:v.logs.filter(l=>l.id!==id)}));setEdit(null)};
  const step=(dv:number)=>{const n=m+dv;if(n<0){setM(11);setY(v=>v-1)}else if(n>11){setM(0);setY(v=>v+1)}else setM(n)};
@@ -86,6 +88,7 @@ export default function Training(){
   {W&&<div className="sb-back" onClick={()=>setWork('')}><article className="sb-modal tg-modal" style={{'--c':W.color} as React.CSSProperties} onClick={e=>e.stopPropagation()}><button className="sb-x" onClick={()=>setWork('')} aria-label="Close"><X size={16}/></button><span className="sbk-kick">LOG A WORKOUT</span><h3>{W.name}</h3>
    <div className="tg-f"><label>DATE<input type="date" min="2027-01-01" max={today()} value={wd} onChange={e=>setWd(e.target.value)}/></label></div>
    {!!WL?.ex?.length&&<ul className="tg-exl">{WL.ex.map(x=><li key={x.id}><span>{x.name}</span><b>{amount(x)}</b><button onClick={()=>delEx(WL.id,x.id)} aria-label={'Delete '+x.name}><Trash2 size={13}/></button></li>)}</ul>}
+   {!!past.length&&<div className="tg-past">{past.map(x=><button key={x.id} className={xn.trim().toLowerCase()===x.name.toLowerCase()?'on':''} onClick={()=>{setXn(x.name);setXs('');setXr('');setXm('')}}><b>{x.name}</b>{amount(x)&&<small>last: {amount(x)}</small>}</button>)}</div>}
    <input autoFocus value={xn} onChange={e=>setXn(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addWork()} placeholder="Workout, e.g. Squats" aria-label="Workout name" maxLength={40}/>
    <div className="tg-f tg-f3">{([['SETS',xs,setXs],['REPS',xr,setXr],['MINUTES',xm,setXm]] as const).map(([label,value,set])=><label key={label}>{label}<input type="number" min="0" inputMode="numeric" placeholder="—" value={value} onChange={e=>set(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addWork()}/></label>)}</div>
    <div className="tg-actions"><button className="tg-add" onClick={addWork} disabled={!xn.trim()}>ADD</button><button className="tg-more" onClick={()=>setWork('')}>DONE</button></div></article></div>}
