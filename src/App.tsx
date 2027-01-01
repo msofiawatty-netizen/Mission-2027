@@ -14,7 +14,7 @@ import { LEVELS, levelFor } from './levels';
 import { PageArt } from './decor';
 import { safeSet } from './store';
 import { awardXp, readTotalXp } from './xp';
-import MissionImage from './MissionImage';
+import MissionImage, { MissionPhoto } from './MissionImage';
 import { storeMissionImage } from './media';
 import { localDateKey } from './date';
 import Reflect, { type ReflectValue } from './Reflect';
@@ -250,7 +250,7 @@ function MissionApp(){
       <div className="vision-board-viewport">
        <div className={`canvas vision-canvas pattern-${boardPattern}`} ref={canvas} style={{backgroundColor:boardColor,transform:`scale(${boardZoom/100})`}} onDragOver={e=>{if(boardEditing)e.preventDefault()}} onDrop={e=>{if(boardEditing){e.preventDefault();addBoardImage(e.dataTransfer.files?.[0])}}} onPointerMove={e=>boardEditing&&moveDrag(e)} onPointerUp={()=>{setDrag(null);setResize(null)}} onPointerCancel={()=>{setDrag(null);setResize(null)}} onClick={e=>{if(!boardEditing&&e.target===e.currentTarget)setSelectedId(null)}}>
         {items.map(it=><div key={it.id} className={`piece ${it.kind} ${it.kind==='photo'?'photo-style-'+(it.photoStyle||'plain'):''} ${boardEditing&&selectedId===it.id?'selected':''} ${it.kind==='decor'?'board-decoration':''}`} style={{left:`${it.x}%`,top:`${it.y}%`,width:`${it.w}%`,height:`${it.h}%`,background:it.kind==='photo'?'#F5EFC6':it.color,transform:`rotate(${it.rotation}deg)`,zIndex:drag?.id===it.id||resize?.id===it.id?100:2}} onPointerDown={e=>{if(!boardEditing)return;startDrag(e,it.id)}} onClick={e=>{if(!boardEditing&&it.kind==='photo'){e.stopPropagation();setAspirationId(it.id)}}}>
-         {it.kind==='photo'?<>{it.photoStyle==='taped'&&<div className="tape"/>}<div className="photo" style={{background:it.image?`center/cover url("${it.image}")`:it.color}}/>{it.photoStyle==='polaroid'&&it.title&&<div className="caption">{it.title}</div>}</>:it.kind==='note'?<><div className="tape"/>{it.title&&<div className="note-text">{it.title}</div>}</>:it.kind==='year'?<div className="year-text">2027</div>:it.kind==='decor'?<div className="decoration-glyph"><StickerArt name={it.decoration||'star'}/></div>:it.title&&<div className="quote-text">{it.title}</div>}
+         {it.kind==='photo'?<>{it.photoStyle==='taped'&&<div className="tape"/>}<MissionPhoto image={it.image} color={it.color}/>{it.photoStyle==='polaroid'&&it.title&&<div className="caption">{it.title}</div>}</>:it.kind==='note'?<><div className="tape"/>{it.title&&<div className="note-text">{it.title}</div>}</>:it.kind==='year'?<div className="year-text">2027</div>:it.kind==='decor'?<div className="decoration-glyph"><StickerArt name={it.decoration||'star'}/></div>:it.title&&<div className="quote-text">{it.title}</div>}
          {boardEditing&&<><button className="resize-handle" aria-label={`Resize ${it.title||it.kind}`} onPointerDown={e=>startResize(e,it)} onClick={e=>e.stopPropagation()}/><button className="board-item-delete" aria-label="Delete element" title="Delete element" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();deleteBoardItem(it.id)}}><Trash2 size={12}/></button></>}
         </div>)}
        </div>

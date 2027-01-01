@@ -218,7 +218,7 @@ export async function startCloudSync(userId: string, onStatus: (status: string) 
         const firstLink = localStorage.getItem(OWNER_KEY) !== userId;
         if (firstLink) keepRecoveryCopy(userId, local, remote.entries);
         const merged = mergeEntries(local, remote.entries, firstLink);
-        remoteChangedLocal = Object.entries(merged).some(([key, entry]) => JSON.stringify(entry) !== JSON.stringify(local[key]));
+        remoteChangedLocal = Object.entries(merged).some(([key, entry]) => entry.value !== (local[key]?.value ?? null));
         if (remoteChangedLocal) applyEntries(merged);
       }
       await uploadSnapshot(userId);
@@ -259,7 +259,18 @@ export async function startCloudSync(userId: string, onStatus: (status: string) 
   window.addEventListener('mission-local-change', changed);
   window.addEventListener('online', online);
   window.addEventListener('offline', offline);
+  // Fetch the other device's changes when this one is opened again.
+  let picking = false;
+  const pick = (event: Event) => { picking = (event.target as HTMLInputElement | null)?.type === 'file'; };
+  const picked = () => { window.setTimeout(() => { picking = false; }, 10000); };
+  const visible = () => { if (document.visibilityState === 'visible' && !picking) void sync(); };
+  document.addEventListener('click', pick, true);
+  document.addEventListener('change', picked, true);
+  document.addEventListener('visibilitychange', visible);
   return () => {
+    document.removeEventListener('click', pick, true);
+    document.removeEventListener('change', picked, true);
+    document.removeEventListener('visibilitychange', visible);
     stopped = true;
     if (timer) window.clearTimeout(timer);
     window.removeEventListener('mission-local-change', changed);
