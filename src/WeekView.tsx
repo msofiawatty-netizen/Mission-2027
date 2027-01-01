@@ -1,3 +1,4 @@
+import { hideOutsideYear, inYear } from './date';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pencil, Plus, X } from 'lucide-react';
 import WaxSeal from './WaxSeal';
@@ -120,7 +121,7 @@ export default function WeekView(p: Props) {
   const total = boss.steps.length;
   const left = boss.steps.filter(s => !s.done).length;
   const defeated = total > 0 && left === 0;
-  const range = `${p.weekStart.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} — ${p.weekDays[6].toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  const range = `${new Date(Math.max(p.weekStart.getTime(), new Date(2027, 0, 1).getTime())).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} — ${new Date(Math.min(p.weekDays[6].getTime(), new Date(2027, 11, 31).getTime())).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`;
   const prompt = prompts[p.weekNumber % prompts.length];
   const isSunday = new Date().getDay() === 0;
   const sel = perDay.find(x => x.k === selected) || perDay[0];
@@ -137,10 +138,10 @@ export default function WeekView(p: Props) {
           <h1><span>Week</span> <em>{p.weekNumber}</em></h1>
           <p>{range}</p>
         </div>
-        {showed >= 7 ? <div className="wk-burst wk-burst-seal"><WaxSeal kind="seven" gold size={104} tilt={-8} label="All seven days showed up" /></div> : <div className="wk-burst" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 4l9 14 15-8 4 17 17 2-5 16 15 9-12 12 8 15-17 4 0 17-16-5-9 14-9-14-16 5 0-17-17-4 8-15L8 58l15-9-5-16 17-2 4-17 15 8z" /></svg><b>No.</b><strong>{p.weekNumber}</strong></div>}
+        {showed > 0 && showed >= perDay.filter(x => inYear(x.k)).length && showed >= 7 ? <div className="wk-burst wk-burst-seal"><WaxSeal kind="seven" gold size={104} tilt={-8} label="All seven days showed up" /></div> : <div className="wk-burst" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 4l9 14 15-8 4 17 17 2-5 16 15 9-12 12 8 15-17 4 0 17-16-5-9 14-9-14-16 5 0-17-17-4 8-15L8 58l15-9-5-16 17-2 4-17 15 8z" /></svg><b>No.</b><strong>{p.weekNumber}</strong></div>}
         <dl className="wk-stats">
           <div><dt>XP this week</dt><dd>{weekXp}</dd></div>
-          <div><dt>Days showed up</dt><dd>{showed}<small>/7</small></dd></div>
+          <div><dt>Days showed up</dt><dd>{showed}<small>/{perDay.filter(x => inYear(x.k)).length}</small></dd></div>
           <div><dt>Boss HP</dt><dd>{total ? `${left}/${total}` : '—'}</dd></div>
         </dl>
       </header>
@@ -153,7 +154,7 @@ export default function WeekView(p: Props) {
             <form className="wk-summon" onSubmit={e => { e.preventDefault(); if (bossDraft.trim()) { setBoss({ ...boss, name: bossDraft.trim() }); setBossDraft(''); } }}>
               <h2>Who is the boss this week?</h2>
               <p>One goal that would make this week a win. Name it, then break it into attacks.</p>
-              <div><input value={bossDraft} onChange={e => setBossDraft(e.target.value)} placeholder="e.g. Finish Physics mock test" maxLength={60} /><button type="submit">SUMMON</button></div>
+              <div><input value={bossDraft} onChange={e => setBossDraft(e.target.value)} placeholder="e.g. Finish one big task" maxLength={60} /><button type="submit">SUMMON</button></div>
             </form>
           ) : (
             <>
@@ -189,7 +190,7 @@ export default function WeekView(p: Props) {
         <div className="wk-section-head"><span className="wk-eyebrow">SEVEN LITTLE CHAPTERS</span><span className="wk-hint">Stamp = you showed up. Blank is fine.</span></div>
         <div className="wk-days">
           {perDay.map((x, i) => (
-            <button key={x.k} className={`wk-day ${x.k === todayKey ? 'is-today' : ''} ${x.k === selected ? 'is-sel' : ''} ${x.k > todayKey ? 'is-future' : ''}`} onClick={() => setSelected(x.k)} style={{ '--tilt': `${[-1.6, 1.2, -.8, 1.8, -1.2, .9, -1.8][i]}deg` } as React.CSSProperties}>
+            <button key={x.k} className={`wk-day ${x.k === todayKey ? 'is-today' : ''} ${x.k === selected ? 'is-sel' : ''} ${x.k > todayKey ? 'is-future' : ''}`} onClick={() => setSelected(x.k)} style={{ ...hideOutsideYear(x.k), '--tilt': `${[-1.6, 1.2, -.8, 1.8, -1.2, .9, -1.8][i]}deg` } as React.CSSProperties}>
               <span className="wk-day-name">{x.d.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
               <b>{x.d.getDate()}</b>
               <span className="wk-day-dots">{x.cats.slice(0, 4).map(c => <i key={c} style={{ background: catColor[c] || '#b9aaa0' }} title={c} />)}</span>
@@ -235,7 +236,7 @@ export default function WeekView(p: Props) {
           {editing && (
             <form className="wk-date-form" onSubmit={e => { e.preventDefault(); if (editing.title.trim() && editing.date) { p.onSaveEvent({ ...editing, title: editing.title.trim() }); setEditing(null); } }}>
               <label>EVENT NAME<input value={editing.title} onChange={e => setEditing({ ...editing, title: e.target.value })} placeholder="e.g. Board exam" autoFocus /></label>
-              <label>DATE<input type="date" value={editing.date} onChange={e => setEditing({ ...editing, date: e.target.value })} /></label>
+              <label>DATE<input type="date" min="2027-01-01" max="2027-12-31" value={editing.date} onChange={e => setEditing({ ...editing, date: e.target.value })} /></label>
               <div><button type="submit">SAVE</button><button type="button" onClick={() => setEditing(null)}>CANCEL</button>{p.importantEvents.some(x => x.id === editing.id) && <button type="button" className="danger" onClick={() => { p.onDeleteEvent(editing.id); setEditing(null); }}>DELETE</button>}</div>
             </form>
           )}

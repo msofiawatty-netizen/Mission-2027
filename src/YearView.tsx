@@ -67,7 +67,7 @@ export default function YearView(p:Props) {
     <p className="wk-dates-sync">Shared with Important Dates on Today and the Week view.</p>
     {editing&&<form className="wk-date-form" onSubmit={e=>{e.preventDefault();if(editing.title.trim()&&editing.date){p.onSaveEvent({...editing,title:editing.title.trim()});setEditing(null);}}}>
      <label>EVENT NAME<input value={editing.title} onChange={e=>setEditing({...editing,title:e.target.value})} placeholder="Add an important date" autoFocus/></label>
-     <label>DATE<input type="date" value={editing.date} onChange={e=>setEditing({...editing,date:e.target.value})}/></label>
+     <label>DATE<input type="date" min="2027-01-01" max="2027-12-31" value={editing.date} onChange={e=>setEditing({...editing,date:e.target.value})}/></label>
      <div><button type="submit">SAVE</button><button type="button" onClick={()=>setEditing(null)}>CANCEL</button>{p.importantEvents.some(x=>x.id===editing.id)&&<button type="button" className="danger" onClick={()=>{p.onDeleteEvent(editing.id);setEditing(null);}}>DELETE</button>}</div>
     </form>}
     {upcoming.length?<ul className="wk-date-list">{upcoming.map(e=>{const d=new Date(e.date+'T00:00:00');return <li key={e.id}><button className="wk-date-row" onClick={()=>openEditor(e)} aria-label={`Edit ${e.title}`}><span className="wk-date-tile"><small>{d.toLocaleDateString('en-IN',{month:'short'}).toUpperCase()}</small><b>{d.getDate()}</b></span><span className="wk-date-body"><b>{e.title}</b><em>{d.toLocaleDateString('en-IN',{weekday:'long',year:'numeric'})}</em></span><i>{p.eventCountdown(e.date).replace(/^1 days/i,'1 day')}</i></button></li>;})}</ul>:!editing&&<p className="wk-dates-empty">Nothing coming up yet. Add a date when one matters.</p>}

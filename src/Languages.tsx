@@ -1,3 +1,4 @@
+import { inYear } from './date';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ClipboardPaste, Plus, Trash2, X } from 'lucide-react';
 import { safeSet } from './store';
@@ -63,7 +64,7 @@ export default function Languages(){
     <div className="lg-top">
      <div className="sbk-info"><span className="sbk-kick">SINCE {pretty(L.since).toUpperCase()}</span><h2>{L.name}</h2><i className="sbk-bar"/><p>{L.words.length} words · {known} known · {Object.keys(L.days).length} {Object.keys(L.days).length===1?'day':'days'} showed up</p><div className="lg-cefr" role="group" aria-label="CEFR level"><span>LEVEL</span>{[...CEFR].reverse().map(([c,n])=><button key={c} title={n} className={L.cefr===c?'on':''} aria-pressed={L.cefr===c} onClick={()=>setCefr(c)}>{c}</button>)}</div></div>
      <div className="lg-side">
-      <div className="lg-days" aria-label="Last 5 weeks">{strip.map(d=><i key={d} title={d+(L.days[d]?` · ${L.days[d]} min`:'')} className={L.days[d]?'on':''}/>)}</div>
+      <div className="lg-days" aria-label="Recent days">{strip.filter(inYear).map(d=><i key={d} title={d+(L.days[d]?` · ${L.days[d]} min`:'')} className={L.days[d]?'on':''}/>)}</div>
       <div className="lg-log"><input type="number" min="1" max="600" value={mins} onChange={e=>setMins(e.target.value)} aria-label="Minutes practised"/><span>min</span><button onClick={()=>logDay(Number(mins))}><Check size={14}/> I PRACTISED TODAY</button></div>
       <button className="lg-five" onClick={startDeck} disabled={!L.words.length}>DAILY FIVE</button>
      </div>
