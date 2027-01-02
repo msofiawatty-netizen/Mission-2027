@@ -225,3 +225,12 @@ html body .app.pg-discoveries .bc-canvas p.bc-empty{color:#4A2E27}
 .app.pg-wellbeing .dw-card .med-add button{display:flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;background:#4D0E12;color:#F5EFC6;border:0;border-radius:8px;cursor:pointer}
 .app.pg-wellbeing .dw-card .med-add button svg{color:#F5EFC6}
 .app.pg-wellbeing .dw-card .med-add button:disabled{opacity:.45}
+.med-tick b u{display:block;text-decoration:none;font:500 11px 'DM Mono',monospace;opacity:.75;margin-top:2px}
+.med-none{margin:6px 0;font-size:12px;width:100%}
+.med-add select[aria-label="How often"]{flex:1 1 100%}
+.med-days{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+.app.pg-wellbeing .dw-card .med-add .med-days button{flex:1 1 0;min-width:0;justify-content:center;padding:0;background:#FBF7DD;color:#231815;border:1px solid #23181555}
+.app.pg-wellbeing .dw-card .med-add .med-days button[aria-pressed=true]{background:#4D0E12;color:#F5EFC6}
+.med-until{display:flex;align-items:center;gap:8px;width:100%;font-size:13px}
+.med-rest>button{background:none;border:0;padding:6px 0;text-decoration:underline;cursor:pointer;color:#231815;font-size:12px}
+.med-rest .med-row>span{flex:1;align-self:center;font-size:13px}
