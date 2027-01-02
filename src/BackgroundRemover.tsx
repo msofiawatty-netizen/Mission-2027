@@ -59,7 +59,7 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
         model: 'isnet_fp16',
         publicPath: 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/',
         debug: true,
-        output: { format: 'image/png', type: 'foreground' },
+        output: { format: 'image/png' },
         progress: (key: string, current: number, total: number) => {
           const percent = total > 0 ? Math.round(current / total * 100) : 0;
           setStatus(`Loading AI model: ${percent}%`);
