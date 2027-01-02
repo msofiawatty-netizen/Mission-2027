@@ -81,8 +81,9 @@ export default function BackgroundRemover() {
     canvas.setPointerCapture(e.pointerId);
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = brushSize * canvas.width / canvas.getBoundingClientRect().width;
     ctx.globalCompositeOperation = mode === 'erase' ? 'destination-out' : 'source-over';
-    if (mode === 'restore' && originalRef.current) ctx.drawImage(originalRef.current, p.x - ctx.lineWidth / 2, p.y - ctx.lineWidth / 2, ctx.lineWidth, ctx.lineWidth);
-    else { ctx.beginPath(); ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+    if (mode === 'restore' && originalRef.current) { ctx.clip(); ctx.drawImage(originalRef.current, 0, 0, canvas.width, canvas.height); }
+    else ctx.fill();
     ctx.restore(); setEdited(true);
   };
   const move = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -96,7 +97,8 @@ export default function BackgroundRemover() {
       ctx.lineTo(p.x, p.y); ctx.stroke();
     } else if (originalRef.current) {
       ctx.globalCompositeOperation = 'source-over';
-      ctx.drawImage(originalRef.current, p.x - ctx.lineWidth / 2, p.y - ctx.lineWidth / 2, ctx.lineWidth, ctx.lineWidth);
+      ctx.beginPath(); ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(originalRef.current, 0, 0, canvas.width, canvas.height);
     }
     ctx.restore();
   };
