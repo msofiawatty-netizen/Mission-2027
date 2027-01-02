@@ -205,3 +205,23 @@ html body .app.pg-discoveries .bc-canvas p.bc-empty{color:#4A2E27}
 .app.pg-journal .eb-zoom .journal-canvas{margin:auto;width:var(--z,100%);height:var(--z,100%)!important;min-height:0!important;max-height:none!important}
 .app.pg-journal .journal-canvas.zoomed:not(.drawing-mode){touch-action:pan-x pan-y}
 .app.pg-board .eb-stage,.app.pg-journal .eb-stage{width:100%;box-sizing:border-box}
+/* daily medicine checklist */
+.app.pg-wellbeing .dw-card .med{margin:12px 0;padding:12px;border:1px solid #23181533;border-radius:10px;background:#FBF7DD99}
+.med-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font:600 14px 'DM Sans',sans-serif}
+.med-head small{margin-left:auto}
+.med-row{display:flex;gap:6px;margin-bottom:6px}
+.app.pg-wellbeing .dw-card .med-tick{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;text-align:left;background:#fff8;border:1px solid #23181533;border-radius:8px;color:#231815;cursor:pointer}
+.med-tick i{flex:0 0 22px;height:22px;display:grid;place-items:center;border:2px solid #4D0E12;border-radius:6px}
+.med-row.on .med-tick i{background:#4D0E12;color:#F5EFC6}
+.app.pg-wellbeing .dw-card .med-tick i svg{color:#F5EFC6}
+.med-tick b{flex:1;overflow-wrap:anywhere;font:600 14px 'DM Sans',sans-serif}
+.med-row.on .med-tick b{text-decoration:line-through;opacity:.65}
+.med-tick em{font:500 11px 'DM Mono',monospace}
+.med-tick:disabled{opacity:.5;cursor:default}
+.app.pg-wellbeing .dw-card .med-x{flex:0 0 34px;display:grid;place-items:center;background:none;border:0;color:#231815;cursor:pointer;opacity:.6}
+.med-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.med-add input{flex:1 1 140px;min-width:0}
+.med-add :is(input,select){min-height:40px;padding:6px 10px;background:#FBF7DD;color:#231815;border:1px solid #23181555;border-radius:8px;font:14px 'DM Sans',sans-serif}
+.app.pg-wellbeing .dw-card .med-add button{display:flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;background:#4D0E12;color:#F5EFC6;border:0;border-radius:8px;cursor:pointer}
+.app.pg-wellbeing .dw-card .med-add button svg{color:#F5EFC6}
+.app.pg-wellbeing .dw-card .med-add button:disabled{opacity:.45}
