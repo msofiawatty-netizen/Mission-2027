@@ -123,7 +123,12 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
     }, 'image/png');
   };
 
-  const applyToEditor = () => {\n    const canvas = canvasRef.current; if (!canvas || !onApply) return;\n    canvas.toBlob(blob => { if (!blob) return; const name = (file?.name.replace(/\\.[^.]+$/, '') || 'mission-cutout') + '-no-background.png'; onApply(new File([blob], name, { type: 'image/png' })); }, 'image/png');\n  };\n\n  return <main className={`bg-remover-page${compact ? ' bg-remover-compact' : ''}`}>
+  const applyToEditor = () => {
+    const canvas = canvasRef.current; if (!canvas || !onApply) return;
+    canvas.toBlob(blob => { if (!blob) return; const name = (file?.name.replace(/\.[^.]+$/, '') || 'mission-cutout') + '-no-background.png'; onApply(new File([blob], name, { type: 'image/png' })); }, 'image/png');
+  };
+
+  return <main className={`bg-remover-page${compact ? ' bg-remover-compact' : ''}`}>
     <div className="bg-remover-heading"><div><p className="eyebrow">MISSION 2027 · CREATIVE TOOLS</p><h1>Background Remover</h1><p className="bg-remover-intro">Keep the subject. Lose the background.</p></div><span className="bg-remover-mark"><Scissors size={25}/></span></div>
     {!file ? <button className="bg-upload-zone" onClick={() => inputRef.current?.click()} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); chooseFile(e.dataTransfer.files[0]); }}>
       <span className="bg-upload-icon"><ImagePlus size={25}/></span><strong>Drop an image here</strong><span>or browse your device</span><small>PNG, JPG or WEBP · Up to 20 MB</small><span className="bg-upload-button"><Upload size={15}/> Choose image</span>
