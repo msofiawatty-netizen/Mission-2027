@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { removeBackground } from '@imgly/background-removal';
 import { ImagePlus, Download, RotateCcw, Scissors, Upload, Eraser, Undo2, Paintbrush } from 'lucide-react';
 import './BackgroundRemover.css';
 
-type BackgroundRemovalModule = { default?: (image: File, options?: Record<string, unknown>) => Promise<Blob>; removeBackground?: (image: File, options?: Record<string, unknown>) => Promise<Blob> };
 type Mode = 'erase' | 'restore';
 
 export default function BackgroundRemover({ onApply, compact = false }: { onApply?: (file: File) => void; compact?: boolean }) {
@@ -52,11 +52,7 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
     if (!file || busy) return;
     setBusy(true); setError('');
     try {
-      setStatus('Loading the background-removal model…');
-      const moduleUrl = 'https://esm.sh/@imgly/background-removal@1.7.0?bundle';
-      const module = await import(/* @vite-ignore */ moduleUrl) as BackgroundRemovalModule;
-      const removeBackground = module.removeBackground ?? module.default;
-      if (typeof removeBackground !== 'function') throw new Error('The background-removal engine did not load correctly. Please refresh and try again.');
+      setStatus('Loading the bundled background-removal engine…');
       setStatus('Loading the AI model (first use can take a few minutes)…');
       const blob = await removeBackground(file, {
         device: 'cpu',
