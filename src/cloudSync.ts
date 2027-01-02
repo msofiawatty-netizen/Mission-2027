@@ -2,7 +2,8 @@ import { supabase } from './lib/supabase';
 import { uploadExistingImageData } from './media';
 
 const BUCKET = 'mission-media';
-const STATE_KEY = 'browser-snapshot-v1';
+// v2: accounts started again at zero on 2 Jan 2027. The v1 snapshot is left untouched in the cloud and is no longer read.
+const STATE_KEY = 'browser-snapshot-v2';
 const TIMES_KEY = 'mission-cloud-key-times';
 const OWNER_KEY = 'mission-cloud-owner';
 const META_PREFIX = 'mission-cloud-';
@@ -160,7 +161,7 @@ async function uploadSnapshot(userId: string) {
   });
   if (changedTimes) { suppressTracking = true; try { localStorage.setItem(TIMES_KEY, JSON.stringify(times)); } finally { suppressTracking = false; } }
   const snapshot: Snapshot = { version: 2, updatedAt: now, entries };
-  const path = userId + '/snapshots/mission-2027.json';
+  const path = userId + '/snapshots/mission-2027-v2.json';
   const body = new Blob([JSON.stringify(snapshot)], { type: 'application/json' });
   const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, body, { upsert: true, contentType: 'application/json', cacheControl: '0' });
   if (uploadError) throw uploadError;
