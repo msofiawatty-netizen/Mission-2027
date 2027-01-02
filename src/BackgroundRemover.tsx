@@ -10,6 +10,7 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const originalRef = useRef<HTMLImageElement | null>(null);
   const drawingRef = useRef(false);
+  const lastPointRef = useRef<{ x: number; y: number } | null>(null);
   const previousRef = useRef<ImageData[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [sourceUrl, setSourceUrl] = useState('');
@@ -73,9 +74,6 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
       };
       img.onerror = () => { URL.revokeObjectURL(url); setError('Could not open the cutout. Please try another image.'); setStatus(''); };
       img.src = url;
-      const original = new Image();
-      original.onload = () => { originalRef.current = original; };
-      original.src = sourceUrl;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The background could not be removed. Please try another image.');
       setStatus('');
@@ -95,30 +93,33 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
     if (previousRef.current.length > 12) previousRef.current.shift();
     setUndoCount(previousRef.current.length); drawingRef.current = true;
     canvas.setPointerCapture(e.pointerId);
-    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = brushSize * canvas.width / canvas.getBoundingClientRect().width;
-    ctx.globalCompositeOperation = mode === 'erase' ? 'destination-out' : 'source-over';
-    ctx.beginPath(); ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, Math.PI * 2);
-    if (mode === 'restore' && originalRef.current) { ctx.clip(); ctx.drawImage(originalRef.current, 0, 0, canvas.width, canvas.height); }
-    else ctx.fill();
-    ctx.restore(); setEdited(true);
+    const scale = canvas.width / canvas.getBoundingClientRect().width;
+    const width = brushSize * scale;
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.arc(p.x, p.y, width / 2, 0, Math.PI * 2);
+    if (mode === 'erase') { ctx.globalCompositeOperation = 'destination-out'; ctx.fill(); }
+    else if (originalRef.current) { ctx.clip(); ctx.drawImage(originalRef.current, 0, 0, canvas.width, canvas.height); }
+    ctx.restore(); lastPointRef.current = p; setEdited(true);
   };
   const move = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawingRef.current) return;
     const canvas = canvasRef.current; const ctx = canvas?.getContext('2d'); const p = point(e);
     if (!canvas || !ctx || !p) return;
     const scale = canvas.width / canvas.getBoundingClientRect().width;
-    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = brushSize * scale;
+    const width = brushSize * scale;
+    const from = lastPointRef.current ?? p;
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(p.x, p.y);
     if (mode === 'erase') {
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.stroke();
     } else if (originalRef.current) {
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.beginPath(); ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.clip();
+      ctx.strokeStyle = '#000'; ctx.stroke(); ctx.clip();
       ctx.drawImage(originalRef.current, 0, 0, canvas.width, canvas.height);
     }
-    ctx.restore();
+    ctx.restore(); lastPointRef.current = p;
   };
-  const end = () => { drawingRef.current = false; };
+  const end = () => { drawingRef.current = false; lastPointRef.current = null; };
   const undo = () => {
     const canvas = canvasRef.current; const ctx = canvas?.getContext('2d'); const snapshot = previousRef.current.pop();
     if (!canvas || !ctx || !snapshot) return;
