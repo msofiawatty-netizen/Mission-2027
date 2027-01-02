@@ -119,12 +119,22 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
     const width = brushSize * scale;
     const from = lastPointRef.current ?? p;
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = width;
-    ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(p.x, p.y);
     if (mode === 'erase') {
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(p.x, p.y); ctx.stroke();
     } else if (originalRef.current) {
-      ctx.strokeStyle = '#000'; ctx.stroke(); ctx.clip();
+      // Build a real circular brush-area clip; clipping to a stroked line path
+      // produces an empty region in Canvas 2D.
+      const dx = p.x - from.x; const dy = p.y - from.y;
+      const distance = Math.hypot(dx, dy);
+      const steps = Math.max(1, Math.ceil(distance / Math.max(2, width / 3)));
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        ctx.moveTo(from.x + dx * t + width / 2, from.y + dy * t);
+        ctx.arc(from.x + dx * t, from.y + dy * t, width / 2, 0, Math.PI * 2);
+      }
+      ctx.clip();
       ctx.drawImage(originalRef.current, 0, 0, canvas.width, canvas.height);
     }
     ctx.restore(); lastPointRef.current = p;
