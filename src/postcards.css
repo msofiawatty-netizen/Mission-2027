@@ -247,3 +247,29 @@ html body .app.pg-discoveries .bc-canvas p.bc-empty{color:#4A2E27}
 .med-actions button:not(.med-link){min-height:38px;padding:0 18px;border-radius:19px}
 .app.pg-wellbeing .dw-card .med-sheet .med-actions .med-save{background:#4D0E12;color:#F5EFC6;border-color:#4D0E12}
 .app.pg-wellbeing .dw-card .med-sheet .med-actions .med-link{background:none;border:0}
+
+/* ---------- illustrated stickers and extra frames ---------- */
+.app .sticker-art svg{width:100%;height:100%;display:block}
+.app.pg-board .board-decoration .sticker-art,.app.pg-journal .journal-sticker .sticker-art{width:100%;height:100%;max-width:none;max-height:none}
+.app :is(.piece,.journal-piece).photo:is(.photo-style-stamp,.photo-style-film,.photo-style-corners,.photo-style-round,.photo-style-arch,.photo-style-scallop,.photo-style-gold,.photo-style-wood){aspect-ratio:auto!important}
+.app :is(.piece,.journal-piece).photo:is(.photo-style-stamp,.photo-style-film,.photo-style-corners,.photo-style-round,.photo-style-arch,.photo-style-scallop,.photo-style-gold,.photo-style-wood) :is(.tape,.caption,.photo-tape){display:none!important}
+.app :is(.piece,.journal-piece).photo:is(.photo-style-stamp,.photo-style-film,.photo-style-corners,.photo-style-round,.photo-style-arch,.photo-style-scallop,.photo-style-gold,.photo-style-wood) :is(.photo,img){width:100%!important;height:100%!important;min-height:0!important;object-fit:cover;display:block;box-sizing:border-box}
+.app :is(.piece,.journal-piece).photo.photo-style-stamp{padding:9px!important;background:#F5EFC6!important;border:5px dotted #F5EFC6;box-shadow:0 7px 16px #100a0866}
+.app :is(.piece,.journal-piece).photo.photo-style-film{padding:13px 6px!important;background:repeating-linear-gradient(90deg,transparent 0 5px,#F5EFC6 5px 11px,transparent 11px 15px) left top 3px/100% 7px no-repeat,repeating-linear-gradient(90deg,transparent 0 5px,#F5EFC6 5px 11px,transparent 11px 15px) left bottom 3px/100% 7px no-repeat,#14100e!important;box-shadow:0 7px 16px #100a0866}
+.app :is(.piece,.journal-piece).photo.photo-style-corners{padding:7px!important;background:#F5EFC6!important;box-shadow:0 7px 16px #100a0866}
+.app :is(.piece,.journal-piece).photo.photo-style-corners::after{content:'';position:absolute;inset:2px;pointer-events:none;background:linear-gradient(135deg,#231815 13px,transparent 13.5px) top left,linear-gradient(225deg,#231815 13px,transparent 13.5px) top right,linear-gradient(45deg,#231815 13px,transparent 13.5px) bottom left,linear-gradient(315deg,#231815 13px,transparent 13.5px) bottom right;background-size:51% 51%;background-repeat:no-repeat}
+.app :is(.piece,.journal-piece).photo:is(.photo-style-round,.photo-style-arch){padding:0!important;background:transparent!important;box-shadow:none!important}
+.app :is(.piece,.journal-piece).photo.photo-style-round :is(.photo,img){border-radius:50%;border:5px solid #F5EFC6}
+.app :is(.piece,.journal-piece).photo.photo-style-arch :is(.photo,img){border-radius:999px 999px 8px 8px;border:5px solid #F5EFC6}
+.app :is(.piece,.journal-piece).photo.photo-style-scallop{padding:10px!important;background:radial-gradient(circle,#4D0E12 2.5px,transparent 3px) 0 0/10px 10px,#F5EFC6!important;border-radius:14px;box-shadow:0 7px 16px #100a0866}
+.app :is(.piece,.journal-piece).photo.photo-style-gold{padding:9px!important;background:linear-gradient(135deg,#8c6b32,#f0dc9c 35%,#a9823f 60%,#e4cc85)!important;box-shadow:inset 0 0 0 2px #6d5124,0 7px 16px #100a0866}
+.app :is(.piece,.journal-piece).photo.photo-style-wood{padding:10px!important;background:repeating-linear-gradient(90deg,#6b4630 0 6px,#845a3d 6px 11px)!important;box-shadow:inset 0 0 0 2px #3c2518,0 7px 16px #100a0866}
+.app.pg-board .vision-board-frame.frame-cork{padding:16px;background:radial-gradient(#6e4a2c 1.2px,transparent 1.6px) 0 0/7px 7px,radial-gradient(#d9b184 1px,transparent 1.4px) 3px 4px/9px 9px,#b98a5c}
+.app.pg-board .vision-board-frame.frame-rose{padding:16px;background:linear-gradient(135deg,#7a161d,#3d0a0e)}
+.app.pg-board .vision-board-frame.frame-sky{padding:16px;background:linear-gradient(135deg,#c1d3e8,#8ba6c6)}
+.app.pg-board .vision-board-frame.frame-gingham{padding:16px;background:linear-gradient(90deg,rgba(155,44,35,.45) 50%,transparent 50%) 0 0/20px 20px,linear-gradient(rgba(155,44,35,.45) 50%,transparent 50%) 0 0/20px 20px,#F5EFC6}
+.app.pg-board .vision-board-frame.frame-stripe{padding:16px;background:repeating-linear-gradient(45deg,#D9694F 0 10px,#F5EFC6 10px 20px)}
+.app.pg-journal .journal-piece.photo:is(.photo-style-stamp,.photo-style-film,.photo-style-corners,.photo-style-round,.photo-style-arch,.photo-style-scallop,.photo-style-gold,.photo-style-wood){height:auto!important;aspect-ratio:1!important}
+.app.pg-journal .journal-piece.photo:is(.photo-style-arch,.photo-style-stamp){aspect-ratio:4/5!important}
+.app.pg-journal .journal-piece.photo.photo-style-film{aspect-ratio:5/4!important}
+.app.pg-journal .journal-piece.photo.photo-style-polaroid{height:auto!important}
