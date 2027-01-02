@@ -1,0 +1,145 @@
+import { useEffect, useRef, useState } from 'react';
+import { ImagePlus, Download, RotateCcw, Scissors, Upload, Eraser, Undo2, Paintbrush } from 'lucide-react';
+import './BackgroundRemover.css';
+
+type Engine = { removeBackground: (image: File, options?: Record<string, unknown>) => Promise<Blob> };
+type Mode = 'erase' | 'restore';
+
+export default function BackgroundRemover() {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const originalRef = useRef<HTMLImageElement | null>(null);
+  const drawingRef = useRef(false);
+  const previousRef = useRef<ImageData[]>([]);
+  const [file, setFile] = useState<File | null>(null);
+  const [sourceUrl, setSourceUrl] = useState('');
+  const [resultReady, setResultReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
+  const [mode, setMode] = useState<Mode>('erase');
+  const [brushSize, setBrushSize] = useState(32);
+  const [undoCount, setUndoCount] = useState(0);
+  const [edited, setEdited] = useState(false);
+
+  useEffect(() => () => { if (sourceUrl) URL.revokeObjectURL(sourceUrl); }, [sourceUrl]);
+
+  const chooseFile = (next?: File) => {
+    if (!next) return;
+    if (!next.type.startsWith('image/')) { setError('Choose an image file to get started.'); return; }
+    if (next.size > 20 * 1024 * 1024) { setError('Choose an image smaller than 20 MB.'); return; }
+    setFile(next); setSourceUrl(URL.createObjectURL(next)); setResultReady(false);
+    setError(''); setStatus(''); setEdited(false); previousRef.current = []; setUndoCount(0);
+  };
+
+  const remove = async () => {
+    if (!file || busy) return;
+    setBusy(true); setError('');
+    try {
+      setStatus('Loading the background-removal model…');
+      const moduleUrl = 'https://esm.sh/@imgly/background-removal@1.7.0';
+      const engine = await import(/* @vite-ignore */ moduleUrl) as Engine;
+      setStatus('Removing the background…');
+      const blob = await engine.removeBackground(file, { model: 'medium' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        setResultReady(true); setStatus('Automatic removal complete. Refine the edges if needed.');
+        previousRef.current = []; setUndoCount(0);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); setError('Could not open the cutout. Please try another image.'); setStatus(''); };
+      img.src = url;
+      const original = new Image();
+      original.onload = () => { originalRef.current = original; };
+      original.src = sourceUrl;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The background could not be removed. Please try another image.');
+      setStatus('');
+    } finally { setBusy(false); }
+  };
+
+  const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height };
+  };
+  const begin = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current; const ctx = canvas?.getContext('2d'); const p = point(e);
+    if (!canvas || !ctx || !p) return;
+    previousRef.current.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (previousRef.current.length > 12) previousRef.current.shift();
+    setUndoCount(previousRef.current.length); drawingRef.current = true;
+    canvas.setPointerCapture(e.pointerId);
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = brushSize * canvas.width / canvas.getBoundingClientRect().width;
+    ctx.globalCompositeOperation = mode === 'erase' ? 'destination-out' : 'source-over';
+    if (mode === 'restore' && originalRef.current) ctx.drawImage(originalRef.current, p.x - ctx.lineWidth / 2, p.y - ctx.lineWidth / 2, ctx.lineWidth, ctx.lineWidth);
+    else { ctx.beginPath(); ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore(); setEdited(true);
+  };
+  const move = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!drawingRef.current) return;
+    const canvas = canvasRef.current; const ctx = canvas?.getContext('2d'); const p = point(e);
+    if (!canvas || !ctx || !p) return;
+    const scale = canvas.width / canvas.getBoundingClientRect().width;
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = brushSize * scale;
+    if (mode === 'erase') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineTo(p.x, p.y); ctx.stroke();
+    } else if (originalRef.current) {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(originalRef.current, p.x - ctx.lineWidth / 2, p.y - ctx.lineWidth / 2, ctx.lineWidth, ctx.lineWidth);
+    }
+    ctx.restore();
+  };
+  const end = () => { drawingRef.current = false; };
+  const undo = () => {
+    const canvas = canvasRef.current; const ctx = canvas?.getContext('2d'); const snapshot = previousRef.current.pop();
+    if (!canvas || !ctx || !snapshot) return;
+    ctx.putImageData(snapshot, 0, 0); setUndoCount(previousRef.current.length); setEdited(true);
+  };
+  const reset = () => {
+    setFile(null); setSourceUrl(''); setResultReady(false); setStatus(''); setError(''); setEdited(false);
+    originalRef.current = null; previousRef.current = []; setUndoCount(0);
+    if (inputRef.current) inputRef.current.value = '';
+  };
+  const download = () => {
+    const canvas = canvasRef.current; if (!canvas) return;
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = (file?.name.replace(/\.[^.]+$/, '') || 'mission-cutout') + '-no-background.png';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }, 'image/png');
+  };
+
+  return <main className="bg-remover-page">
+    <div className="bg-remover-heading"><div><p className="eyebrow">MISSION 2027 · CREATIVE TOOLS</p><h1>Background Remover</h1><p className="bg-remover-intro">Keep the subject. Lose the background.</p></div><span className="bg-remover-mark"><Scissors size={25}/></span></div>
+    {!file ? <button className="bg-upload-zone" onClick={() => inputRef.current?.click()} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); chooseFile(e.dataTransfer.files[0]); }}>
+      <span className="bg-upload-icon"><ImagePlus size={25}/></span><strong>Drop an image here</strong><span>or browse your device</span><small>PNG, JPG or WEBP · Up to 20 MB</small><span className="bg-upload-button"><Upload size={15}/> Choose image</span>
+    </button> : <section className="bg-workspace">
+      <div className="bg-preview-grid">
+        <div className="bg-preview-panel"><div className="bg-preview-label">ORIGINAL</div><div className="bg-preview-image"><img src={sourceUrl} alt="Original upload"/></div></div>
+        <div className="bg-preview-panel"><div className="bg-preview-label">CUTOUT · TRANSPARENT</div><div className="bg-preview-image bg-checker">{resultReady ? <canvas ref={canvasRef} className="bg-edit-canvas" onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerLeave={end}/> : <div className="bg-empty-result">{busy ? <div className="bg-spinner"/> : <Scissors size={30}/>}<span>{busy ? status : 'Your cutout will appear here'}</span></div>}</div></div>
+      </div>
+      {status && <p className="bg-status" aria-live="polite">{status}</p>}{error && <p className="bg-error" role="alert">{error}</p>}
+      {resultReady && <div className="bg-refine">
+        <div className="bg-refine-heading"><strong>Refine your cutout</strong><span>Brush over the areas you want to change.</span></div>
+        <div className="bg-brush-tools"><button className={mode === 'erase' ? 'selected' : ''} onClick={() => setMode('erase')}><Eraser size={15}/> Erase background</button><button className={mode === 'restore' ? 'selected' : ''} onClick={() => setMode('restore')}><Paintbrush size={15}/> Restore subject</button><button onClick={undo} disabled={!undoCount}><Undo2 size={15}/> Undo</button></div>
+        <label className="bg-brush-size">Brush size <input type="range" min="6" max="100" value={brushSize} onChange={e => setBrushSize(Number(e.target.value))}/><span>{brushSize}px</span></label>
+        <p className="bg-hint">{mode === 'erase' ? 'Paint over leftover background to make it transparent.' : 'Paint back parts of the original photo that were removed by mistake.'}</p>
+      </div>}
+      <div className="bg-actions"><button className="bg-secondary-button" onClick={reset} disabled={busy}><RotateCcw size={15}/> Start over</button>{resultReady ? <button className="bg-primary-button" onClick={download}><Download size={16}/> Download PNG</button> : <button className="bg-primary-button" onClick={remove} disabled={busy}>{busy ? 'Working…' : 'Remove background'}</button>}</div>
+    </section>}
+    <input ref={inputRef} hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={e => chooseFile(e.target.files?.[0])}/>
+    <p className="bg-privacy-note">Your image is processed in this browser. The first use downloads the removal model and may take a little while.</p>
+  </main>;
+}
