@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import removeBackground from '@imgly/background-removal';
+import { removeBackground } from '@imgly/background-removal';
 import { ImagePlus, Download, RotateCcw, Scissors, Upload, Eraser, Undo2, Paintbrush } from 'lucide-react';
 import './BackgroundRemover.css';
 
