@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Download, RotateCcw, Scissors, Upload, Eraser, Undo2, Paintbrush } from 'lucide-react';
 import './BackgroundRemover.css';
 
-type BackgroundRemovalModule = { default: (image: File, options?: Record<string, unknown>) => Promise<Blob> };
+type BackgroundRemovalModule = { default?: (image: File, options?: Record<string, unknown>) => Promise<Blob>; removeBackground?: (image: File, options?: Record<string, unknown>) => Promise<Blob> };
 type Mode = 'erase' | 'restore';
 
 export default function BackgroundRemover({ onApply, compact = false }: { onApply?: (file: File) => void; compact?: boolean }) {
@@ -53,11 +53,21 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
     setBusy(true); setError('');
     try {
       setStatus('Loading the background-removal model…');
-      const moduleUrl = 'https://esm.sh/@imgly/background-removal@1.7.0';
+      const moduleUrl = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
       const module = await import(/* @vite-ignore */ moduleUrl) as BackgroundRemovalModule;
-      if (typeof module.default !== 'function') throw new Error('The background-removal engine did not load correctly. Please refresh and try again.');
-      setStatus('Removing the background…');
-      const blob = await module.default(file, { debug: true });
+      const removeBackground = module.removeBackground ?? module.default;
+      if (typeof removeBackground !== 'function') throw new Error('The background-removal engine did not load correctly. Please refresh and try again.');
+      setStatus('Loading the AI model (first use can take a few minutes)…');
+      const blob = await removeBackground(file, {
+        device: 'cpu',
+        model: 'medium',
+        publicPath: 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/',
+        debug: true,
+        progress: (key: string, current: number, total: number) => {
+          const percent = total > 0 ? Math.round(current / total * 100) : 0;
+          setStatus(`Loading AI model: ${percent}%`);
+        }
+      });
       const url = URL.createObjectURL(blob);
       const img = new Image();
       img.onload = () => {
