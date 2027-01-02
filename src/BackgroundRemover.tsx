@@ -53,16 +53,17 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
     setBusy(true); setError('');
     try {
       setStatus('Loading the background-removal model…');
-      const moduleUrl = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+      const moduleUrl = 'https://esm.sh/@imgly/background-removal@1.7.0?bundle';
       const module = await import(/* @vite-ignore */ moduleUrl) as BackgroundRemovalModule;
       const removeBackground = module.removeBackground ?? module.default;
       if (typeof removeBackground !== 'function') throw new Error('The background-removal engine did not load correctly. Please refresh and try again.');
       setStatus('Loading the AI model (first use can take a few minutes)…');
       const blob = await removeBackground(file, {
         device: 'cpu',
-        model: 'medium',
+        model: 'isnet_fp16',
         publicPath: 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/',
         debug: true,
+        output: { format: 'image/png', type: 'foreground' },
         progress: (key: string, current: number, total: number) => {
           const percent = total > 0 ? Math.round(current / total * 100) : 0;
           setStatus(`Loading AI model: ${percent}%`);
