@@ -1,70 +1,101 @@
 import { useState } from 'react';
-import { Pill, Check, X, Plus } from 'lucide-react';
+import { Pill, Check, Plus, Pencil, ChevronLeft, ChevronRight } from 'lucide-react';
 import { safeSet } from './store';
-import { localDateKey, parseLocalDate, YEAR_END } from './date';
+import { localDateKey, parseLocalDate } from './date';
 
-type Repeat = 'daily' | 'days' | 'until' | 'once';
-// Medicines saved before repeats existed have no 'repeat' and stay daily.
-type Med = { id: string; name: string; when: string; repeat?: Repeat; days?: number[]; from?: string; until?: string };
+// 'week' repeats on the chosen weekdays (all seven = daily); 'dates' is only the dates tapped on the calendar.
+type Med = { id: string; name: string; time: string; mode: 'week' | 'dates'; days: number[]; dates: string[] };
 type Data = { meds: Med[]; taken: Record<string, string[]> };
 const KEY = 'mission-medicines-2027';
-const TIMES = ['Morning', 'Afternoon', 'Evening', 'Night'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const ORDER = [1, 2, 3, 4, 5, 6, 0];
+const ALL = [...ORDER];
+const OLD_TIMES: Record<string, string> = { Morning: '08:00', Afternoon: '13:00', Evening: '18:00', Night: '21:00' };
 const short = (key: string) => parseLocalDate(key).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-const dueOn = (m: Med, date: string) =>
-  m.repeat === 'once' ? m.from === date
-  : m.repeat === 'until' ? date >= m.from! && date <= m.until!
-  : m.repeat === 'days' ? m.days!.includes(parseLocalDate(date).getDay())
-  : true;
-const how = (m: Med) =>
-  m.repeat === 'once' ? `Only ${short(m.from!)}`
-  : m.repeat === 'until' ? `${short(m.from!)} to ${short(m.until!)}`
-  : m.repeat === 'days' ? m.days!.map(d => DAYS[d]).join(', ')
-  : 'Every day';
-const read = (): Data => { try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); return { meds: d.meds || [], taken: d.taken || {} }; } catch { return { meds: [], taken: {} }; } };
+const clock = (t: string) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
 
-// Shows the medicines due on the chosen date, with a fresh set of ticks for each date.
+// Medicines saved in the earlier layout are converted as they are read.
+const upgrade = (m: any): Med => {
+  if (m.mode) return m;
+  const base = { id: m.id, name: m.name, time: OLD_TIMES[m.when] || '08:00' };
+  if (m.repeat === 'once') return { ...base, mode: 'dates', days: ALL, dates: [m.from] };
+  if (m.repeat === 'until') {
+    const dates: string[] = [];
+    for (const d = parseLocalDate(m.from); localDateKey(d) <= m.until; d.setDate(d.getDate() + 1)) dates.push(localDateKey(d));
+    return { ...base, mode: 'dates', days: ALL, dates };
+  }
+  return { ...base, mode: 'week', days: m.days || ALL, dates: [] };
+};
+const read = (): Data => { try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); return { meds: (d.meds || []).map(upgrade), taken: d.taken || {} }; } catch { return { meds: [], taken: {} }; } };
+const dueOn = (m: Med, date: string) => m.mode === 'dates' ? m.dates.includes(date) : m.days.includes(parseLocalDate(date).getDay());
+const how = (m: Med) => {
+  if (m.mode === 'dates') return m.dates.length === 1 ? `Once, ${short(m.dates[0])}` : m.dates.length <= 4 ? m.dates.map(short).join(', ') : `${m.dates.length} chosen dates`;
+  if (m.days.length === 7) return 'Daily';
+  return ORDER.filter(d => m.days.includes(d)).map(d => DAYS[d]).join(' ');
+};
+
 export default function Medicines({ date }: { date: string }) {
-  const [data, setData] = useState<Data>(read), [name, setName] = useState(''), [when, setWhen] = useState('Morning');
-  const [repeat, setRepeat] = useState<Repeat>('daily'), [days, setDays] = useState<number[]>([]), [until, setUntil] = useState(''), [showRest, setShowRest] = useState(false);
+  const [data, setData] = useState<Data>(read), [edit, setEdit] = useState<Med | null>(null), [month, setMonth] = useState(0), [showRest, setShowRest] = useState(false);
   const save = (next: Data) => { setData(next); safeSet(KEY, JSON.stringify(next)); };
   const taken = data.taken[date] || [];
   const future = date > localDateKey();
-  const sorted = [...data.meds].sort((a, b) => TIMES.indexOf(a.when) - TIMES.indexOf(b.when));
+  const sorted = [...data.meds].sort((a, b) => a.time.localeCompare(b.time));
   const list = sorted.filter(m => dueOn(m, date)), rest = sorted.filter(m => !dueOn(m, date));
-  const ready = !!name.trim() && (repeat !== 'days' || days.length > 0) && (repeat !== 'until' || until >= date);
-  const toggle = (id: string) => save({ ...data, taken: { ...data.taken, [date]: taken.includes(id) ? taken.filter(x => x !== id) : [...taken, id] } });
-  const add = () => {
-    if (!ready) return;
-    const med: Med = { id: crypto.randomUUID(), name: name.trim(), when, repeat };
-    if (repeat === 'days') med.days = [...days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
-    if (repeat === 'once' || repeat === 'until') med.from = date;
-    if (repeat === 'until') med.until = until;
-    save({ ...data, meds: [...data.meds, med] }); setName(''); setRepeat('daily'); setDays([]); setUntil('');
-  };
-  const remove = (m: Med) => { if (window.confirm(`Remove ${m.name} from your medicine list?`)) save({ ...data, meds: data.meds.filter(x => x.id !== m.id) }); };
   const done = list.filter(m => taken.includes(m.id)).length;
+  const toggle = (id: string) => save({ ...data, taken: { ...data.taken, [date]: taken.includes(id) ? taken.filter(x => x !== id) : [...taken, id] } });
+  const open = (m?: Med) => { setMonth(Number((m?.dates[0] || date).slice(5, 7)) - 1); setEdit(m ? { ...m } : { id: crypto.randomUUID(), name: '', time: '08:00', mode: 'week', days: ALL, dates: [] }); };
+  const ready = !!edit && !!edit.name.trim() && !!edit.time && (edit.mode === 'week' ? edit.days.length > 0 : edit.dates.length > 0);
+  const commit = () => {
+    if (!edit || !ready) return;
+    const med = { ...edit, name: edit.name.trim(), dates: [...edit.dates].sort() };
+    save({ ...data, meds: data.meds.some(m => m.id === med.id) ? data.meds.map(m => m.id === med.id ? med : m) : [...data.meds, med] });
+    setEdit(null);
+  };
+  const remove = () => { if (edit && window.confirm(`Remove ${edit.name} from your medicine list?`)) { save({ ...data, meds: data.meds.filter(m => m.id !== edit.id) }); setEdit(null); } };
+
+  const card = (m: Med, due: boolean) => { const on = due && taken.includes(m.id); return <div className={'med-card' + (on ? ' on' : '') + (due ? '' : ' off')} key={m.id}>
+    <button type="button" className="med-body" onClick={() => open(m)} aria-label={`Edit ${m.name}`}>
+      <strong>{clock(m.time)}</strong><b>{m.name}</b><small>{how(m)}</small><Pencil size={13} />
+    </button>
+    {due && <button type="button" className="med-tick" aria-pressed={on} aria-label={`${m.name} taken`} disabled={future} onClick={() => toggle(m.id)}><i>{on && <Check size={18} />}</i><small>{on ? 'Taken' : 'Take'}</small></button>}
+  </div>; };
+
+  const first = new Date(2027, month, 1), blanks = (first.getDay() + 6) % 7, count = new Date(2027, month + 1, 0).getDate();
   return <div className="med">
-    <div className="med-head"><Pill size={18} /><span>Medicines · {date === localDateKey() ? 'today' : date}</span>{list.length > 0 && <small>{done} of {list.length} taken</small>}</div>
-    {list.map(m => { const on = taken.includes(m.id); return <div className={'med-row' + (on ? ' on' : '')} key={m.id}>
-      <button type="button" className="med-tick" aria-pressed={on} disabled={future} onClick={() => toggle(m.id)}><i>{on && <Check size={16} />}</i><b>{m.name}<u>{how(m)}</u></b><em>{m.when}</em></button>
-      <button type="button" className="med-x" aria-label={`Remove ${m.name}`} onClick={() => remove(m)}><X size={14} /></button>
-    </div>; })}
+    <div className="med-head"><Pill size={18} /><span>Medicines · {date === localDateKey() ? 'today' : short(date)}</span>{list.length > 0 && <small>{done} of {list.length} taken</small>}</div>
+    {list.map(m => card(m, true))}
     {data.meds.length > 0 && !list.length && <p className="med-none">Nothing to take on this date.</p>}
-    {rest.length > 0 && <div className="med-rest">
-      <button type="button" aria-expanded={showRest} onClick={() => setShowRest(v => !v)}>{showRest ? 'Hide' : 'Show'} others not due ({rest.length})</button>
-      {showRest && rest.map(m => <div className="med-row" key={m.id}><span><b>{m.name}</b> · {how(m)}</span><button type="button" className="med-x" aria-label={`Remove ${m.name}`} onClick={() => remove(m)}><X size={14} /></button></div>)}
-    </div>}
-    <form className="med-add" onSubmit={e => { e.preventDefault(); add(); }}>
-      <input value={name} onChange={e => setName(e.target.value)} placeholder="Medicine name" aria-label="Medicine name" />
-      <select value={when} onChange={e => setWhen(e.target.value)} aria-label="Time of day">{TIMES.map(t => <option key={t}>{t}</option>)}</select>
-      <select value={repeat} onChange={e => setRepeat(e.target.value as Repeat)} aria-label="How often">
-        <option value="daily">Every day</option><option value="days">Only on some weekdays</option><option value="until">For a few days</option><option value="once">Just once</option>
-      </select>
-      {repeat === 'days' && <div className="med-days">{[1, 2, 3, 4, 5, 6, 0].map(d => <button type="button" key={d} aria-pressed={days.includes(d)} onClick={() => setDays(v => v.includes(d) ? v.filter(x => x !== d) : [...v, d])}>{DAYS[d]}</button>)}</div>}
-      {repeat === 'until' && <label className="med-until">Last day <input type="date" min={date} max={YEAR_END} value={until} onChange={e => setUntil(e.target.value)} /></label>}
-      {repeat === 'once' && <p className="med-none">Shows only on {short(date)}.</p>}
-      <button type="submit" disabled={!ready}><Plus size={15} /> Add</button>
-    </form>
+    {rest.length > 0 && <button type="button" className="med-link" aria-expanded={showRest} onClick={() => setShowRest(v => !v)}>{showRest ? 'Hide' : 'Show'} others not due ({rest.length})</button>}
+    {showRest && rest.map(m => card(m, false))}
+    {!edit && <button type="button" className="med-new" onClick={() => open()}><Plus size={16} /> Add medicine</button>}
+    {edit && <form className="med-sheet" onSubmit={e => { e.preventDefault(); commit(); }}>
+      <input type="time" className="med-time" aria-label="Time" value={edit.time} onChange={e => setEdit({ ...edit, time: e.target.value })} />
+      <input className="med-name" placeholder="Medicine name" aria-label="Medicine name" value={edit.name} onChange={e => setEdit({ ...edit, name: e.target.value })} />
+      <div className="med-modes">
+        <button type="button" aria-pressed={edit.mode === 'week'} onClick={() => setEdit({ ...edit, mode: 'week' })}>Repeat weekly</button>
+        <button type="button" aria-pressed={edit.mode === 'dates'} onClick={() => setEdit({ ...edit, mode: 'dates' })}>Pick dates</button>
+      </div>
+      {edit.mode === 'week' ? <>
+        <div className="med-days">{ORDER.map(d => <button type="button" key={d} aria-label={DAYS[d]} aria-pressed={edit.days.includes(d)} onClick={() => setEdit({ ...edit, days: edit.days.includes(d) ? edit.days.filter(x => x !== d) : [...edit.days, d] })}>{DAYS[d][0]}</button>)}</div>
+        <p className="med-none">{edit.days.length === 7 ? 'Every day. Tap a day to leave it out.' : edit.days.length ? how(edit) : 'Tap at least one day.'}</p>
+      </> : <>
+        <div className="med-cal-head">
+          <button type="button" aria-label="Previous month" disabled={month === 0} onClick={() => setMonth(month - 1)}><ChevronLeft size={16} /></button>
+          <b>{first.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</b>
+          <button type="button" aria-label="Next month" disabled={month === 11} onClick={() => setMonth(month + 1)}><ChevronRight size={16} /></button>
+        </div>
+        <div className="med-cal">
+          {ORDER.map(d => <span key={d}>{DAYS[d][0]}</span>)}
+          {Array.from({ length: blanks }, (_, i) => <span key={'b' + i} />)}
+          {Array.from({ length: count }, (_, i) => { const key = localDateKey(new Date(2027, month, i + 1)), on = edit.dates.includes(key); return <button type="button" key={key} aria-label={short(key)} aria-pressed={on} onClick={() => setEdit({ ...edit, dates: on ? edit.dates.filter(x => x !== key) : [...edit.dates, key] })}>{i + 1}</button>; })}
+        </div>
+        <p className="med-none">{edit.dates.length ? `${edit.dates.length} date${edit.dates.length > 1 ? 's' : ''} chosen. One date means once.` : 'Tap the dates you will take it.'}</p>
+      </>}
+      <div className="med-actions">
+        {data.meds.some(m => m.id === edit.id) && <button type="button" className="med-link" onClick={remove}>Remove</button>}
+        <button type="button" onClick={() => setEdit(null)}>Cancel</button>
+        <button type="submit" className="med-save" disabled={!ready}>Save</button>
+      </div>
+    </form>}
   </div>;
 }

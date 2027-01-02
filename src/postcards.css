@@ -205,32 +205,45 @@ html body .app.pg-discoveries .bc-canvas p.bc-empty{color:#4A2E27}
 .app.pg-journal .eb-zoom .journal-canvas{margin:auto;width:var(--z,100%);height:var(--z,100%)!important;min-height:0!important;max-height:none!important}
 .app.pg-journal .journal-canvas.zoomed:not(.drawing-mode){touch-action:pan-x pan-y}
 .app.pg-board .eb-stage,.app.pg-journal .eb-stage{width:100%;box-sizing:border-box}
-/* daily medicine checklist */
-.app.pg-wellbeing .dw-card .med{margin:12px 0;padding:12px;border:1px solid #23181533;border-radius:10px;background:#FBF7DD99}
+/* medicines, laid out like a phone alarm list */
+.app.pg-wellbeing .dw-card .med{margin:12px 0;padding:12px;border:1px solid #23181533;border-radius:12px;background:#FBF7DD99}
 .med-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font:600 14px 'DM Sans',sans-serif}
 .med-head small{margin-left:auto}
-.med-row{display:flex;gap:6px;margin-bottom:6px}
-.app.pg-wellbeing .dw-card .med-tick{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;text-align:left;background:#fff8;border:1px solid #23181533;border-radius:8px;color:#231815;cursor:pointer}
-.med-tick i{flex:0 0 22px;height:22px;display:grid;place-items:center;border:2px solid #4D0E12;border-radius:6px}
-.med-row.on .med-tick i{background:#4D0E12;color:#F5EFC6}
+.med button{cursor:pointer;font-family:'DM Sans',sans-serif}
+.med button:disabled{opacity:.4;cursor:default}
+.med-card{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:6px 8px 6px 4px;background:#fffb;border:1px solid #23181526;border-radius:14px}
+.med-card.off{opacity:.65}
+.app.pg-wellbeing .dw-card .med-body{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;text-align:left;background:none;border:0;padding:4px 8px;color:#231815}
+.med-body strong{font:500 24px 'DM Sans',sans-serif;grid-column:1}
+.med-body b{grid-column:1;overflow-wrap:anywhere;font-size:14px}
+.med-body small{grid-column:1;font-size:12px;opacity:.7}
+.med-body svg{grid-column:2;grid-row:1;opacity:.5}
+.app.pg-wellbeing .dw-card .med-tick{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;background:none;border:0;color:#231815}
+.med-tick i{width:34px;height:34px;display:grid;place-items:center;border:2px solid #4D0E12;border-radius:50%}
+.med-card.on .med-tick i{background:#4D0E12}
 .app.pg-wellbeing .dw-card .med-tick i svg{color:#F5EFC6}
-.med-tick b{flex:1;overflow-wrap:anywhere;font:600 14px 'DM Sans',sans-serif}
-.med-row.on .med-tick b{text-decoration:line-through;opacity:.65}
-.med-tick em{font:500 11px 'DM Mono',monospace}
-.med-tick:disabled{opacity:.5;cursor:default}
-.app.pg-wellbeing .dw-card .med-x{flex:0 0 34px;display:grid;place-items:center;background:none;border:0;color:#231815;cursor:pointer;opacity:.6}
-.med-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.med-add input{flex:1 1 140px;min-width:0}
-.med-add :is(input,select){min-height:40px;padding:6px 10px;background:#FBF7DD;color:#231815;border:1px solid #23181555;border-radius:8px;font:14px 'DM Sans',sans-serif}
-.app.pg-wellbeing .dw-card .med-add button{display:flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;background:#4D0E12;color:#F5EFC6;border:0;border-radius:8px;cursor:pointer}
-.app.pg-wellbeing .dw-card .med-add button svg{color:#F5EFC6}
-.app.pg-wellbeing .dw-card .med-add button:disabled{opacity:.45}
-.med-tick b u{display:block;text-decoration:none;font:500 11px 'DM Mono',monospace;opacity:.75;margin-top:2px}
-.med-none{margin:6px 0;font-size:12px;width:100%}
-.med-add select[aria-label="How often"]{flex:1 1 100%}
-.med-days{display:flex;flex-wrap:wrap;gap:4px;width:100%}
-.app.pg-wellbeing .dw-card .med-add .med-days button{flex:1 1 0;min-width:0;justify-content:center;padding:0;background:#FBF7DD;color:#231815;border:1px solid #23181555}
-.app.pg-wellbeing .dw-card .med-add .med-days button[aria-pressed=true]{background:#4D0E12;color:#F5EFC6}
-.med-until{display:flex;align-items:center;gap:8px;width:100%;font-size:13px}
-.med-rest>button{background:none;border:0;padding:6px 0;text-decoration:underline;cursor:pointer;color:#231815;font-size:12px}
-.med-rest .med-row>span{flex:1;align-self:center;font-size:13px}
+.med-card.on .med-body b{text-decoration:line-through}
+.med-none{margin:6px 0;font-size:12px;width:100%;text-align:center}
+.app.pg-wellbeing .dw-card .med-link{background:none;border:0;padding:6px 0;text-decoration:underline;color:#231815;font-size:12px}
+.app.pg-wellbeing .dw-card .med-new{display:flex;justify-content:center;align-items:center;gap:6px;width:100%;min-height:44px;margin-top:4px;background:#4D0E12;color:#F5EFC6;border:0;border-radius:22px}
+.app.pg-wellbeing .dw-card .med-new svg{color:#F5EFC6}
+.med-sheet{margin-top:8px;padding:12px;background:#FBF7DD;border:1px solid #23181540;border-radius:16px;display:flex;flex-direction:column;gap:10px}
+.med-sheet input{box-sizing:border-box;width:100%;background:#fff;color:#231815;border:1px solid #23181540;border-radius:10px;padding:8px 10px}
+.med-sheet .med-time{font:500 30px 'DM Sans',sans-serif;text-align:center}
+.med-sheet .med-name{font:16px 'DM Sans',sans-serif}
+.med-modes{display:flex;gap:6px}
+.app.pg-wellbeing .dw-card .med-sheet :is(.med-modes,.med-days,.med-cal,.med-cal-head,.med-actions) button{background:#fff;color:#231815;border:1px solid #23181540}
+.med-modes button{flex:1;min-height:38px;border-radius:19px}
+.med-days{display:flex;justify-content:space-between;gap:3px}
+.med-days button{flex:0 1 40px;aspect-ratio:1;padding:0;border-radius:50%;font-weight:700}
+.med-cal-head{display:flex;justify-content:space-between;align-items:center}
+.med-cal-head button{width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
+.med-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.med-cal span{font:600 11px 'DM Mono',monospace}
+.med-cal button{aspect-ratio:1;min-width:0;padding:0;border-radius:50%;font-size:13px}
+.app.pg-wellbeing .dw-card .med-sheet :is(.med-modes,.med-days,.med-cal) button[aria-pressed=true]{background:#4D0E12;color:#F5EFC6;border-color:#4D0E12}
+.med-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.med-actions .med-link{margin-right:auto}
+.med-actions button:not(.med-link){min-height:38px;padding:0 18px;border-radius:19px}
+.app.pg-wellbeing .dw-card .med-sheet .med-actions .med-save{background:#4D0E12;color:#F5EFC6;border-color:#4D0E12}
+.app.pg-wellbeing .dw-card .med-sheet .med-actions .med-link{background:none;border:0}
