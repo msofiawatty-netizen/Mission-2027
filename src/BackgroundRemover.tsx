@@ -22,6 +22,21 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
   const [undoCount, setUndoCount] = useState(0);
   const [edited, setEdited] = useState(false);
 
+  useEffect(() => {
+    const handlePaste = (event: ClipboardEvent) => {
+      const items = Array.from(event.clipboardData?.items ?? []);
+      const imageItem = items.find(item => item.kind === 'file' && item.type.startsWith('image/'));
+      const pastedFile = imageItem?.getAsFile();
+      if (pastedFile) {
+        event.preventDefault();
+        const namedFile = pastedFile.name ? pastedFile : new File([pastedFile], 'pasted-image.png', { type: pastedFile.type || 'image/png' });
+        chooseFile(namedFile);
+      }
+    };
+    window.addEventListener('paste', handlePaste);
+    return () => window.removeEventListener('paste', handlePaste);
+  }, []);
+
   useEffect(() => () => { if (sourceUrl) URL.revokeObjectURL(sourceUrl); }, [sourceUrl]);
 
   const chooseFile = (next?: File) => {
