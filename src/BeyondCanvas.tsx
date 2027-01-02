@@ -137,7 +137,7 @@ export default function BeyondCanvas() {
           {panel === 'stickers' ? <>
             <b>Pick a sticker</b>
             <div className="bc-stickers" role="group" aria-label="Pick a sticker">
-              {STICKERS.map(st => <button key={st} type="button" aria-label={st} onClick={() => add({ type: 'sticker', sticker: st })}><Sticker name={st} size={38} /></button>)}
+              {STICKERS.map(st => <button key={st} type="button" aria-label={st} onClick={() => add({ type: 'sticker', sticker: st })}><Sticker name={st} size={48} /></button>)}
             </div>
           </> : panel === 'note' ? <><b>A note was added</b><p>Type on it, and drag it by its tape. Use the tools below the divider to rotate, resize or recolour it.</p></>
             : panel === 'text' ? <><b>A line of text was added</b><p>Type straight onto the canvas. Drag it anywhere and change its colour from the rail.</p></>

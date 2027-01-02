@@ -252,3 +252,6 @@ html body .app.pg-discoveries .bc-canvas p.bc-empty{color:#4A2E27}
 .app .sticker-art svg{width:100%;height:100%;display:block}
 .app.pg-board .board-decoration .sticker-art,.app.pg-journal .journal-sticker .sticker-art{width:100%;height:100%;max-width:none;max-height:none}
 .app.pg-journal .journal-piece.photo.photo-style-polaroid{height:auto!important}
+.app .sticker-art img{width:100%!important;height:100%!important}
+.bc-stickers{max-height:min(46vh,360px);overflow:auto}
+.app .aspiration-editor-panel .aspiration-sticker-tray button{min-height:64px}
