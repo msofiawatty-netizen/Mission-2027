@@ -135,7 +135,7 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
     </button> : <section className="bg-workspace">
       <div className="bg-preview-grid">
         <div className="bg-preview-panel"><div className="bg-preview-label">ORIGINAL</div><div className="bg-preview-image"><img src={sourceUrl} alt="Original upload"/></div></div>
-        <div className="bg-preview-panel"><div className="bg-preview-label">CUTOUT · TRANSPARENT</div><div className="bg-preview-image bg-checker">{resultReady ? <canvas ref={canvasRef} className="bg-edit-canvas" onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerLeave={end}/> : <div className="bg-empty-result">{busy ? <div className="bg-spinner"/> : <Scissors size={30}/>}<span>{busy ? status : 'Your cutout will appear here'}</span></div>}</div></div>
+        <div className="bg-preview-panel"><div className="bg-preview-label">CUTOUT · TRANSPARENT</div><div className="bg-preview-image bg-checker"><><canvas ref={canvasRef} className="bg-edit-canvas" style={{display:resultReady?'block':'none'}} onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerLeave={end}/>{!resultReady && <div className="bg-empty-result">{busy ? <div className="bg-spinner"/> : <Scissors size={30}/>}<span>{busy ? status : 'Your cutout will appear here'}</span></div>}</></div></div>
       </div>
       {status && <p className="bg-status" aria-live="polite">{status}</p>}{error && <p className="bg-error" role="alert">{error}</p>}
       {resultReady && <div className="bg-refine">
