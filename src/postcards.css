@@ -144,3 +144,4 @@ html body .app.pg-discoveries .bc-canvas p.bc-empty{color:#4A2E27}
 .tg-kind button{background:transparent;color:var(--cream);border:1px solid #F5EFC655;border-radius:99px;padding:5px 11px;font:500 11px/1.2 'DM Mono',monospace;cursor:pointer}
 .tg-kind button.on{background:#F5EFC6;color:#231815}
 .tg-modal{max-height:90vh;overflow-y:auto}
+.tg-actions{flex-wrap:wrap}

@@ -52,21 +52,23 @@ export default function Training(){
  const has=(day:string,id:string)=>(byDay[day]||[]).filter(l=>id==='rest'?l.rest:l.act===id&&!l.rest);
  const addTag=()=>{const n=name.trim();if(!n)return;const id=crypto.randomUUID();setD(v=>({...v,acts:[...v.acts,{id,name:n,color}]}));setName('');setAdding(false);setTagId(id)};
  const delTag=(a:Act)=>{if(!window.confirm('Remove '+a.name+' and all its marks?'))return;setD(v=>({...v,acts:v.acts.filter(x=>x.id!==a.id),logs:v.logs.filter(l=>l.act!==a.id)}));if(tagId===a.id)setTagId('rest')};
- const toggle=(day:string)=>{if(day>today())return;const ex=has(day,tagId);if(ex.length){const ids=new Set(ex.map(l=>l.id));setD(v=>({...v,logs:v.logs.filter(l=>!ids.has(l.id))}));return}
+ const toggle=(day:string)=>{if(day>today())return;if(tagId!=='rest'){openWork(tagId,day);return}const ex=has(day,tagId);if(ex.length){const ids=new Set(ex.map(l=>l.id));setD(v=>({...v,logs:v.logs.filter(l=>!ids.has(l.id))}));return}
   const rest=tagId==='rest';const l:Log={id:crypto.randomUUID(),act:rest?'':tagId,date:day,minutes:0,effort:'Okay',rest:rest||undefined};setD(v=>({...v,logs:[l,...v.logs]}));if(!rest)awardXp(15,`hub:fitness:${l.id}`,tags.find(t=>t.id===tagId)?.name||'Movement',day)};
- const openWork=(id:string)=>{setTagId(id);if(id!=='rest'){setWork(id);setWd(today());setXn('');setXs('');setXr('');setXm('');setXt('');setXd('')}};
+ const openWork=(id:string,day:string=today())=>{setTagId(id);if(id!=='rest'){setWork(id);setWd(day);setXn('');setXs('');setXr('');setXm('');setXt('');setXd('')}};
  const num=(v:string)=>Number(v)>0?Number(v):undefined;
  const W=work?d.acts.find(a=>a.id===work)||null:null,kind:Kind=W?kindOf(W):'sets';
  const fields:[string,string,(v:string)=>void][]=kind==='steps'?[['STEPS',xt,setXt],['DISTANCE',xd,setXd],['MINUTES',xm,setXm]]:kind==='distance'?[['DISTANCE',xd,setXd],['MINUTES',xm,setXm]]:kind==='time'?[['MINUTES',xm,setXm]]:[['SETS',xs,setXs],['REPS',xr,setXr],['MINUTES',xm,setXm]];
  const ready=kind==='sets'?!!xn.trim():!!xn.trim()||fields.some(([,v])=>Number(v)>0);
  // Only the fields on screen are saved, so switching what is tracked never carries hidden numbers over.
  const shown=(label:string,v:string)=>fields.some(f=>f[0]===label)?num(v):undefined;
+ const WL=W?has(wd,W.id)[0]:undefined;
+ const markDay=()=>{if(!work||WL||wd<'2027-01-01'||wd>today())return;const l:Log={id:crypto.randomUUID(),act:work,date:wd,minutes:0,effort:'Okay'};setD(v=>({...v,logs:[l,...v.logs]}));awardXp(15,`hub:fitness:${l.id}`,W?.name||'Movement',wd);setWork('')};
+ const unmarkDay=()=>{if(!work)return;const ids=new Set(has(wd,work).map(l=>l.id));setD(v=>({...v,logs:v.logs.filter(l=>!ids.has(l.id))}));setWork('')};
  const addWork=()=>{const name=xn.trim();if(!ready||!work||wd<'2027-01-01'||wd>today())return;const dist=shown('DISTANCE',xd);const x:Ex={id:crypto.randomUUID(),name,sets:shown('SETS',xs),reps:shown('REPS',xr),mins:shown('MINUTES',xm),steps:shown('STEPS',xt),dist,unit:dist?xu:undefined};const ex=has(wd,work)[0];
   if(ex)setD(v=>({...v,logs:v.logs.map(l=>l.id===ex.id?{...l,ex:[...(l.ex||[]),x]}:l)}));
   else{const l:Log={id:crypto.randomUUID(),act:work,date:wd,minutes:0,effort:'Okay',ex:[x]};setD(v=>({...v,logs:[l,...v.logs]}));awardXp(15,`hub:fitness:${l.id}`,d.acts.find(a=>a.id===work)?.name||'Movement',wd)}
   setXn('');setXs('');setXr('');setXm('');setXt('');setXd('')};
  const delEx=(logId:string,exId:string)=>setD(v=>({...v,logs:v.logs.map(l=>l.id===logId?{...l,ex:(l.ex||[]).filter(x=>x.id!==exId)}:l)}));
- const WL=W?has(wd,W.id)[0]:undefined;
  // Workouts logged before under this activity, each with its latest numbers.
  const past=W?[...new Map([...d.logs].filter(l=>l.act===W.id).sort((a,b)=>a.date.localeCompare(b.date)).flatMap(l=>l.ex||[]).filter(x=>x.name).map(x=>[x.name.toLowerCase(),x])).values()]:[];
  const upd=(id:string,pt:Partial<Log>)=>setD(v=>({...v,logs:v.logs.map(l=>l.id===id?{...l,...pt}:l)}));
@@ -92,7 +94,7 @@ export default function Training(){
     <div className="pc-notes"><span>NOTES</span><textarea value={d.notes?.[mk]||''} onChange={e=>setNote(e.target.value)} placeholder="Notes for the month" aria-label="Month notes" rows={2}/></div>
    </article>
    <Body/>
-   <p className="tg-hint">Pick a tag, tap a date to mark it. Tap a coloured tag on a date to add minutes, steps or notes.</p>
+   <p className="tg-hint">Pick a tag, then tap any date to log it. Tap a coloured tag on a date for effort and notes.</p>
   </section>
   {W&&<div className="sb-back" onClick={()=>setWork('')}><article className="sb-modal tg-modal" style={{'--c':W.color} as React.CSSProperties} onClick={e=>e.stopPropagation()}><button className="sb-x" onClick={()=>setWork('')} aria-label="Close"><X size={16}/></button><span className="sbk-kick">LOG A WORKOUT</span><h3>{W.name}</h3>
    <div className="tg-kind" role="group" aria-label="What to track">{KINDS.map(([k,label])=><button key={k} className={k===kind?'on':''} aria-pressed={k===kind} onClick={()=>setD(v=>({...v,acts:v.acts.map(a=>a.id===W.id?{...a,kind:k}:a)}))}>{label}</button>)}</div>
@@ -102,10 +104,11 @@ export default function Training(){
    <input autoFocus value={xn} onChange={e=>setXn(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addWork()} placeholder={kind==='sets'?'Workout, e.g. Squats':kind==='time'?'What you did (optional), e.g. Sun salutation':'Route or note (optional)'} aria-label="Workout name" maxLength={40}/>
    <div className="tg-f tg-f3">{fields.map(([label,value,set])=><label key={label}>{label==='DISTANCE'?'DISTANCE ('+xu+')':label}<input type="number" min="0" step="any" inputMode="decimal" placeholder="—" value={value} onChange={e=>set(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addWork()}/></label>)}</div>
    {fields.some(f=>f[0]==='DISTANCE')&&<div className="tg-kind" role="group" aria-label="Distance unit">{(['km','m'] as const).map(u=><button key={u} className={u===xu?'on':''} aria-pressed={u===xu} onClick={()=>setXu(u)}>{u}</button>)}</div>}
-   <div className="tg-actions"><button className="tg-add" onClick={addWork} disabled={!ready}>ADD</button><button className="tg-more" onClick={()=>setWork('')}>DONE</button></div></article></div>}
+   <div className="tg-actions"><button className="tg-add" onClick={addWork} disabled={!ready}>ADD</button><button className="tg-more" onClick={()=>setWork('')}>DONE</button>{WL?<button className="tg-more" onClick={unmarkDay}>REMOVE DAY</button>:<button className="tg-more" onClick={markDay}>JUST MARK THE DAY</button>}</div></article></div>}
   {E&&ET&&<div className="sb-back" onClick={()=>setEdit(null)}><article className="sb-modal tg-modal" style={{'--c':ET.color} as React.CSSProperties} onClick={e=>e.stopPropagation()}><button className="sb-x" onClick={()=>setEdit(null)} aria-label="Close"><X size={16}/></button><span className="sbk-kick">{pretty(E.date).toUpperCase()}</span><h3>{ET.name}</h3>{feel&&<p className="tg-feel">{feel}</p>}
    {!!E.ex?.length&&<ul className="tg-exl">{E.ex.map(x=><li key={x.id}><span>{x.name}</span><b>{amount(x)}</b><button onClick={()=>delEx(E.id,x.id)} aria-label={'Delete '+x.name}><Trash2 size={13}/></button></li>)}</ul>}
    {E.rest?<input value={E.note||''} onChange={e=>upd(E.id,{note:e.target.value||undefined})} placeholder="Note" aria-label="Note"/>:<><div className="tg-f"><label>MINUTES<input type="number" min="0" value={E.minutes||''} placeholder="—" onChange={e=>upd(E.id,{minutes:Math.max(0,Number(e.target.value)||0)})}/></label><label>STEPS<input type="number" min="0" value={E.steps||''} placeholder="—" onChange={e=>upd(E.id,{steps:Number(e.target.value)||undefined})}/></label></div><div className="tg-eff">{EFFORT.map(x=><button key={x} className={E.effort===x?'on':''} onClick={()=>upd(E.id,{effort:x})}>{x}</button>)}</div><input value={E.note||''} onChange={e=>upd(E.id,{note:e.target.value||undefined})} placeholder="Note" aria-label="Note"/></>}
+   {!E.rest&&<button className="tg-add" onClick={()=>{setEdit(null);openWork(E.act,E.date)}}>+ WORKOUT DETAILS</button>}
    <button className="sb-danger" onClick={()=>del(E.id)}><Trash2 size={14}/> REMOVE</button></article></div>}
  </main>;
 }
