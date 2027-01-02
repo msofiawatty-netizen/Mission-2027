@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { removeBackground } from '@imgly/background-removal';
+import removeBackground from '@imgly/background-removal';
 import { ImagePlus, Download, RotateCcw, Scissors, Upload, Eraser, Undo2, Paintbrush } from 'lucide-react';
 import './BackgroundRemover.css';
 
@@ -50,51 +50,62 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
 
   const remove = async () => {
     if (!file || busy) return;
-    setBusy(true); setError('');
+    setBusy(true);
+    setError('');
+    setResultReady(false);
     try {
-      setStatus('Loading the bundled background-removal engine…');
-      setStatus('Loading the AI model (first use can take a few minutes)…');
+      setStatus('Loading the AI model. The first run may take a few minutes…');
       const blob = await removeBackground(file, {
         device: 'cpu',
         model: 'isnet_fp16',
         publicPath: 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/',
-        debug: true,
+        debug: false,
         output: { format: 'image/png' },
         progress: (key: string, current: number, total: number) => {
           const percent = total > 0 ? Math.round(current / total * 100) : 0;
           setStatus(`Loading AI model: ${percent}%`);
         }
       });
-      const url = URL.createObjectURL(blob);
-      const img = new Image();
-      img.onload = () => {
+
+      setStatus('Preparing your transparent image…');
+      const resultUrl = URL.createObjectURL(blob);
+      try {
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error('The background-removal engine returned an image that could not be opened.'));
+          image.src = resultUrl;
+        });
         const canvas = canvasRef.current;
-        if (!canvas) return;
-        canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+        if (!canvas) throw new Error('The preview area is unavailable. Please reopen the tool and try again.');
         const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+        if (!ctx) throw new Error('Your browser could not create an image-editing canvas.');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0);
-        URL.revokeObjectURL(url);
-        const original = new Image();
-        original.onload = () => {
-          originalRef.current = original;
-          setResultReady(true);
-          setStatus('Automatic removal complete. Refine the edges if needed.');
-          previousRef.current = []; setUndoCount(0);
-        };
-        original.onerror = () => {
-          setError('The cutout loaded, but the original image could not be prepared for Restore. Erase is still available.');
-          setResultReady(true);
-        };
-        original.src = sourceUrl;
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); setError('Could not open the cutout. Please try another image.'); setStatus(''); };
-      img.src = url;
+
+        const original = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error('The original image could not be prepared for the Restore brush.'));
+          image.src = sourceUrl;
+        });
+        originalRef.current = original;
+        previousRef.current = [];
+        setUndoCount(0);
+        setResultReady(true);
+        setStatus('Background removed. Use Erase or Restore to refine the result.');
+      } finally {
+        URL.revokeObjectURL(resultUrl);
+      }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The background could not be removed. Please try another image.');
+      setResultReady(false);
+      setError(e instanceof Error ? e.message : 'Background removal failed. Please try another image.');
       setStatus('');
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   };
 
   const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
