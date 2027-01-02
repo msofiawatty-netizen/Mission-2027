@@ -1,4 +1,4 @@
-import EditBar from './EditBar';
+import EditBar, { SideRail } from './EditBar';
 import { hideOutsideYear } from './date';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AuthGate from './AuthGate';
@@ -195,6 +195,7 @@ function MissionApp(){
  const updateSelected=(patch:Partial<Item>)=>setItems(a=>a.map(it=>it.id===selectedId?{...it,...patch}:it));
  const deleteSelected=()=>{setItems(a=>a.filter(it=>it.id!==selectedId));setSelectedId(null)};
  const duplicateSelected=()=>{if(!selected)return;const copy={...selected,id:crypto.randomUUID(),x:Math.min(84,selected.x+4),y:Math.min(84,selected.y+4)};setItems(a=>[...a,copy]);setSelectedId(copy.id)};
+ const [journalZoom,setJournalZoom]=useState(100);
  const [boardTray,setBoardTray]=useState(''),[journalTray,setJournalTray]=useState('');
  useEffect(()=>{setBoardTray('')},[selectedId]);
  useEffect(()=>{setJournalTray('')},[journalSelected]);
@@ -243,9 +244,10 @@ function MissionApp(){
     
     <div className="board-stage-wrap">
 
+     <div className="eb-stage">
      <div className={`vision-board-frame frame-${boardFrame} ${boardEditing?'is-editing':''}`}>
       <div className="vision-board-viewport">
-       <div className={`canvas vision-canvas pattern-${boardPattern}`} ref={canvas} style={{backgroundColor:boardColor,transform:`scale(${boardZoom/100})`}} onDragOver={e=>{if(boardEditing)e.preventDefault()}} onDrop={e=>{if(boardEditing){e.preventDefault();addBoardImage(e.dataTransfer.files?.[0])}}} onPointerMove={e=>boardEditing&&moveDrag(e)} onPointerUp={()=>{setDrag(null);setResize(null)}} onPointerCancel={()=>{setDrag(null);setResize(null)}} onClick={e=>{if(e.target===e.currentTarget)setSelectedId(null)}}>
+       <div className={`canvas vision-canvas pattern-${boardPattern}${boardZoom>100?' zoomed':''}`} ref={canvas} style={{backgroundColor:boardColor,['--z' as string]:`${boardZoom}%`}} onDragOver={e=>{if(boardEditing)e.preventDefault()}} onDrop={e=>{if(boardEditing){e.preventDefault();addBoardImage(e.dataTransfer.files?.[0])}}} onPointerMove={e=>boardEditing&&moveDrag(e)} onPointerUp={()=>{setDrag(null);setResize(null)}} onPointerCancel={()=>{setDrag(null);setResize(null)}} onClick={e=>{if(e.target===e.currentTarget)setSelectedId(null)}}>
         {items.map(it=><div key={it.id} className={`piece ${it.kind} ${it.kind==='photo'?'photo-style-'+(it.photoStyle||'plain'):''} ${boardEditing&&selectedId===it.id?'selected':''} ${it.kind==='decor'?'board-decoration':''}`} style={{left:`${it.x}%`,top:`${it.y}%`,width:`${it.w}%`,height:`${it.h}%`,background:it.kind==='photo'?'#F5EFC6':it.color,transform:`rotate(${it.rotation}deg)`,zIndex:drag?.id===it.id||resize?.id===it.id?100:2}} onPointerDown={e=>{if(!boardEditing)return;startDrag(e,it.id)}} onClick={e=>{if(!boardEditing&&it.kind==='photo'){e.stopPropagation();setAspirationId(it.id)}}}>
          {it.kind==='photo'?<>{it.photoStyle==='taped'&&<div className="tape"/>}<MissionPhoto image={it.image} color={it.color}/>{it.photoStyle==='polaroid'&&it.title&&<div className="caption">{it.title}</div>}</>:it.kind==='note'?<><div className="tape"/>{it.title&&<div className="note-text">{it.title}</div>}</>:it.kind==='year'?<div className="year-text">2027</div>:it.kind==='decor'?<div className="decoration-glyph"><StickerArt name={it.decoration||'star'}/></div>:it.title&&<div className="quote-text">{it.title}</div>}
          {boardEditing&&<><button className="resize-handle" aria-label={`Resize ${it.title||it.kind}`} onPointerDown={e=>startResize(e,it)} onClick={e=>e.stopPropagation()}/><button className="board-item-delete" aria-label="Delete element" title="Delete element" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();deleteBoardItem(it.id)}}><Trash2 size={12}/></button></>}
@@ -253,16 +255,18 @@ function MissionApp(){
        </div>
       </div>
      </div>
+     {boardEditing&&<SideRail tools={[
+       {label:selected?'Bigger':'Zoom in',icon:<Plus size={18}/>,onClick:()=>selected?scaleBoard(1.15):setBoardZoom(z=>Math.min(200,z+20))},
+       {label:selected?'Smaller':'Zoom out',icon:<Minus size={18}/>,onClick:()=>selected?scaleBoard(1/1.15):setBoardZoom(z=>Math.max(60,z-20))},
+       {label:'Delete',icon:<Trash2 size={18}/>,danger:true,disabled:!selected,onClick:deleteSelected}]}/>}
+     </div>
      <div className="board-stage-caption">{boardEditing?'Tap something to change it · Drag to move · Saves by itself':'Your collection of future plans, places and possibilities.'}</div>
      {boardEditing&&(selected?<EditBar title="SELECTED" tools={[
-       {label:'Smaller',icon:<Minus size={19}/>,onClick:()=>scaleBoard(1/1.15)},
-       {label:'Bigger',icon:<Plus size={19}/>,onClick:()=>scaleBoard(1.15)},
        {label:'Turn left',icon:<RotateCcw size={19}/>,onClick:()=>updateSelected({rotation:Math.max(-30,selected.rotation-5)})},
        {label:'Turn right',icon:<RotateCw size={19}/>,onClick:()=>updateSelected({rotation:Math.min(30,selected.rotation+5)})},
        {label:'Options',icon:<PenLine size={19}/>,active:boardTray==='edit',onClick:()=>setBoardTray(t=>t==='edit'?'':'edit')},
        {label:'To front',icon:<Layers size={19}/>,onClick:()=>setItems(a=>[...a.filter(i=>i.id!==selected.id),selected])},
        {label:'Copy',icon:<Copy size={19}/>,onClick:duplicateSelected},
-       {label:'Delete',icon:<Trash2 size={19}/>,danger:true,onClick:deleteSelected},
        {label:'Done',icon:<Check size={19}/>,onClick:()=>setSelectedId(null)}]}
       tray={boardTray==='edit'?<><label>Words<input type="text" value={selected.title} onChange={e=>updateSelected({title:e.target.value})}/></label><label>Colour<input type="color" value={selected.color} onChange={e=>updateSelected({color:e.target.value})}/></label>{selected.kind==='photo'&&<><label>Photo frame<select value={selected.photoStyle||'plain'} onChange={e=>updateSelected({photoStyle:e.target.value as Item['photoStyle']})}><option value="plain">No frame</option><option value="polaroid">Polaroid</option><option value="taped">Taped photo</option></select></label><label>Achieved (colour on the home film strip)<input type="checkbox" checked={!!selected.done} onChange={e=>updateSelected({done:e.target.checked})}/></label></>}</>:null}/>
      :<EditBar title="ADD TO YOUR BOARD" tools={[
@@ -272,7 +276,7 @@ function MissionApp(){
        {label:'Stickers',icon:<Star size={19}/>,active:boardTray==='stickers',onClick:()=>setBoardTray(t=>t==='stickers'?'':'stickers')},
        {label:'Background',icon:<Palette size={19}/>,active:boardTray==='bg',onClick:()=>setBoardTray(t=>t==='bg'?'':'bg')}]}
       tray={boardTray==='stickers'?<div className="eb-grid">{STICKER_ASSETS.map(a=><button type="button" className="eb-btn" key={a.id} onClick={()=>addBoardDecoration(a.id)}><a.Icon size={21}/><small>{a.label}</small></button>)}</div>
-       :boardTray==='bg'?<><label>Paper<select value={boardPattern} onChange={e=>setBoardPattern(e.target.value)}><option value="dots">Dotted paper</option><option value="blank">Plain</option><option value="grid">Graph paper</option><option value="paper">Warm paper</option><option value="linen">Linen texture</option><option value="blueprint">Blueprint</option><option value="stripes">Soft stripes</option></select></label><label>Paper colour<input type="color" value={boardColor} onChange={e=>setBoardColor(e.target.value)}/></label><label>Frame<select value={boardFrame} onChange={e=>setBoardFrame(e.target.value)}><option value="none">No frame</option><option value="wood">Natural wood</option><option value="black">Black</option><option value="white">White</option><option value="walnut">Dark walnut</option><option value="gold">Gold</option></select></label><label>Zoom {boardZoom}%<input type="range" min="60" max="140" step="10" value={boardZoom} onChange={e=>setBoardZoom(+e.target.value)}/></label></>:null}/>)}
+       :boardTray==='bg'?<><label>Paper<select value={boardPattern} onChange={e=>setBoardPattern(e.target.value)}><option value="dots">Dotted paper</option><option value="blank">Plain</option><option value="grid">Graph paper</option><option value="paper">Warm paper</option><option value="linen">Linen texture</option><option value="blueprint">Blueprint</option><option value="stripes">Soft stripes</option></select></label><label>Paper colour<input type="color" value={boardColor} onChange={e=>setBoardColor(e.target.value)}/></label><label>Frame<select value={boardFrame} onChange={e=>setBoardFrame(e.target.value)}><option value="none">No frame</option><option value="wood">Natural wood</option><option value="black">Black</option><option value="white">White</option><option value="walnut">Dark walnut</option><option value="gold">Gold</option></select></label></>:null}/>)}
     </div>
     
    </section>
@@ -328,14 +332,21 @@ function MissionApp(){
      
      <div className="journal-stage-wrap">
 
-      <div className={`journal-canvas journal-bg-${journalBackground} ${journalTool!=='select'?'drawing-mode':''}`} ref={journalCanvas} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();addJournalPhoto(Array.from(e.dataTransfer.files).find(f=>f.type.startsWith('image/')))}} onPointerDown={e=>{if(journalTool==='select')setJournalSelected(null);beginJournalDraw(e)}} onPointerMove={e=>{continueJournalDraw(e);moveJournalPiece(e)}} onPointerUp={()=>{finishJournalDraw();setJournalDrag(null);setJournalResize(null)}} onPointerCancel={()=>{finishJournalDraw();setJournalDrag(null);setJournalResize(null)}} onPointerLeave={finishJournalDraw}>
+      <div className="eb-stage"><div className="eb-zoom">
+      <div className={`journal-canvas journal-bg-${journalBackground} ${journalTool!=='select'?'drawing-mode':''}${journalZoom>100?' zoomed':''}`} style={{['--z' as string]:`${journalZoom}%`}} ref={journalCanvas} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();addJournalPhoto(Array.from(e.dataTransfer.files).find(f=>f.type.startsWith('image/')))}} onPointerDown={e=>{if(journalTool==='select')setJournalSelected(null);beginJournalDraw(e)}} onPointerMove={e=>{continueJournalDraw(e);moveJournalPiece(e)}} onPointerUp={()=>{finishJournalDraw();setJournalDrag(null);setJournalResize(null)}} onPointerCancel={()=>{finishJournalDraw();setJournalDrag(null);setJournalResize(null)}} onPointerLeave={finishJournalDraw}>
        <svg className="journal-ink" viewBox="0 0 100 100" preserveAspectRatio="none">{[...journalStrokes,...(journalCurrentStroke?[journalCurrentStroke]:[])].map(st=><polyline key={st.id} points={st.points.map(pt=>`${pt.x},${pt.y}`).join(' ')} fill="none" stroke={st.color} strokeWidth={st.size} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>)}</svg>
        {journalPieces.map(p=><div key={p.id} className={`journal-piece ${p.kind} ${p.kind==='photo'?'photo-style-'+(p.photoStyle||'plain'):''} ${journalSelected===p.id?'selected':''}`} style={{left:p.x+'%',top:p.y+'%',width:p.w+'%',height:p.h+'%',opacity:p.opacity??1,transform:p.rotation?`rotate(${p.rotation}deg)`:undefined}} onPointerDown={e=>{if(journalTool!=='select')return;e.stopPropagation();startJournalDrag(e,p.id)}}>
         {p.kind==='photo'?<><MissionImage src={p.image} alt=""/>{p.photoStyle==='taped'&&<span className="photo-tape"/>}</>:p.kind==='sticker'?<div className="journal-sticker"><StickerArt name={p.content}/></div>:p.kind==='shape'?<div className={`journal-shape ${p.shape||'square'}`}/>:<div>{p.content}</div>}
         {journalSelected===p.id&&<><button className="journal-delete" aria-label="Delete selected item" title="Delete" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();deleteJournalSelected()}}><Trash2 size={13}/></button><button className="journal-resize" aria-label="Resize selected item" onPointerDown={e=>resizeJournalStart(e,p)}/></>}
        </div>)}
        {!journalPieces.length&&!journalStrokes.length&&<div className="canvas-empty"><span>START WITH A BLANK PAGE</span><p>Add a photograph, write a little note<br/>or sketch something out.</p></div>}
-      </div><div className="stage-caption"><span>{journalTool==='pen'?'Draw with your finger or mouse':'Tap something to change it · Drag to move'}</span><span>Saves by itself</span></div>
+      </div></div>
+      <SideRail tools={[
+       {label:selectedJournalPiece?'Bigger':'Zoom in',icon:<Plus size={18}/>,onClick:()=>selectedJournalPiece?scaleJournal(1.15):setJournalZoom(z=>Math.min(200,z+20))},
+       {label:selectedJournalPiece?'Smaller':'Zoom out',icon:<Minus size={18}/>,onClick:()=>selectedJournalPiece?scaleJournal(1/1.15):setJournalZoom(z=>Math.max(60,z-20))},
+       {label:'Undo ink',icon:<RotateCcw size={18}/>,disabled:!journalStrokes.length,onClick:()=>setJournalStrokes(a=>a.slice(0,-1))},
+       {label:'Delete',icon:<Trash2 size={18}/>,danger:true,disabled:!selectedJournalPiece,onClick:deleteJournalSelected}]}/></div>
+            <div className="stage-caption"><span>{journalTool==='pen'?'Draw with your finger or mouse':'Tap something to change it · Drag to move'}</span><span>Saves by itself</span></div>
       {journalTool!=='select'?<EditBar title="DRAWING" tools={[
         {label:'Pen',icon:<PenLine size={19}/>,active:true,onClick:()=>setJournalTool('pen')},
         {label:'Undo',icon:<RotateCcw size={19}/>,disabled:!journalStrokes.length,onClick:()=>setJournalStrokes(a=>a.slice(0,-1))},
@@ -343,14 +354,11 @@ function MissionApp(){
         {label:'Done',icon:<Check size={19}/>,onClick:()=>setJournalTool('select')}]}
        tray={<><label>Ink colour<input type="color" value={journalColor} onChange={e=>setJournalColor(e.target.value)}/></label><label>Thickness<input type="range" min="1" max="12" value={journalBrush} onChange={e=>setJournalBrush(+e.target.value)}/></label></>}/>
       :selectedJournalPiece?<EditBar title="SELECTED" tools={[
-        {label:'Smaller',icon:<Minus size={19}/>,onClick:()=>scaleJournal(1/1.15)},
-        {label:'Bigger',icon:<Plus size={19}/>,onClick:()=>scaleJournal(1.15)},
         {label:'Turn left',icon:<RotateCcw size={19}/>,onClick:()=>updateJournalSelected({rotation:(selectedJournalPiece.rotation??0)-10})},
         {label:'Turn right',icon:<RotateCw size={19}/>,onClick:()=>updateJournalSelected({rotation:(selectedJournalPiece.rotation??0)+10})},
         {label:'Options',icon:<Palette size={19}/>,active:journalTray==='edit',onClick:()=>setJournalTray(t=>t==='edit'?'':'edit')},
         {label:'To front',icon:<Layers size={19}/>,onClick:()=>setJournalPieces(a=>[...a.filter(p=>p.id!==selectedJournalPiece.id),selectedJournalPiece])},
         {label:'Copy',icon:<Copy size={19}/>,onClick:duplicateJournalSelected},
-        {label:'Delete',icon:<Trash2 size={19}/>,danger:true,onClick:deleteJournalSelected},
         {label:'Done',icon:<Check size={19}/>,onClick:()=>setJournalSelected(null)}]}
        tray={journalTray==='edit'?<>{selectedJournalPiece.kind==='text'&&<label>Words<input type="text" value={selectedJournalPiece.content} onChange={e=>updateJournalSelected({content:e.target.value})}/></label>}{selectedJournalPiece.kind==='photo'&&<label>Photo frame<select value={selectedJournalPiece.photoStyle||'plain'} onChange={e=>updateJournalSelected({photoStyle:e.target.value as JournalPiece['photoStyle']})}><option value="plain">No frame</option><option value="polaroid">Polaroid</option><option value="taped">Taped photo</option></select></label>}<label>See-through<input type="range" min="20" max="100" value={Math.round((selectedJournalPiece.opacity??1)*100)} onChange={e=>updateJournalSelected({opacity:+e.target.value/100})}/></label></>:null}/>
       :<EditBar title="ADD TO YOUR PAGE" tools={[

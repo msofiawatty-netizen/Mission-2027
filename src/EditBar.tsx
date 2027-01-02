@@ -15,3 +15,8 @@ export default function EditBar({ title, tools, tray }: { title: string; tools: 
     })}</div>
   </div>;
 }
+
+// The everyday actions, kept beside the board or page itself.
+export function SideRail({ tools }: { tools: EditTool[] }) {
+  return <div className="eb-rail">{tools.map(t => <button key={t.label} type="button" className={'eb-btn' + (t.danger ? ' danger' : '')} onClick={t.onClick} disabled={t.disabled}>{t.icon}<small>{t.label}</small></button>)}</div>;
+}
