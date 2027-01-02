@@ -69,8 +69,18 @@ export default function BackgroundRemover({ onApply, compact = false }: { onAppl
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0);
         URL.revokeObjectURL(url);
-        setResultReady(true); setStatus('Automatic removal complete. Refine the edges if needed.');
-        previousRef.current = []; setUndoCount(0);
+        const original = new Image();
+        original.onload = () => {
+          originalRef.current = original;
+          setResultReady(true);
+          setStatus('Automatic removal complete. Refine the edges if needed.');
+          previousRef.current = []; setUndoCount(0);
+        };
+        original.onerror = () => {
+          setError('The cutout loaded, but the original image could not be prepared for Restore. Erase is still available.');
+          setResultReady(true);
+        };
+        original.src = sourceUrl;
       };
       img.onerror = () => { URL.revokeObjectURL(url); setError('Could not open the cutout. Please try another image.'); setStatus(''); };
       img.src = url;
